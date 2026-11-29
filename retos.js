@@ -253,30 +253,33 @@ function makeDetector(key, mode, sens) {
     }, level: () => sig, hint: 'Baja hasta que se llene la barra' };
   }
   if (key === 'pullups' && mode === 'original') {
-    // dominadas: altura del cuerpo. Se toma la aceleración en la dirección de la gravedad (sirve con el móvil
-    // en cualquier posición y en iPhone o Android), se integra dos veces con pérdidas para que no se acumule
-    // el error, y cuenta una al subir al menos H y volver a bajar.
-    let gv = null, base = null, vel = 0, pos = 0, up = false, lastT = 0, peak = 0, t0 = 0;
+    // dominadas: altura del cuerpo. Se usa el módulo de la aceleración (no cambia si el móvil gira, por ejemplo
+    // en el bolsillo cuando se doblan las piernas; sirve en iPhone o Android), se integra dos veces con pérdidas
+    // para que no se acumule el error, y cuenta una al subir al menos H y volver a bajar.
+    // El tiempo es el del reloj de la página (el de los eventos de movimiento no es confiable en todos los móviles).
+    let base = null, vel = 0, pos = 0, up = false, lastT = 0, peak = 0, t0 = 0, pmax = 0, amax = 0;
     const H = 0.09 * k, BACK = H * 0.35;
     return { feed(e) {
       const a = e.accelerationIncludingGravity; if (!a || a.x == null) return false;
-      const t = e.timeStamp || performance.now(), dt = lastT ? Math.min(0.1, Math.max(0, (t - lastT) / 1000)) : 0; lastT = t;
-      const v = [a.x, a.y, a.z];
+      const t = performance.now(), dt = lastT ? Math.min(0.1, Math.max(0, (t - lastT) / 1000)) : 0; lastT = t;
       if (!t0) t0 = t;
-      gv = gv ? gv.map((x, i) => x + 0.04 * (v[i] - x)) : v.slice();           // dirección de la gravedad (lenta)
-      const n = Math.hypot(...gv) || 1, along = (v[0] * gv[0] + v[1] * gv[1] + v[2] * gv[2]) / n;
-      base = base == null ? along : base + 0.01 * (along - base);             // gravedad medida por este móvil
+      const along = Math.hypot(a.x, a.y, a.z);
+      base = base == null ? along : base + (t - t0 < 1500 ? 0.05 : 0.003) * (along - base);   // gravedad medida por este móvil (rápido al empezar, después muy lento)
       const acc = along - base;                                               // + = acelerando hacia arriba
+      amax = Math.max(amax, Math.abs(acc));
       if (!dt) return false;
       // el primer segundo y medio solo se calibra la gravedad
       if (t - t0 < 1500) { vel = 0; pos = 0; return false; }
-      vel = (vel + acc * dt) * Math.exp(-dt / 1.2);
-      pos = (pos + vel * dt) * Math.exp(-dt / 1.6);
-      sig = Math.max(0, Math.min(1, pos / H));
+      vel = (vel + acc * dt) * Math.exp(-dt / 1.8);
+      pos = (pos + vel * dt) * Math.exp(-dt / 2.4);
+      sig = Math.max(0, Math.min(1, pos / H)); pmax = Math.max(pmax, pos);
       if (!up && pos > H) { up = true; peak = pos; }
-      else if (up) { peak = Math.max(peak, pos); if (pos < BACK) { up = false; if (t - last > 900) { last = t; return true; } } }
+      else if (up) { peak = Math.max(peak, pos); if (pos < BACK) { up = false; if (t - last > 900) { last = t; diag('sensor:rep', { cm: Math.round(peak * 100) }); return true; } } }
       return false;
-    }, reset() { vel = 0; pos = 0; up = false; }, level: () => sig, hint: 'Cuenta al bajar de cada dominada' };
+    }, reset() { vel = 0; pos = 0; up = false; },
+    // para el registro: subida máxima (cm, la que cuenta es ≥ H) y aceleración máxima desde la última vez
+    stats() { const r = { subida: Math.round(pmax * 100), umbral: Math.round(H * 100), acel: +amax.toFixed(1) }; pmax = 0; amax = 0; return r; },
+    level: () => sig, hint: 'Cuenta al bajar de cada dominada' };
   }
   // sentadillas: bajada y frenada
   let x = 0, y = 0, z = true, prevT = 0;
@@ -330,8 +333,9 @@ async function startReto(key, opts = {}) {
   RP.sensOn = false;
   if (sensorMode(key, mode)) {
     const ok = await motionPermission();
-    if (ok) { RP.det = makeDetector(key, mode, opts.sens || (s && s.sens) || 3); window.addEventListener('devicemotion', onMotion); RP.sensOn = true; }
+    if (ok) { RP.det = makeDetector(key, mode, opts.sens || (s && s.sens) || 3); window.addEventListener('devicemotion', onMotion); RP.sensOn = true; MSTAT = { n: 0, t: 0 }; }
     else toast('Sin acceso a los sensores: cuenta tocando la pantalla');
+    diag('sensor:' + (ok ? 'activo' : 'sin permiso'), { reto: key, modo: mode, sens: opts.sens || (s && s.sens) || 3 });
   }
   try { audioCtx(); } catch (e) {}
   $('#rplayer').classList.remove('hidden'); document.body.style.overflow = 'hidden'; wake(true); voiceIcon();
@@ -349,8 +353,16 @@ function rBeat() {
   if (!RP.d.test && lastSet && RP.count >= rTarget()) return;
   if (RP.active >= RP.nextBeat) { RP.nextBeat = RP.active + RP.tempo * 1000; rCount(1); }
 }
+// registro de los sensores (cada 5 s mientras se hace la serie): cuántos datos llegan y qué mide el detector
+let MSTAT = { n: 0, t: 0 };
 function onMotion(e) {
   if (RP.phase !== 'work' || RP.paused || !RP.det) return;
+  const now = performance.now(); MSTAT.n++;
+  if (!MSTAT.t) MSTAT.t = now;
+  else if (now - MSTAT.t > 5000) {
+    diag('sensor', Object.assign({ reto: RP.key, hz: Math.round(MSTAT.n * 1000 / (now - MSTAT.t)) }, RP.det.stats ? RP.det.stats() : {}));
+    MSTAT = { n: 0, t: now };
+  }
   if (RP.det.feed(e)) rCount(1);
   const m = $('#rp-meter i'); if (m) m.style.width = Math.round(RP.det.level() * 100) + '%';
 }
