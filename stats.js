@@ -194,6 +194,8 @@ function progData() {
         (x.w.sets || []).forEach((n, i) => { const tt = x.w.times[i]; if (tt) add(k, n, tt, x.w.pre === 1 ? 20 : 12); });
       }
     }
+    // ejercicios por tiempo con las repeticiones anotadas: segundos por repetición
+    if (x.tc) Object.values(x.tc).forEach(c => { if (c.n > 0 && c.dur > 0) add(paceKey(c.ex), c.n, c.dur); });
     Object.entries(per).forEach(([k, a]) => (ex[k] = ex[k] || []).push({ at: x.at, v: median(a) }));
     Object.entries(kgs).forEach(([k, v]) => (kg[k] = kg[k] || []).push({ at: x.at, v }));
   });

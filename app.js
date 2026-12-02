@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 165;
+const APP_V = 166;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1855,6 +1855,7 @@ function startWorkout(w, resume) {
   P.activeMs = resume ? resume.activeMs : 0;
   P.hr = resume && resume.hr ? resume.hr : []; P.pauses = resume ? resume.pauses || 0 : 0;
   P.log = resume && resume.log ? resume.log : []; P.logOpen = null; P.skips = resume && resume.skips ? resume.skips : [];
+  P.tc = resume && resume.tc ? resume.tc : {}; P.tcEdit = null;   // repeticiones contadas en ejercicios por tiempo (opcional)
   try { P.pace = buildPaces(); (P.log || []).forEach(r => { if (r[1] && !r[2] && !r[5]) paceAdd(P.pace, r[0], r[1], r[3] / 1000); }); } catch (e) { P.pace = {}; }
   if (typeof hrUI === 'function') hrUI();
   P.last = performance.now(); P.lastSave = 0;
@@ -1877,7 +1878,12 @@ $('#p-side').addEventListener('click', e => {
   else if (e.target.closest('#p-go-next')) { e.stopPropagation(); autoNext(); }
   else if (e.target.closest('#p-skiprest')) { e.stopPropagation(); restTo3(); }
   else if (e.target.closest('#p-rest10')) { e.stopPropagation(); restMore(); }
+  else if (e.target.closest('#p-cnt-open')) { e.stopPropagation(); P.tcEdit = tcPrev(); paint(); const i = $('#p-cnt'); if (i) i.focus(); }
+  else if (e.target.closest('#p-cnt-ok')) { e.stopPropagation(); P.tcEdit = null; paint(); }
+  else if (e.target.closest('[data-ca]')) { e.stopPropagation(); const j = tcPrev(), i = $('#p-cnt'); if (j < 0 || !i) return; tcSet(j, (+i.value || 0) + +e.target.closest('[data-ca]').dataset.ca); i.value = P.tc[j].n; }
+  else if (e.target.closest('.cntbox')) e.stopPropagation();
 });
+$('#p-side').addEventListener('input', e => { if (e.target.id !== 'p-cnt') return; const j = tcPrev(); if (j >= 0) tcSet(j, e.target.value === '' ? '' : +e.target.value); });
 $('#p-swap').onclick = e => { e.stopPropagation(); const s = cur(); if (!s) return; const id = s.k === 'work' ? s.ex : s.next, to = swapOf(id); if (to) swapEx(id, to); };
 function logClose() {
   const o = P.logOpen; P.logOpen = null; if (!o) return;
@@ -1956,6 +1962,16 @@ function fitName(el) {
 addEventListener('resize', () => { if (P.running) fitName($('#p-name')); });
 function moreTime() { if (!P.autoAt) return; P.autoAt += 10000; P.autoLast = null; beep(523, 90, .15); toast('+10 segundos'); setSide(''); }
 // el panel bajo el número se reescribe solo si cambia (si no, los botones no se pueden tocar)
+/* ---------- Repeticiones en ejercicios por tiempo (opcional) ----------
+   En el descanso que sigue a un ejercicio por tiempo aparece «¿Cuántas hiciste?»: si se anota, queda en P.tc
+   ({ índice del paso: { ex, n } }); si no, todo sigue igual. Al terminar se puede completar o ver en una tabla. */
+const timedStep = s => !!(s && s.k === 'work' && !s.reps && !s.cnt && !s.soft && !s.test && s.dur > 0);
+function tcPrev() { const s = cur(); if (!s || s.k === 'work' || s.k === 'prep') return -1; const j = P.i - 1; return timedStep(P.tl[j]) ? j : -1; }
+function tcSet(j, n) {
+  if (n === '' || n == null || isNaN(n)) delete P.tc[j];
+  else P.tc[j] = { ex: P.tl[j].ex, n: Math.max(0, Math.min(999, n | 0)), dur: P.tl[j].dur };
+  saveSession();
+}
 function setSide(h) { const el = $('#p-side'); if (el && el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
 function step(i, silent, reason) {
   logClose();
@@ -1964,6 +1980,7 @@ function step(i, silent, reason) {
   if (P.tl[i] && P.tl[i].k === 'work' && !P.tl[i].soft) P.logOpen = { i, at: P.activeMs };
   if (i >= P.tl.length) { finish(true, reason); return; }
   const s = cur();
+  P.tcEdit = null;
   P.stepMs = 0; P.remain = s.reps ? 0 : s.dur * 1000; P.endAt = performance.now() + P.remain; P.lastSec = null; P.repDone = null; P.half = false; P.sw = 0; P.autoAt = 0; P.autoLast = null;
   render(); saveSession();
   if (silent) return;
@@ -2004,7 +2021,7 @@ function tick() {
 function saveSession() {
   if (!P.running) return;
   P.lastSave = performance.now();
-  PS.set('session', { w: P.w, i: P.i, remain: P.remain, stepMs: P.stepMs, activeMs: P.activeMs, startedAt: P.startedAt, savedAt: Date.now(), hr: P.hr, pauses: P.pauses, log: P.log, skips: P.skips });
+  PS.set('session', { w: P.w, i: P.i, remain: P.remain, stepMs: P.stepMs, activeMs: P.activeMs, startedAt: P.startedAt, savedAt: Date.now(), hr: P.hr, pauses: P.pauses, log: P.log, skips: P.skips, tc: P.tc });
 }
 // versión más fácil de cada ejercicio (se puede cambiar en pleno entrenamiento)
 const EASIER = {
@@ -2142,7 +2159,14 @@ function paint() {
   }
   else if (s.reps) { const exp = expectedSecs(s); setSide(`<span class="side">Toca ✓ al terminar${exp ? ` · tu ritmo: ~${fmt(exp)}` : ''}</span>`); }
   // en cualquier pausa (inicio, descansos, entre calentamiento y estiramientos) se puede pasar directo al siguiente
-  else if (s.k !== 'work') setSide(`<div class="restb"><button class="btn ghost small skiprest" id="p-rest10" aria-label="Sumar 10 segundos">+10 s</button><button class="btn ghost small skiprest" id="p-skiprest">${s.k === 'prep' ? 'Empezar ya' : 'Saltar pausa'} <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>`);
+  else if (s.k !== 'work') {
+    const j = tcPrev(), rb = `<div class="restb"><button class="btn ghost small skiprest" id="p-rest10" aria-label="Sumar 10 segundos">+10 s</button><button class="btn ghost small skiprest" id="p-skiprest">${s.k === 'prep' ? 'Empezar ya' : 'Saltar pausa'} <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>`;
+    let cb = '';
+    if (j >= 0 && P.tcEdit === j) cb = `<div class="ask cntbox"><span>${esc(ex(P.tl[j].ex).n)}:</span><button data-ca="-1" aria-label="Menos">−</button><input id="p-cnt" type="number" inputmode="numeric" min="0" max="999" placeholder="0"><button data-ca="1" aria-label="Más">+</button><button class="btn small" id="p-cnt-ok">Listo</button></div>`;
+    else if (j >= 0) cb = `<button class="btn ghost small cntask" id="p-cnt-open">${P.tc[j] ? `✓ ${P.tc[j].n} ${t('repeticiones')} · ${t('cambiar')}` : t('¿Cuántas hiciste?')}</button>`;
+    setSide(cb + rb);
+    const inp = $('#p-cnt'); if (inp && document.activeElement !== inp && inp.value === '' && P.tc[j]) inp.value = P.tc[j].n;
+  }
   else setSide(e && e.s ? `<span class="side">${P.sw > 0 ? 'Cambia de lado' : P.half ? 'Lado izquierdo' : 'Lado derecho'}</span>` : '');
 }
 function togglePause() {
@@ -2367,6 +2391,7 @@ function finish(full, reason) {
   const entry = { at: Date.now(), start: P.startedAt, secs, full, w: P.w, pauses: P.pauses || 0 };
   if (P.log && P.log.length) entry.log = P.log;
   if (P.skips && P.skips.length) entry.skips = P.skips;
+  if (P.tc && Object.keys(P.tc).length) entry.tc = P.tc;
   if (P.w.kind !== 'test') { entry.reps = repsOf(entry, full ? undefined : P.i); entry.rv = 2; }
   const hrs = P.hr && P.hr.length ? hrSummary(P.hr) : null; if (hrs) { hrs.src = 'banda'; entry.hr = hrs; }
   const h = PS.get('history', []); h.unshift(entry); saveHistory(h);
@@ -2382,7 +2407,7 @@ function finish(full, reason) {
     planMsg = `<div class="now"><div class="wk">${esc(FAM[p.fam].n)}</div><div class="gap"></div><div class="pbar"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></div><div class="pmeta"><span>${pr.done} de ${pr.total} entrenamientos</span><span>${weekDone(p, p.week) ? '¡Semana completada!' : 'Semana ' + p.week}</span></div></div>`;
   }
   if (full) { beep(784, 150, .25); setTimeout(() => beep(1046, 350, .3), 170); say((reason === 'auto' || reason === 'done' ? '¡Terminaste! ' : '') + '¡Entrenamiento completado! Buen trabajo.'); }
-  lastDone = { w: P.w, secs, at: Date.now() };
+  lastDone = { w: P.w, secs, at: Date.now(), tl: P.tl, upto: full ? P.tl.length : P.i };
   $('#d-title').textContent = full ? '¡Hecho!' : mode === 'skip' ? 'Saltado' : 'Sesión guardada';
   $('#d-sub').textContent = title(P.w) + ' · ' + (isPlan ? FAM[P.w.fam].n : LEVELS[P.w.level - 1]);
   const work = P.tl.filter(s => s.k === 'work' && !s.soft).length;
@@ -2411,12 +2436,38 @@ function renderDoneExtras(full, secs) {
   }
   if (!full && (secs < 120 || isProgrammed(w))) return;
   $('#d-fb').innerHTML = `<div class="block review"><div class="block-h"><b>¿Cómo te fue?</b><span>${getSmart() && getSmart().I ? 'ajusto la próxima sesión' : ''}</span></div>
-    <div class="opts" id="fb-opts">${Object.entries(FB).map(([k, v]) => `<button class="btn ghost small" data-fb="${k}">${v.n}</button>`).join('')}</div><p id="fb-msg" class="hidden"></p></div>`;
+    <div class="opts" id="fb-opts">${Object.entries(FB).map(([k, v]) => `<button class="btn ghost small" data-fb="${k}">${v.n}</button>`).join('')}</div><p id="fb-msg" class="hidden"></p>
+    ${tcSteps().length ? `<button class="btn ghost small" id="d-tc">${tcBtnLbl()}</button>` : ''}</div>`;
+  const tb = $('#d-tc'); if (tb) tb.onclick = openTcTable;
   $('#fb-opts').onclick = e => {
     const b = e.target.closest('[data-fb]'); if (!b) return;
     $('#fb-opts').querySelectorAll('button').forEach(x => x.className = 'btn small ' + (x === b ? '' : 'ghost'));
     setFeedback(b.dataset.fb);
   };
+}
+// ejercicios por tiempo hechos en la sesión que acaba de terminar
+function tcSteps() { const L = lastDone && lastDone.tl; if (!L) return []; return L.map((s, i) => ({ s, i })).filter(({ s, i }) => i < lastDone.upto && timedStep(s)); }
+function tcBtnLbl() { const h = PS.get('history', [])[0], n = h && h.tc ? Object.keys(h.tc).length : 0, all = tcSteps().length; return n ? `${t('Repeticiones')} · ${n}/${all} ✓` : t('Anotar repeticiones por ejercicio'); }
+// tabla para completar o ver las repeticiones de cada ejercicio por tiempo; se guarda en la sesión y cuenta en las estadísticas
+function openTcTable() {
+  const h = PS.get('history', []), e = h[0]; if (!e || e.at < lastDone.at - 1000) return;
+  const tc = e.tc || {}, rows = tcSteps();
+  sheet(`<h3>${t('Repeticiones por ejercicio')}</h3><p class="sub">${t('Lo que hiciste en cada ejercicio por tiempo. Lo que dejes vacío no cuenta.')}</p>
+    <div class="block">${rows.map(({ s, i }) => `<div class="hist"><div class="t"><b>${esc(ex(s.ex).n)}</b><small>${s.r ? t('Ronda') + ' ' + s.r : s.set != null ? t('Serie') + ' ' + (s.set + 1) : ''}${s.r || s.set != null ? ' · ' : ''}${s.dur} s</small></div>
+      <div class="ask"><button data-a="-1" data-i="${i}">−</button><input type="number" inputmode="numeric" min="0" max="999" id="tc-${i}" value="${tc[i] ? tc[i].n : ''}" placeholder="–"><button data-a="1" data-i="${i}">+</button></div></div>`).join('')}</div>
+    <button class="btn" id="tc-save">${t('Guardar')}</button>`, () => {
+    document.querySelectorAll('#sheet-root [data-a]').forEach(b => b.onclick = () => { const i = $('#tc-' + b.dataset.i); i.value = Math.max(0, (+i.value || 0) + +b.dataset.a); });
+    $('#tc-save').onclick = () => {
+      const H = PS.get('history', []), x = H[0]; if (!x || x.at < lastDone.at - 1000) { closeSheet(); return; }
+      const out = {};
+      rows.forEach(({ s, i }) => { const v = $('#tc-' + i).value; if (v !== '') out[i] = { ex: s.ex, n: Math.max(0, Math.min(999, +v | 0)), dur: s.dur }; });
+      if (Object.keys(out).length) x.tc = out; else delete x.tc;
+      if (x.w.kind !== 'test') x.reps = repsOf(x, x.full ? undefined : lastDone.upto);
+      saveHistory(H); closeSheet(); toast(t('Repeticiones guardadas'));
+      const tb = $('#d-tc'); if (tb) tb.textContent = tcBtnLbl();
+      checkAwards(true);
+    };
+  });
 }
 function setFeedback(fb) {
   const first = lastDone.fb == null;

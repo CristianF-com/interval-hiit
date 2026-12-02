@@ -1941,7 +1941,13 @@ I18N = {
 "Tu semana": "Your week",
 "Sumar 10 segundos": "Add 10 seconds",
 "Toca un día para hacer otro: uno anterior se repite y uno más adelante te hace avanzar.": "Tap a day to do another one: an earlier day is repeated and a later one moves you ahead.",
-"saltado": "skipped"
+"saltado": "skipped",
+"¿Cuántas hiciste?": "How many did you do?",
+"cambiar": "change",
+"Anotar repeticiones por ejercicio": "Log reps per exercise",
+"Repeticiones por ejercicio": "Reps per exercise",
+"Lo que hiciste en cada ejercicio por tiempo. Lo que dejes vacío no cuenta.": "What you did in each timed exercise. Anything left empty doesn't count.",
+"Repeticiones guardadas": "Reps saved"
 };
 I18N_PAT = [
 [

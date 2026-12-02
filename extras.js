@@ -265,10 +265,13 @@ function repsOf(x, upto) {
     return r;
   }
   if (x.w.kind === 'test') { const t = x.w.results || {}; ['sq', 'pu', 'ab'].forEach(k => { r[k] = +t[k] || 0; if (r[k]) r.t[k] = 60; }); return r; }
-  if (x.log && x.log.length) { x.log.forEach(([id, reps, dur, ms]) => add(id, reps || 0, ms / 1000)); return r; }
+  // repeticiones anotadas en ejercicios por tiempo (opcional): suman repeticiones; el tiempo ya está en el registro
+  const tcAdd = () => { if (x.tc) Object.values(x.tc).forEach(c => { const k = repCat(c.ex); if (k && k !== 'pl' && c.n > 0) r[k] += c.n; }); };
+  if (x.log && x.log.length) { x.log.forEach(([id, reps, dur, ms]) => add(id, reps || 0, ms / 1000)); tcAdd(); return r; }
   let tl; try { tl = buildTimeline(x.w); } catch (e) { return r; }
   const end = upto != null ? upto : (x.full ? tl.length : Math.round(tl.length * 0.5));
   tl.slice(0, end).forEach(s => { if (s.k !== 'work' || s.soft) return; const k = repCat(s.ex); add(s.ex, s.reps || 0, s.reps ? s.reps * (REP_SECS[k] || 3) : s.dur); });
+  tcAdd();
   return r;
 }
 // las sesiones guardadas antes de esta versión tenían repeticiones estimadas: se recalculan (y se recuerdan)
