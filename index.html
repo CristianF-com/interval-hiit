@@ -379,6 +379,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 .rday .dn{width:34px;height:34px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-family:var(--display);font-size:1.0588rem;font-weight:700;flex:none}
 .rday.is-done{opacity:.6}.rday.is-done .dn{color:var(--ok)}
 .rday.cur{background:color-mix(in srgb,var(--work) 10%,transparent)}
+.rday[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rday.sel{box-shadow:inset 0 0 0 2px var(--work);border-radius:12px}
+.rday.sel .dn{background:var(--work);color:#111}
+.rday.is-skip .dn{color:var(--muted)}
+.rday .rx{font-style:normal;font-size:.8em;font-weight:700;color:var(--work);margin-left:4px}
 .rday.cur .dn{background:var(--work);color:#111}
 .rday .t{flex:1;min-width:0}.rday .t b{display:block;overflow-wrap:anywhere}.rday .t small{color:var(--muted)}
 .dt.rt{border-color:var(--reto)}.dt.timer{border-color:#22c3e6}.dt.db{border-color:#a78bfa}.dt.abs,.dt.absai{border-color:#ff7eb6}

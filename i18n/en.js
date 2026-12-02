@@ -1939,7 +1939,9 @@ I18N = {
 "Semana siguiente": "Next week",
 "MI SEMANA": "MY WEEK",
 "Tu semana": "Your week",
-"Sumar 10 segundos": "Add 10 seconds"
+"Sumar 10 segundos": "Add 10 seconds",
+"Toca un día para hacer otro: uno anterior se repite y uno más adelante te hace avanzar.": "Tap a day to do another one: an earlier day is repeated and a later one moves you ahead.",
+"saltado": "skipped"
 };
 I18N_PAT = [
 [
@@ -3065,6 +3067,58 @@ I18N_PAT = [
 [
 "Sesión {0} · {1}",
 "Session {0} · {1}"
+],
+[
+"Volver al día {0}",
+"Back to day {0}"
+],
+[
+"Hacer el día {0} · {1}",
+"Do day {0} · {1}"
+],
+[
+"Si lo terminas completo, tu programa sigue desde ahí y el día {0} queda como saltado.",
+"If you finish it, your program continues from there and day {0} is marked as skipped."
+],
+[
+"Si lo terminas completo, tu programa sigue desde ahí y los días {0} a {1} quedan como saltados.",
+"If you finish it, your program continues from there and days {0} to {1} are marked as skipped."
+],
+[
+"Lo repites: suma al contador de ese día y sigues en el día {0}.",
+"You repeat it: it adds to that day's count and you stay on day {0}."
+],
+[
+"Repetiste el día {0} (×{1}). Tu programa sigue en el día {2} ({3}).",
+"You repeated day {0} (×{1}). Your program stays on day {2} ({3})."
+],
+[
+"Repetiste el día {0} (×{1}). Tu programa sigue en el día {2}.",
+"You repeated day {0} (×{1}). Your program stays on day {2}."
+],
+[
+"Repetiste el día {0}. Tu programa sigue en el día {1} ({2}).",
+"You repeated day {0}. Your program stays on day {1} ({2})."
+],
+[
+"Repetiste el día {0}. Tu programa sigue en el día {1}.",
+"You repeated day {0}. Your program stays on day {1}."
+],
+[
+"Guardado el día {0} sin terminar. Tu programa sigue en el día {1} ({2}).",
+"Day {0} saved unfinished. Your program stays on day {1} ({2})."
+],
+[
+"Guardado el día {0} sin terminar. Tu programa sigue en el día {1}.",
+"Day {0} saved unfinished. Your program stays on day {1}."
+],
+[
+"Saltaste {0} días. {1}",
+"You skipped {0} days. {1}"
+],
+[
+"Saltaste 1 día. {0}",
+"You skipped 1 day. {0}"
 ]
 ];
 // catálogo de ejercicios y planes en inglés (búsqueda, voz y textos armados en el código)

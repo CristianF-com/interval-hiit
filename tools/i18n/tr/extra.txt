@@ -839,3 +839,5 @@ Semana siguiente	Next week
 MI SEMANA	MY WEEK
 Tu semana	Your week
 Sumar 10 segundos	Add 10 seconds
+Toca un día para hacer otro: uno anterior se repite y uno más adelante te hace avanzar.	Tap a day to do another one: an earlier day is repeated and a later one moves you ahead.
+saltado	skipped

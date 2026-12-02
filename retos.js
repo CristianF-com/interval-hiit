@@ -163,19 +163,37 @@ function openRetoDetail(key) {
     let when = '';
     if (i >= s.day) { when = i === s.day ? (due ? 'hoy' : whenStr(t)) : whenStr(t); t = addDays(t, d.gap); }
     const done = i < s.day;
-    return `<div class="rday ${done ? 'is-done' : ''} ${i === s.day ? 'cur' : ''}"><span class="dn">${done ? '✓' : i + 1}</span>
-      <span class="t"><b>${d.test ? 'Prueba: ' + d.sets[0] + (ps ? ' ' + ps.unit : '') + ' seguidas' : d.sets.join(' · ')}</b><small>${d.test ? 'Todas las que puedas' : dayTotal(d) + ' en total · descansos de ' + [...new Set(d.pauses)].join('/') + ' s'}${when ? ' · ' + when : ''}</small></span></div>`;
+    // veces hecho en esta etapa (×2, ×3…) y días saltados al hacer uno más adelante
+    const n = (s.log || []).filter(l => l.k === s.k && l.stage === s.stage && l.day === i && !l.partial).length;
+    const skip = done && !n && (s.skip || []).includes(`${s.k}:${s.stage}:${i}`);
+    return `<div class="rday ${done ? 'is-done' : ''} ${skip ? 'is-skip' : ''} ${i === s.day ? 'cur' : ''}" data-i="${i}" role="button" tabindex="0"><span class="dn">${skip ? '↷' : done ? '✓' : i + 1}</span>
+      <span class="t"><b>${d.test ? 'Prueba: ' + d.sets[0] + (ps ? ' ' + ps.unit : '') + ' seguidas' : d.sets.join(' · ')}${n > 1 ? ` <em class="rx">×${n}</em>` : ''}</b><small>${d.test ? 'Todas las que puedas' : dayTotal(d) + ' en total · descansos de ' + [...new Set(d.pauses)].join('/') + ' s'}${skip ? ' · saltado' : ''}${when ? ' · ' + when : ''}</small></span></div>`;
   }).join('');
   sheet(`<h3>${R.n}</h3><p class="sub">${s.kg ? fmtKg(s.kg) + ' kg · ' : ''}Rango ${rangeLbl(key, s.k)} · etapa ${s.stage} de 3 · día ${s.day + 1} de ${days.length}${s.best ? ' · tu récord: ' + s.best : ''}</p>
     <div class="acc-row"><span>Pausa para acomodarte<small>Antes de empezar a contar</small></span>${accSegHTML('rd-acc')}</div>
     <div class="gap"></div>
-    <button class="btn" id="rd-go">${due ? 'Empezar' : 'Entrenar igual'} · ${days[s.day].test ? 'prueba' : dayTotal(days[s.day]) + ' ' + unit}</button>
+    <p class="note" id="rd-off" hidden></p>
+    <button class="btn" id="rd-go"></button>
     ${due ? '' : `<p class="note">Próximo entrenamiento: ${whenStr(s.nextAt)}. Descansar entre sesiones es parte del programa.</p>`}
     ${last ? `<p class="note">Último: ${dateStr(last.at)} · ${last.total} ${(preSt(key, last.k, last.stage) || { unit: R.n.toLowerCase() }).unit}${last.test ? (last.passed ? ' · prueba superada' : ' · prueba no superada') : ''}</p>` : ''}
-    <h2>Etapa ${s.stage}${ps ? ' · ' + ps.n : ''}</h2>${ps ? `<p class="note">${esc(ps.tip)}</p>` : ''}<div class="block">${rows}</div>
+    <h2>Etapa ${s.stage}${ps ? ' · ' + ps.n : ''}</h2>${ps ? `<p class="note">${esc(ps.tip)}</p>` : ''}<p class="note">Toca un día para hacer otro: uno anterior se repite y uno más adelante te hace avanzar.</p><div class="block">${rows}</div>
     <div class="row"><button class="btn ghost small" id="rd-chg">Cambiar ${R.db ? 'peso, rango o modo' : 'rango o modo'}</button><button class="btn ghost small" id="rd-quit">Abandonar</button></div>`, () => {
     bindAcc('rd-acc');
-    $('#rd-go').onclick = () => { closeSheet(); startReto(key); };
+    // tocando un día de la lista se elige otro: uno más adelante, si se termina completo, avanza el programa hasta ahí
+    // (los del medio quedan «saltados»); uno anterior se repite (×2, ×3…) sin mover el día que toca
+    let sel = s.day;
+    const pick = i => {
+      sel = Math.max(0, Math.min(days.length - 1, i)); const d = days[sel], off = sel !== s.day;
+      const o = $('#rd-off'); o.hidden = !off;
+      const between = sel - s.day === 1 ? `el día ${s.day + 1} queda como saltado` : `los días ${s.day + 1} a ${sel} quedan como saltados`;
+      if (off) o.innerHTML = (sel > s.day ? `Si lo terminas completo, tu programa sigue desde ahí y ${between}.` : `Lo repites: suma al contador de ese día y sigues en el día ${s.day + 1}.`) + ` <button class="linkbtn" id="rd-back">Volver al día ${s.day + 1}</button>`;
+      const b = $('#rd-back'); if (b) b.onclick = () => pick(s.day);
+      $('#rd-go').textContent = `${off ? 'Hacer el día ' + (sel + 1) : due ? 'Empezar' : 'Entrenar igual'} · ${d.test ? 'prueba' : dayTotal(d) + ' ' + unit}`;
+      document.querySelectorAll('.rday[data-i]').forEach(r => r.classList.toggle('sel', +r.dataset.i === sel && off));
+    };
+    pick(s.day);
+    document.querySelectorAll('.rday[data-i]').forEach(r => { r.onclick = () => pick(+r.dataset.i); r.onkeydown = e => { if (e.key === 'Enter') pick(+r.dataset.i); }; });
+    $('#rd-go').onclick = () => { closeSheet(); startReto(key, sel !== s.day ? { day: sel } : {}); };
     $('#rd-chg').onclick = () => openRetoSetup(key, true);
     $('#rd-quit').onclick = () => confirmApp(`¿Abandonar el reto de ${R.n.toLowerCase()}?`, 'Se borra el progreso del reto. Las sesiones hechas siguen en tu historial.', 'Abandonar', () => { const a = getRetos(); delete a[key]; setRetos(a); renderRetos(); toast('Reto abandonado'); }, true);
   });
@@ -325,9 +343,11 @@ async function startReto(key, opts = {}) {
   if (!R.modes[mode]) mode = R.mode; // modos de la versión anterior
   let d;
   if (opts.initial || !s) d = { sets: [0], pauses: [], next: 1, test: true, initial: true };
-  else d = retoDays(key, s.k, s.stage)[s.day];
+  else { const days = retoDays(key, s.k, s.stage); d = days[opts.day != null && days[opts.day] ? opts.day : s.day]; }
+  // día elegido (puede ser otro que el que toca: se hace aparte y no mueve el avance)
+  const dayIdx = s && !opts.initial ? (opts.day != null && opts.day >= 0 ? opts.day : s.day) : null;
   Object.assign(RP, { key, s, d, set: 0, count: 0, extra: 0, done: [], times: [], setT0: 0, phase: 'prep', restEnd: performance.now() + accSec() * 1000, lastSec: null, initial: !!opts.initial || !s, mode, sens: opts.sens || (s && s.sens) || 3, t0: Date.now(), active: 0, lastTick: performance.now(), paused: false,
-    tempo: opts.tempo || (s && s.tempo) || 3, kg: opts.kg || (s && s.kg) || 0, nextBeat: 0 });
+    tempo: opts.tempo || (s && s.tempo) || 3, kg: opts.kg || (s && s.kg) || 0, nextBeat: 0, dayIdx });
   RP.pre = !RP.initial && s.k < 0 ? s.stage : 0; RP.ps = RP.pre ? preSt(key, s.k, s.stage) : null;
   // sensores (en iPhone hace falta permiso, pedido aquí con el toque del usuario)
   RP.sensOn = false;
@@ -461,7 +481,12 @@ function rFinish(partial) {
   RP.phase = 'idle';
   const preInit = RP.initial && R.pre && total < R.pre.tests[2];
   if (!total && !preInit) { toast('Sesión sin repeticiones: no se guarda'); renderRetos(); return; }
-  let msg = '', s = all[key];
+  let msg = '', s = all[key], jumped = 0;
+  // día más adelante terminado completo: el programa salta hasta ahí y los del medio quedan como saltados
+  if (!RP.initial && s && RP.dayIdx != null && RP.dayIdx > s.day && !partial) {
+    const sk = []; for (let i = s.day; i < RP.dayIdx; i++) sk.push(`${s.k}:${s.stage}:${i}`);
+    s.skip = [...new Set([...(s.skip || []), ...sk])]; jumped = RP.dayIdx - s.day; s.day = RP.dayIdx;
+  }
   if (preInit) {
     // dominadas: con 0, 1 o 2 seguidas empieza en «Primera dominada» (0 → negativas; 1–2 → dominadas sueltas)
     const stage = total ? 3 : 1;
@@ -476,6 +501,12 @@ function rFinish(partial) {
     all[key] = { k, stage, day: 0, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, ...(RP.kg ? { kg: RP.kg } : {}), v: 2, startedAt: Date.now(), nextAt: addDays(Date.now(), 1), log: [], best: total };
     s = all[key];
     msg = `Hiciste ${total}. Empiezas en el rango ${rangeLbl(key, k)}, etapa ${stage}, mañana.`;
+  } else if (RP.dayIdx != null && RP.dayIdx !== s.day) {
+    // día anterior repetido (o uno más adelante sin terminar): se guarda, pero el programa sigue en el día que tocaba
+    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: RP.dayIdx, sets: reps, total, test: !!d.test, off: true, ...(partial ? { partial: true } : {}), ...(RP.kg ? { kg: RP.kg } : {}) }].slice(-300);
+    if (!(RP.pre && RP.pre < 3)) s.best = Math.max(s.best || 0, Math.max(...reps));
+    const n = s.log.filter(l => l.k === s.k && l.stage === s.stage && l.day === RP.dayIdx && !l.partial).length;
+    msg = `${partial ? 'Guardado el día ' + (RP.dayIdx + 1) + ' sin terminar' : 'Repetiste el día ' + (RP.dayIdx + 1) + (n > 1 ? ' (×' + n + ')' : '')}. Tu programa sigue en el día ${s.day + 1}${Date.now() < (s.nextAt || 0) ? ' (' + whenStr(s.nextAt) + ')' : ''}.`;
   } else if (partial) {
     // salida antes de terminar: se guarda lo hecho, pero el programa no avanza
     s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: s.day, sets: reps, total, test: !!d.test, partial: true }].slice(-300);
@@ -496,10 +527,12 @@ function rFinish(partial) {
       s.nextAt = addDays(Date.now(), 2);
     } else {
       s.nextAt = addDays(Date.now(), d.gap);
+      s.skip = (s.skip || []).filter(x => x !== `${s.k}:${s.stage}:${s.day}`);
       s.day = Math.min(days.length - 1, s.day + 1);
       msg = `Próximo entrenamiento: ${whenStr(s.nextAt)}${days[s.day].test ? ' (prueba)' : ''}.`;
     }
   }
+  if (jumped) msg = `${jumped === 1 ? 'Saltaste 1 día' : 'Saltaste ' + jumped + ' días'}. ${msg}`;
   setRetos(all);
   // historial y logros
   const h = PS.get('history', []);
@@ -595,13 +628,13 @@ function rSave() {
   if (!RP.key || RP.phase === 'idle') return;
   RP.lastSave = performance.now();
   PS.set('rsession', { key: RP.key, d: RP.d, set: RP.set, count: RP.count, done: RP.done, phase: RP.phase, restLen: RP.restLen, restLeft: RP.phase === 'rest' || RP.phase === 'prep' ? Math.max(0, RP.restEnd - performance.now()) : 0,
-    initial: RP.initial, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, kg: RP.kg, nextBeat: RP.nextBeat, t0: RP.t0, active: RP.active, times: RP.times, setT0: RP.setT0, sensWanted: sensorMode(RP.key, RP.mode), savedAt: Date.now() });
+    initial: RP.initial, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, kg: RP.kg, nextBeat: RP.nextBeat, t0: RP.t0, active: RP.active, times: RP.times, setT0: RP.setT0, sensWanted: sensorMode(RP.key, RP.mode), dayIdx: RP.dayIdx, savedAt: Date.now() });
 }
 function resumeReto(x) {
   const R = RETOS[x.key]; if (!R) { PS.del('rsession'); return false; }
   Object.assign(RP, { key: x.key, s: getRetos()[x.key], d: x.d, set: x.set, count: x.count, extra: 0, done: x.done || [], phase: x.phase === 'rest' || x.phase === 'prep' ? x.phase : 'work', restLen: x.restLen || 0,
     restEnd: performance.now() + (x.restLeft || 0), initial: !!x.initial, mode: x.mode, sens: x.sens || 3, tempo: x.tempo || 3, kg: x.kg || 0, nextBeat: x.nextBeat || 0, t0: x.t0, active: x.active || 0, times: x.times || [], setT0: x.setT0 || 0, lastTick: performance.now(), paused: true,
-    sensOn: false, det: null, wantSens: !!x.sensWanted });
+    sensOn: false, det: null, wantSens: !!x.sensWanted, dayIdx: x.dayIdx != null ? x.dayIdx : null });
   if (!RP.initial && !RP.s) { PS.del('rsession'); return false; }
   RP.pre = !RP.initial && RP.s.k < 0 ? RP.s.stage : 0; RP.ps = RP.pre ? preSt(x.key, RP.s.k, RP.s.stage) : null;
   $('#rplayer').classList.remove('hidden'); document.body.style.overflow = 'hidden'; wake(true); voiceIcon();
