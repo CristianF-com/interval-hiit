@@ -124,6 +124,17 @@ const Anim = (() => {
     lunge_knee: () => k([LUNGE, m(KNEE_R, { uL: 45, fL: 125, uR: -30, fR: 40 })], 2000),
     lunge_knee_jump: () => k([LUNGE, air(m(KNEE_R, ARMS_UP), 20)], 1600),
     lunge_twist: () => k([S0, m(LUNGE_F, { uL: 70, fL: 120, uR: 110, fR: 60 })], 2600, { anchor: 'ankleR' }),
+    // zancada con giro de frente: baja en zancada con las manos juntas al pecho y gira el tronco hacia la pierna de
+    // delante (los hombros se ven más angostos y los brazos van hacia ese lado); vuelve y cambia de pierna
+    lunge_twist_front: () => {
+      const arms = { uL: 30, fL: 40, uR: -30, fR: -40, kAL: 0.5, kAR: 0.5 };   // manos juntas delante del pecho
+      const up = m(F0, arms);
+      const dnL = m(F0, { ...arms, tL: -10, sL: -4, kLL: 0.42, tR: 8, sR: 4, kLR: 0.9, kSR: 0.3 });
+      const twL = m(dnL, { sw: 3.5, uR: 78, fR: 96, uL: 36, fL: 104, hd: 8, kAL: 1, kAR: 1 });
+      const dnR = m(F0, { ...arms, tR: 10, sR: 4, kLR: 0.42, tL: -8, sL: -4, kLL: 0.9, kSL: 0.3 });
+      const twR = m(dnR, { sw: 3.5, uL: -78, fL: -96, uR: -36, fR: -104, hd: -8, kAL: 1, kAR: 1 });
+      return k([up, dnL, twL, twL, dnL, up, dnR, twR, twR, dnR], 5600);
+    },
     lunge_touch: () => k([S0, m(LUNGE, { t: 150, uR: 10, fR: 10 })], 2400),
     lunge_jump: () => k([LUNGE, air(m(S0, { tL: 10, sL: -10, tR: 0, sR: -20, uL: 150, fL: 160, uR: 154, fR: 164 }), 30), swapS(LUNGE), air(m(S0, { tR: 10, sR: -10, tL: 0, sL: -20, uL: 150, fL: 160, uR: 154, fR: 164 }), 30)], 2400, { anchor: 'hip' }),
     lunge_pendulum: () => k([LUNGE_F, S0, LUNGE], 3200),
@@ -324,7 +335,7 @@ const Anim = (() => {
     plie_squats: 'sumo', plie_jump_squats: 'sumo_jump', plie_squat_arm_circles: 'sumo_circles', squat_jacks: 'squat_jacks', squat_stars: 'star',
     wall_sit: 'wall_sit', marching_wall_sit: 'wall_march',
     backward_lunges: 'lunge', walking_lunges: 'lunge_alt', forward_lunges: 'lunge_fwd', lunge_to_front_kick: 'lunge_kick',
-    lunge_to_high_knee: 'lunge_knee', lunge_high_knee_jumps: 'lunge_knee_jump', lunge_twist: 'lunge_twist', touchdown_lunges: 'lunge_touch',
+    lunge_to_high_knee: 'lunge_knee', lunge_high_knee_jumps: 'lunge_knee_jump', lunge_twist: { combo: ['lunge_twist__a', 'lunge_twist__b'], labels: ['De lado', 'De frente'] }, lunge_twist__a: 'lunge_twist', lunge_twist__b: 'lunge_twist_front', touchdown_lunges: 'lunge_touch',
     jump_lunges: 'lunge_jump', scissor_switch: 'scissor', pendulum_lunges: 'lunge_pendulum',
     side_lunges: 'side_lunge', pivot_lunges: 'side_lunge_alt', side_lunge_touchdown: 'side_lunge_touch', curtsy_lunges: 'curtsy',
     single_leg_deadlift: 'deadlift', sl_balance: 'balance', sl_reach_foot: 'reach', sl_reach_shin: 'reach_shin',
