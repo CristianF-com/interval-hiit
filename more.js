@@ -105,7 +105,11 @@ function recapLines(r) {
   r.grp.forEach(x => L.push([x.pos === 1 ? '🥇' : x.pos === 2 ? '🥈' : x.pos === 3 ? '🥉' : '👥', t('{0} de {1} en {2}', ord(x.pos), x.of, x.n)]));
   return L;
 }
+// la tarjeta «Tu semana pasada» ya no va en Coach (el resumen sigue en Historial → Resumen)
 function renderRecapCard() {
+  const el = $('#recap-card'); if (el) el.innerHTML = ''; return;
+}
+function renderRecapCardOld() {
   const el = $('#recap-card'); if (!el || !PROFILE) return;
   const ws = wkPrev(weekKey(Date.now())), r = PS.get('recapSeen', 0) === ws ? null : weekRecap(ws);
   if (!r) { el.innerHTML = ''; return; }

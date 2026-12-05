@@ -27,10 +27,9 @@ await p.evaluate(() => {
   renderGoal();
 });
 await p.waitForTimeout(300);
-const card = await p.textContent('#recap-card').catch(() => '');
-ok(/Tu semana pasada/.test(card) && /4 sesiones/.test(card) && /90 min/.test(card), 'tarjeta en Coach: ' + card.replace(/\s+/g, ' ').trim());
-await p.screenshot({ path: OUT + '/recap-card.png', clip: { x: 0, y: 0, width: 390, height: 520 } });
-await p.click('#rc-open'); await p.waitForTimeout(400);
+ok(await p.evaluate(() => !document.querySelector('#recap-card .recap-card')), 'en Coach ya no está la tarjeta «Tu semana pasada»');
+await p.evaluate(() => openRecap()); await p.waitForTimeout(400);
+{ const tx = (await p.textContent('#sheet-root')).replace(/\s+/g, ' '); ok(/Tu semana pasada/.test(tx) && /4\s*sesiones/.test(tx) && /90\s*min/.test(tx), 'el resumen tiene la semana pasada: ' + tx.slice(0, 120)); }
 const sh = (await p.textContent('#sheet-root')).replace(/\s+/g, ' ');
 ok(/Meta cumplida/.test(sh), 'meta cumplida');
 ok(/Máximo nuevo en Flexiones: 15 \(\+5\)/.test(sh), 'máximo nuevo en el reto');
@@ -43,8 +42,6 @@ ok(img > 20000, 'imagen para compartir ' + img);
 await p.click('#rc-prev'); await p.waitForTimeout(300);
 ok(/3 sesiones|sesiones/.test(await p.textContent('#sheet-root')) && /Resumen de la semana/.test(await p.textContent('#sheet-root')), 'semana anterior navegable');
 await p.evaluate(() => closeSheet());
-await p.click('#rc-x'); await p.waitForTimeout(200);
-ok(await p.evaluate(() => !document.querySelector('#recap-card .recap-card')), 'cerrar la tarjeta la oculta hasta la semana siguiente');
 await p.click('[data-tab=hist]'); await p.waitForTimeout(200); await p.evaluate(() => setSubtab('hist', 'sum')); await p.waitForTimeout(200);
 await p.click('#recap-btn'); await p.waitForTimeout(300);
 ok(/Tu semana pasada/.test(await p.textContent('#sheet-root')), 'se abre desde Historial → Resumen');

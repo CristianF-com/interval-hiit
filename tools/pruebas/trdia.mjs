@@ -48,4 +48,10 @@ await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
 // el día que toca sigue avanzando normal
 await p.evaluate(() => startReto('squats')); await p.waitForTimeout(600); await fin(false); await p.waitForTimeout(300);
 ok(await p.evaluate(() => getRetos().squats.day) === 7, 'el día que toca avanza al terminarlo');
+// calendario: total de repeticiones de los retos (los que tocan y los hechos)
+const cal = await p.evaluate(() => { const ag = buildAgenda(); const its = Object.values(ag).flat(); const plan = its.find(x => x.type === 'reto'), done = its.find(x => x.type === 'done' && x.x.w.kind === 'reto');
+  const want = plan ? (() => { const s = getRetos()[plan.key], d = retoDays(plan.key, s.k, s.stage)[plan.i]; return d.test ? null : dayTotal(d); })() : null;
+  return { plan: plan ? itemSub(plan) : '', want, done: done ? itemSub(done) : '', doneWant: done ? done.x.w.sets.reduce((a, b) => a + b, 0) : null }; });
+ok(cal.want == null || cal.plan.includes('= <b>' + cal.want + '</b> sentadillas'), 'calendario, reto que toca: ' + cal.plan);
+ok(cal.done.includes('<b>' + cal.doneWant + '</b> sentadillas'), 'calendario, reto hecho: ' + cal.done);
 ok(!errs.length, 'sin errores ' + errs.join(' | ')); await b.close();
