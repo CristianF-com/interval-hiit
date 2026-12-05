@@ -108,7 +108,7 @@ function renderRetos() {
 function openReto(key) { const s = getRetos()[key]; if (s) openRetoDetail(key); else openRetoSetup(key); }
 function openRetoSetup(key, change) {
   const R = RETOS[key], cur = getRetos()[key];
-  let k = cur ? cur.k : 0, stage = cur ? cur.stage : 1, mode = cur && R.modes[cur.mode] ? cur.mode : R.mode, sens = cur && cur.sens ? cur.sens : 3;
+  let k = cur ? cur.k : 0, stage = cur ? cur.stage : 1, mode = cur && R.modes[cur.mode] ? cur.mode : R.mode, sens = cur && cur.sens ? cur.sens : (sensCalFor(key, mode) || 3);
   let kg = cur && cur.kg ? cur.kg : 0, tempo = cur && cur.tempo ? cur.tempo : 3;
   const dws = R.db && typeof getDumb === 'function' && getDumb() ? dbWeights(getDumb()) : [];
   const kgNow = () => { const i = $('#rs-kg'); if (i) kg = parseFloat(String(i.value).replace(',', '.')) || 0; };
@@ -321,6 +321,74 @@ function makeDetector(key, mode, sens) {
     return hit;
   }, level: () => sig, hint: key === 'pullups' ? 'Cuenta al terminar cada dominada' : 'Cuenta al llegar abajo' };
 }
+/* ---------- Calibración de los sensores (opcional, desde Ajustes) ----------
+   Se hacen 3 repeticiones con el teléfono donde se lleva; las mismas lecturas pasan por el detector con las 5
+   sensibilidades y se elige la del medio entre las que contaron exactamente 3. Queda en PS 'sensCal'
+   ({ 'reto:modo': sensibilidad }) y se aplica a ese reto. «Volver a lo estándar» lo borra y deja la sensibilidad 3. */
+const sensCals = () => PS.get('sensCal', {}) || {};
+const sensModes = R => Object.keys(R.modes || {}).filter(m => sensorMode(null, m));
+function sensCalFor(key, mode) { const v = sensCals()[key + ':' + mode]; return v >= 1 && v <= 5 ? v : 0; }
+function sensCalHTML() {
+  const rows = Object.entries(RETOS).flatMap(([key, R]) => sensModes(R).map(m => ({ key, R, m })));
+  if (!rows.length) return '';
+  const any = Object.keys(sensCals()).length;
+  return `<h2>Sensores de los retos</h2>
+    <p class="note">Opcional: si un reto con sensor no cuenta bien, calíbralo haciendo 3 repeticiones con el teléfono donde lo llevas. Si no lo calibras, usa la sensibilidad estándar.</p>
+    <div class="toggles sens-cal">${rows.map(({ key, R, m }) => { const c = sensCalFor(key, m); return `<div class="tg-row"><span>${esc(R.n)}<small>${esc(R.modes[m])} · ${c ? t('calibrado ({0})', c) : t('estándar')}</small></span><button class="btn ghost small" data-cal="${key}:${m}">${c ? t('Repetir') : t('Calibrar')}</button></div>`; }).join('')}</div>
+    ${any ? `<button class="btn ghost small" id="pf-cal-x">${t('Volver a lo estándar')}</button>` : ''}`;
+}
+function bindSensCal() {
+  document.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => { const [k, m] = b.dataset.cal.split(':'); sheetFrom(openProfiles, () => openSensCal(k, m))(); });
+  const x = $('#pf-cal-x'); if (x) x.onclick = async () => {
+    if (!(await askApp(t('Volver a lo estándar'), t('Se borran las calibraciones y los retos con sensor vuelven a la sensibilidad estándar (3).'), t('Restablecer')))) return;
+    const cal = sensCals(), all = getRetos();
+    Object.keys(cal).forEach(km => { const [k, m] = km.split(':'); if (all[k] && all[k].mode === m) all[k].sens = 3; });
+    setRetos(all); PS.del('sensCal'); diag('sensor:calibrar', 'estándar'); toast(t('Sensores en lo estándar')); closeSheet(); openProfiles();
+  };
+}
+// tras calibrar o volver a lo estándar se vuelve a Ajustes, ya actualizado
+function refreshSensCal() { if (SHEET_BACK.length) sheetBack(); else if (typeof openProfiles === 'function') { closeSheet(); openProfiles(); } }
+// la sensibilidad elegida entre las que contaron exactamente 3 (la del medio); si ninguna, la que más se acercó
+function sensPick(counts) {
+  const ok = [1, 2, 3, 4, 5].filter(s => counts[s] === 3);
+  if (ok.length) return { sens: ok[Math.floor((ok.length - 1) / 2)], exact: true };
+  const best = [1, 2, 3, 4, 5].sort((a, b) => Math.abs(counts[a] - 3) - Math.abs(counts[b] - 3) || Math.abs(a - 3) - Math.abs(b - 3))[0];
+  return { sens: best, exact: false };
+}
+function openSensCal(key, mode) {
+  const R = RETOS[key]; if (!R) return;
+  let dets = null, counts = null, on = null, tmo = null;
+  const stop = () => { if (on) window.removeEventListener('devicemotion', on); on = null; clearTimeout(tmo); };
+  sheet(`<h3>${t('Calibrar')} · ${esc(R.n)}</h3><p class="sub">${esc(R.modes[mode])}</p>
+    <div id="cal-body"><p class="note">${t('Pon el teléfono como lo llevas en el reto. Al tocar Empezar tienes 3 segundos; después haz 3 repeticiones a tu ritmo normal y toca Listo.')}</p>
+    <button class="btn" id="cal-go">${t('Empezar')}</button></div>`, () => {
+    $('#cal-go').onclick = async () => {
+      if (!(await motionPermission())) { toast(t('Sin acceso a los sensores')); return; }
+      const body = $('#cal-body');
+      for (let i = 3; i >= 1; i--) { body.innerHTML = `<div class="cal-big">${i}</div>`; beep(740, 90, .2); await new Promise(r => setTimeout(r, 1000)); }
+      dets = {}; counts = {}; [1, 2, 3, 4, 5].forEach(s => { dets[s] = makeDetector(key, mode, s); counts[s] = 0; });
+      on = e => { [1, 2, 3, 4, 5].forEach(s => { if (dets[s].feed(e)) { counts[s]++; if (s === 3) beep(1046, 60, .15); } }); const el = $('#cal-n'); if (el) el.textContent = counts[3]; };
+      window.addEventListener('devicemotion', on);
+      beep(880, 160, .25); say(t('Ya. Haz tres.'));
+      body.innerHTML = `<p class="note">${t('Haz 3 repeticiones y toca Listo.')}</p><div class="cal-big" id="cal-n">0</div><button class="btn" id="cal-ok">${t('Listo')}</button>`;
+      const done = () => {
+        stop(); const p = sensPick(counts);
+        diag('sensor:calibrar', { reto: key, modo: mode, cuentas: counts, elegida: p.sens });
+        body.innerHTML = `<p class="note">${p.exact ? t('Listo: con la sensibilidad {0} contó tus 3 repeticiones.', p.sens) : t('No contó justo 3 con ninguna sensibilidad (la más cercana: {0}). Puedes guardarla o repetir.', p.sens)}</p>
+          <div class="row"><button class="btn" id="cal-save">${t('Guardar')}</button><button class="btn ghost" id="cal-again">${t('Repetir')}</button></div>`;
+        $('#cal-save').onclick = () => {
+          const c = sensCals(); c[key + ':' + mode] = p.sens; PS.set('sensCal', c);
+          const all = getRetos(); if (all[key] && (all[key].mode || R.mode) === mode) { all[key].sens = p.sens; setRetos(all); }
+          closeSheet(); toast(t('Sensor calibrado')); refreshSensCal();
+        };
+        $('#cal-again').onclick = () => { stop(); openSensCal(key, mode); };
+      };
+      $('#cal-ok').onclick = done; tmo = setTimeout(done, 25000);
+    };
+  });
+  // al cerrar la hoja se dejan de leer los sensores
+  const obs = new MutationObserver(() => { if (!$('#cal-body')) { stop(); obs.disconnect(); } }); obs.observe($('#sheet-root'), { childList: true });
+}
 async function motionPermission() {
   try {
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') return (await DeviceMotionEvent.requestPermission()) === 'granted';
@@ -346,14 +414,14 @@ async function startReto(key, opts = {}) {
   else { const days = retoDays(key, s.k, s.stage); d = days[opts.day != null && days[opts.day] ? opts.day : s.day]; }
   // día elegido (puede ser otro que el que toca: se hace aparte y no mueve el avance)
   const dayIdx = s && !opts.initial ? (opts.day != null && opts.day >= 0 ? opts.day : s.day) : null;
-  Object.assign(RP, { key, s, d, set: 0, count: 0, extra: 0, done: [], times: [], setT0: 0, phase: 'prep', restEnd: performance.now() + accSec() * 1000, lastSec: null, initial: !!opts.initial || !s, mode, sens: opts.sens || (s && s.sens) || 3, t0: Date.now(), active: 0, lastTick: performance.now(), paused: false,
+  Object.assign(RP, { key, s, d, set: 0, count: 0, extra: 0, done: [], times: [], setT0: 0, phase: 'prep', restEnd: performance.now() + accSec() * 1000, lastSec: null, initial: !!opts.initial || !s, mode, sens: opts.sens || (s && s.sens) || sensCalFor(key, mode) || 3, t0: Date.now(), active: 0, lastTick: performance.now(), paused: false,
     tempo: opts.tempo || (s && s.tempo) || 3, kg: opts.kg || (s && s.kg) || 0, nextBeat: 0, dayIdx });
   RP.pre = !RP.initial && s.k < 0 ? s.stage : 0; RP.ps = RP.pre ? preSt(key, s.k, s.stage) : null;
   // sensores (en iPhone hace falta permiso, pedido aquí con el toque del usuario)
   RP.sensOn = false;
   if (sensorMode(key, mode)) {
     const ok = await motionPermission();
-    if (ok) { RP.det = makeDetector(key, mode, opts.sens || (s && s.sens) || 3); window.addEventListener('devicemotion', onMotion); RP.sensOn = true; MSTAT = { n: 0, t: 0 }; }
+    if (ok) { RP.det = makeDetector(key, mode, RP.sens); window.addEventListener('devicemotion', onMotion); RP.sensOn = true; MSTAT = { n: 0, t: 0 }; }
     else toast('Sin acceso a los sensores: cuenta tocando la pantalla');
     diag('sensor:' + (ok ? 'activo' : 'sin permiso'), { reto: key, modo: mode, sens: opts.sens || (s && s.sens) || 3 });
   }

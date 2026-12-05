@@ -44,8 +44,9 @@ input,select{font:inherit}
 /* la página no scrollea: scrollea #app. Así Safari de iPhone no corre la barra de abajo cuando, al desbloquear en
    horizontal, deja la vista con un alto inválido (el contenido sigue centrado con un ancho máximo de 560px) */
 html,body{height:100%;overflow:hidden}
-.app{position:fixed;inset:0;max-width:none;margin:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
-  padding-left:max(16px,calc((100% - 528px) / 2));padding-right:max(16px,calc((100% - 528px) / 2))}
+/* solo el contenedor principal (la pantalla de «¡Hecho!» también usa .app y no debe cambiar) */
+#app{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.app:where(#app){max-width:none;margin:0;padding-left:max(16px,calc((100% - 528px) / 2));padding-right:max(16px,calc((100% - 528px) / 2))}
 header.top{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 0 8px}
 header.top .logo{height:46px;width:46px;aspect-ratio:1;display:block;flex:none}
 /* logo de la cabecera teñido con el acento del tema: mismos tonos del original, pero de ese color */
@@ -691,6 +692,8 @@ input,textarea,select{font-size:0.9412rem}
   .rfin .rf-b .banner{margin-top:0}
 }
 /* botones del reproductor (valen en vertical y horizontal) */
+.sens-cal .tg-row .btn{width:auto;flex:none}
+.cal-big{font-size:4.5rem;font-weight:800;text-align:center;margin:12px 0;font-variant-numeric:tabular-nums}
 .restb{display:flex;gap:8px;justify-content:center;margin-top:10px}.restb .btn.skiprest{width:auto;flex:none;margin-top:0}.skiprest{width:auto;display:inline-flex;margin-top:10px;padding:9px 16px;font-size:0.8824rem}
 .opts-col{display:flex;flex-direction:column;gap:8px;margin-top:12px}.opts-col .btn{flex-direction:column;gap:2px}.linkbtn{color:var(--work-ink);font-weight:600;text-decoration:underline;padding:0}
 .autonx{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.autonx .side b{font-variant-numeric:tabular-nums}.autonx-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.autonx-b .btn{width:auto;padding:9px 14px;font-size:0.8235rem}
@@ -904,6 +907,7 @@ input,textarea,select{font-size:0.9412rem}
       <button class="tg" data-opt="warmup" role="switch"><span>Calentamiento<small>5 movimientos suaves antes, con 10 s para acomodarte entre uno y otro (+3:25)</small></span><i class="sw"></i></button>
       <button class="tg" data-opt="cooldown" role="switch"><span>Estiramientos al final<small>5 estiramientos de 30 s, con 10 s para acomodarte entre uno y otro (+3:20)</small></span><i class="sw"></i></button>
       <button class="tg" data-opt="vary" role="switch"><span>Ejercicios distintos cada ronda<small>Si está apagado, se repite el circuito</small></span><i class="sw"></i></button>
+      <div id="co-amt"></div>
       <button class="tg" data-opt="custom" role="switch"><span>Tiempos personalizados<small>Ajusta trabajo, descanso y rondas a mano</small></span><i class="sw"></i></button>
       <div class="adv hidden" id="adv">
         <label>Trabajo (s)<input type="number" inputmode="numeric" min="10" max="180" id="c-work"></label>

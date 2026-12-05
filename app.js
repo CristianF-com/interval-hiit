@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 167;
+const APP_V = 168;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -504,6 +504,7 @@ function openProfiles() {
     <div class="toggles"><div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML('pf-acc')}</div>
     ${gapRowHTML('pf-gap')}</div>
     <p class="note">Valen para todos los entrenamientos. También se cambian en las opciones de cada coach y en el menú de pausa.</p>
+    ${typeof sensCalHTML === 'function' ? sensCalHTML() : ''}
     <h2>Diagnóstico</h2>
     <p class="note">Si algo falla en el teléfono (el audio, la pantalla, la barra de abajo), comparte el registro con quien te ayuda: anota qué hizo la app en esos momentos. No incluye tu historial ni datos personales.</p>
     <div class="row"><button class="btn ghost small" id="pf-diag">Compartir el registro</button><button class="btn ghost small" id="pf-diag-x">Borrar</button></div>
@@ -530,6 +531,7 @@ function openProfiles() {
     bindAcc('pf-acc'); bindGap('pf-gap');
     $('#pf-bg').onclick = () => { S.bgAudio = !bgOn(); delete S.tmBg; save(); $('#pf-bg').setAttribute('aria-checked', bgOn()); };
     $('#pf-diag').onclick = () => diagShare();
+    if (typeof bindSensCal === 'function') bindSensCal();
     $('#pf-diag-x').onclick = () => { DIAG_BUF = []; diagFlush(); toast('Registro borrado'); };
     const pa = $('#pf-avoid'); if (pa) pa.onclick = () => { S.avoid = []; save(); closeSheet(); toast('Ya no se cuida ninguna zona'); };
     $('#pf-backup').onclick = sheetFrom(openProfiles, openBackup);
@@ -778,11 +780,23 @@ function offlineStatus() {
 const onAppReady = fn => { if (window.BIGMEM) { if (window.APP_READY) setTimeout(fn); else window.addEventListener('app-ready', () => setTimeout(fn), { once: true }); } else window.addEventListener('load', fn); };
 onAppReady(() => {
   if (!PROFILE) return;
-  const fresh = x => x && Date.now() - x.savedAt < 30 * 60e3;
+  // de hace menos de 30 min: se retoma solo (en pausa). Más viejo (hasta 48 h): se pregunta; si no, queda el aviso en Inicio
+  const fresh = x => x && Date.now() - x.savedAt < 30 * 60e3, alive = x => x && Date.now() - x.savedAt < 48 * 3600e3;
   const s = PS.get('session', null), r = PS.get('rsession', null);
-  if (fresh(r) && (!fresh(s) || r.savedAt > s.savedAt) && typeof resumeReto === 'function') { if (resumeReto(r)) return; }
-  if (fresh(s)) { try { startWorkout(s.w, s); toast('Entrenamiento retomado donde quedó'); } catch (e) {} }
-  else if (r && !fresh(r)) PS.del('rsession');
+  if (r && !alive(r)) PS.del('rsession');
+  if (fresh(r) && (!fresh(s) || r.savedAt > s.savedAt) && typeof resumeReto === 'function') { if (resumeReto(r)) { diag('retomar', 'reto solo'); return; } }
+  if (fresh(s)) { try { startWorkout(s.w, s); toast('Entrenamiento retomado donde quedó'); diag('retomar', 'sesión sola'); return; } catch (e) { diag('retomar:error', e && e.message); } }
+  // más viejo: preguntar por el más reciente
+  const last = [alive(s) && { k: 's', x: s }, alive(r) && typeof resumeReto === 'function' && { k: 'r', x: r }].filter(Boolean).sort((a, b) => b.x.savedAt - a.x.savedAt)[0];
+  if (!last) return;
+  const ago = Math.round((Date.now() - last.x.savedAt) / 60e3), agoS = ago < 90 ? t('hace {0} min', ago) : t('hace {0} h', Math.round(ago / 60));
+  const name = last.k === 's' ? title(last.x.w) : (RETOS[last.x.key] ? RETOS[last.x.key].n : t('Reto'));
+  setTimeout(async () => {
+    if (P.running || (typeof RP !== 'undefined' && RP.phase && RP.phase !== 'idle')) return;
+    if (!(await askApp(t('Entrenamiento a medias'), t('{0} quedó a medias {1}. ¿Sigues donde quedaste?', name, agoS), t('Seguir')))) return;
+    if (last.k === 's') { try { startWorkout(last.x.w, last.x); diag('retomar', 'sesión preguntada'); } catch (e) { diag('retomar:error', e && e.message); } }
+    else if (resumeReto(last.x)) diag('retomar', 'reto preguntado');
+  }, 600);
 });
 
 /* =========================================================
@@ -792,6 +806,7 @@ let W = null;          // entrenamiento en vista previa
 let currentView = 'coach';
 
 function renderSetup() {
+  const ca = $('#co-amt'); if (ca) { ca.innerHTML = amtRowHTML('co-amt-seg'); bindAmt('co-amt-seg'); }
   $('#durs').innerHTML = DURS.map(d => `<button class="chip" data-d="${d}" aria-pressed="${!S.custom && S.dur === d}">${d / 60}<small>min</small></button>`).join('');
   $('#parts').innerHTML = Object.entries(PARTS).map(([k, v]) => `<button class="chip" data-p="${k}" aria-pressed="${S.parts.includes(k)}">${v}</button>`).join('');
   $('#levels').innerHTML = LEVELS.map((v, i) => `<button data-l="${i + 1}" aria-pressed="${S.level === i + 1}">${v}</button>`).join('');
@@ -856,7 +871,7 @@ function generate() {
   const sk = chooseSkeleton(), rounds = [];
   if (S.vary) { const seen = new Set(); for (let r = 0; r < sk.R; r++) { const ids = pickExercises(sk.n, o, seen); ids.forEach(i => seen.add(i)); rounds.push(ids); } }
   else { const ids = pickExercises(sk.n, o); for (let r = 0; r < sk.R; r++) rounds.push(ids); }
-  return { kind: 'coach', created: Date.now(), sk, level: S.level, parts: S.parts.slice(), noJump: S.noJump, vary: S.vary, rounds, db: !!S.useDb,
+  return { kind: 'coach', created: Date.now(), sk, level: S.level, parts: S.parts.slice(), noJump: S.noJump, vary: S.vary, rounds, db: !!S.useDb, ...amtFor(rounds, sk),
     warm: S.warmup ? shuffle(WARM).slice(0, 5) : [], cool: S.cooldown ? shuffle(COOL).slice(0, 5) : [] };
 }
 function title(w) {
@@ -964,7 +979,7 @@ function genSmart(sm) {
   const rounds = [];
   if (op.vary) { const seen = new Set(); for (let r = 0; r < sk.R; r++) { const ids = pick(seen); ids.forEach(i => seen.add(i)); rounds.push(ids); } }
   else { const ids = pick(); for (let r = 0; r < sk.R; r++) rounds.push(ids); }
-  return { kind: 'coach', smart: true, smartN: n, focus, I: +I.toFixed(1), deload: dl || undefined, created: Date.now(), sk, level, parts: FOCUS[focus].parts.slice(), noJump: op.noJump, vary: op.vary, rounds, db: op.db,
+  return { kind: 'coach', smart: true, smartN: n, focus, I: +I.toFixed(1), deload: dl || undefined, created: Date.now(), sk, level, parts: FOCUS[focus].parts.slice(), noJump: op.noJump, vary: op.vary, rounds, db: op.db, ...amtFor(rounds, sk),
     warm: op.warm ? shuffle(WARM).slice(0, 5) : [], cool: op.cool ? shuffle(COOL).slice(0, 5) : [] };
 }
 function smartRefresh(sm) {
@@ -1009,10 +1024,10 @@ function renderSmart() {
       <div class="wk">Entrenador inteligente · HIIT</div>
       <b class="name">HIIT a tu medida</b>
       <p class="sub">Sesiones progresivas, una cada dos días. Después de cada una me dices si fue fácil, bien o difícil y ajusto la siguiente. Puedes medir tu nivel con una prueba de 3 minutos o empezar directamente.</p>
-      ${optFold('sm-opts', `${smartOptsHTML(smartOpts(null))}${pauseRowsHTML('sm0')}
+      ${optFold('sm-opts', `${smartOptsHTML(smartOpts(null))}<div class="toggles">${amtRowHTML('sm0-amt')}</div>${pauseRowsHTML('sm0')}
       <p class="note">La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. Estas opciones se pueden cambiar después en Ajustes, y el calentamiento y los estiramientos también antes de cada sesión.</p>`)}
       <div class="gap"></div><button class="btn" id="sm-start">¡Empezar!</button></div>`;
-    bindSmartOpts(el, smartOpts(null), o => PS.set('smartOpts', o)); bindFolds(el); bindPauses('sm0');
+    bindSmartOpts(el, smartOpts(null), o => PS.set('smartOpts', o)); bindFolds(el); bindPauses('sm0'); bindAmt('sm0-amt');
     $('#sm-start').onclick = openSmartSetup;
     return;
   }
@@ -1031,9 +1046,9 @@ function renderSmart() {
     <div class="gap"></div>
     <button class="btn ${due ? '' : 'ghost'}" id="sm-go">${due ? 'Empezar' : 'Entrenar igual'}</button>
     ${t ? `<p class="note">Prueba del ${dateStr(t.at)}: ${t.sq} sentadillas · ${t.pu} flexiones${t.puKnee ? ' (rodillas)' : ''} · ${t.ab} abdominales${old ? ' · <b>conviene repetirla</b>' : ''}</p>` : '<p class="note">Sin prueba de capacidad: empiezo por tu nivel y me guío por tus respuestas.</p>'}
-    ${optFold('sm-opts', smartOptsHTML(smartOpts(sm)) + pauseRowsHTML('sm') + '<p class="note">Al cambiarlas se vuelve a armar la próxima sesión. La duración máxima y la intensidad están en Ajustes.</p>')}
+    ${optFold('sm-opts', smartOptsHTML(smartOpts(sm)) + `<div class="toggles">${amtRowHTML('sm-amt')}</div>` + pauseRowsHTML('sm') + '<p class="note">Al cambiarlas se vuelve a armar la próxima sesión. La duración máxima y la intensidad están en Ajustes.</p>')}
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="sm-retest">${t ? 'Repetir prueba' : 'Hacer la prueba'}</button><button class="btn ghost small" id="sm-set">Ajustes</button></div></div>`;
-    bindFolds(el); bindPauses('sm');
+    bindFolds(el); bindPauses('sm'); bindAmt('sm-amt', () => { const s2 = getSmart(); if (s2) { s2.next = genSmart(s2); setSmart(s2); } });
     bindSmartOpts(el, smartOpts(sm), o => { const s2 = getSmart(); s2.opts = { ...o }; delete s2.db; s2.next = genSmart(s2); setSmart(s2); const sub = el.querySelector('.now .sub'); if (sub) { const w2 = s2.next; sub.innerHTML = `${Date.now() >= (s2.nextAt || 0) ? '' : `Próxima sesión: <b>${whenStr(s2.nextAt)}</b>. `}${esc(FOCUS[w2.focus].n)} · ~${Math.round(total(buildTimeline(w2)) / 60)} min · ${LEVELS[w2.level - 1]} · ${w2.sk.w}s / ${w2.sk.r}s`; } });
   // antes de empezar se ve la sesión y se elige calentamiento, estiramientos y pausa de ese día
   $('#sm-go').onclick = () => openPreview(clone(getSmart().next), 'coach');
@@ -1135,6 +1150,32 @@ const gapSegHTML = id => `<div class="seg" id="${id}">${GAP_OPTS.map(v => `<butt
 const gapRowHTML = (id, small) => `<div class="tg-row"><span>Pausa para cambiar de lado<small>${small || 'En ejercicios por lado, el reloj se detiene a la mitad para darte vuelta'}</small></span>${gapSegHTML(id)}</div>`;
 const bindGap = id => { if ($('#' + id)) bindSeg(id, 'v', v => { S.sideGap = +v; save(); }); };
 // las dos pausas juntas, para las opciones de cada coach
+/* ---------- Coach: cómo se cuenta cada ejercicio ----------
+   t = por tiempo (el reloj marca). r = por repeticiones (objetivo según el tiempo de trabajo y un ritmo estándar;
+   se toca ✓ al terminar). p = repeticiones a tu ritmo: el mismo objetivo, pero el tiempo se calcula con tu ritmo medido
+   (Progreso → ritmo por repetición): si vas más rápido, el tiempo se acorta. Las planchas, sostenidos y ejercicios
+   continuos (trote, jacks, escaladores…) siguen por tiempo. */
+const AMT_OPTS = [['t', 'Tiempo'], ['r', 'Repeticiones'], ['p', 'A tu ritmo']];
+const amtMode = () => ['t', 'r', 'p'].includes(S.amt) ? S.amt : 't';
+const AMT_HOLD = /(^|_)plank$|side_plank$|_plank_?$|wall_sit$|sl_balance|prone_x|^superman$|reverse_plank|side_star_plank/;
+const AMT_CONT = /jog|high_knees|quick_feet|march|climbers|punches|jacks|rockstars|scissor|skier|speed_skaters|lateral_jumps|tuck_jumps|wipers/;
+const amtOK = id => { const e = ex(id); return !!(e && e.id === id && !AMT_HOLD.test(id) && !AMT_CONT.test(id) && e.t !== 'w' && e.t !== 's' && e.t !== 'p'); };
+function amtFor(rounds, sk) {
+  const m = amtMode(); if (m === 't') return {};
+  let paces = {}; try { paces = buildPaces(); } catch (e) {}
+  const x = {};
+  new Set(rounds.flat()).forEach(id => {
+    if (!amtOK(id)) return;
+    const base = (typeof REP_SECS !== 'undefined' && REP_SECS[repCat(id)]) || 3;
+    const n = Math.max(4, Math.min(40, Math.round(sk.w * 0.9 / base)));
+    if (m === 'r') x[id] = { reps: n };
+    else { const p = paceOf(id, paces) || base; x[id] = { cnt: n, pace: +Math.min(base * 1.6, Math.max(base * 0.6, p)).toFixed(2) }; }
+  });
+  return { amt: m, amtx: x };
+}
+const amtSegHTML = id => `<div class="seg" id="${id}">${AMT_OPTS.map(([v, n]) => `<button data-v="${v}" aria-pressed="${amtMode() === v}">${n}</button>`).join('')}</div>`;
+const amtRowHTML = id => `<div class="tg-row amt-row"><span>Cómo se cuenta cada ejercicio<small>Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido</small></span>${amtSegHTML(id)}</div>`;
+const bindAmt = (id, cb) => { if ($('#' + id)) bindSeg(id, 'v', v => { S.amt = v; save(); document.querySelectorAll('.amt-row .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (cb) cb(v); }); };
 const pauseRowsHTML = pfx => `<div class="toggles pause-rows"><div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML(pfx + '-acc')}</div>${gapRowHTML(pfx + '-gap')}</div>`;
 const bindPauses = pfx => { bindAcc(pfx + '-acc'); bindGap(pfx + '-gap'); };
 
@@ -1186,7 +1227,8 @@ function buildTimeline(w) {
   } else {
     const sk = w.sk, spec = w.rtItems;   // rutinas propias: cada ejercicio con su tiempo o sus repeticiones
     w.rounds.forEach((ids, r) => ids.forEach((id, i) => {
-      const it = spec && spec[i], amt = it && it.m === 'r' ? { dur: 0, reps: it.v } : { dur: it ? it.v : sk.w };
+      const it = spec && spec[i], ax = !it && w.amtx && w.amtx[id];
+      const amt = it && it.m === 'r' ? { dur: 0, reps: it.v } : ax ? (ax.reps ? { dur: 0, reps: ax.reps } : { dur: Math.ceil(ax.cnt * ax.pace), cnt: ax.cnt, pace: ax.pace }) : { dur: it ? it.v : sk.w };
       t.push({ k: 'work', ex: id, ...amt, sec: 'Ronda', r, R: w.rounds.length, i, N: ids.length });
       const lastInRound = i === ids.length - 1, lastRound = r === w.rounds.length - 1;
       if (!lastInRound) { if (sk.r > 0) t.push({ k: 'rest', dur: sk.r, label: 'Descanso', r, R: w.rounds.length }); }
@@ -1711,7 +1753,19 @@ $('#hist-list').onclick = e => {
 function renderResume() {
   const s = PS.get('session', null);
   const el = $('#resume');
-  if (!s || Date.now() - s.savedAt > 48 * 3600e3) { if (s) PS.del('session'); el.innerHTML = ''; return; }
+  if (!s || Date.now() - s.savedAt > 48 * 3600e3) {
+    if (s) PS.del('session'); el.innerHTML = '';
+    // reto a medias (si no hay entrenamiento a medias)
+    const r = PS.get('rsession', null);
+    if (r && Date.now() - r.savedAt < 48 * 3600e3 && RETOS[r.key] && typeof resumeReto === 'function') {
+      el.innerHTML = `<div class="banner"><div class="t"><b>${t('Reto a medias')}</b><small>${esc(RETOS[r.key].n)} · ${t('serie {0}', (r.set || 0) + 1)}</small></div>
+        <button class="icon-btn" id="rs-x" aria-label="Descartar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="btn" id="rs-go">Reanudar</button></div>`;
+      $('#rs-go').onclick = () => { if (!resumeReto(r)) { toast(t('No se pudo retomar')); PS.del('rsession'); renderResume(); } };
+      $('#rs-x').onclick = async () => { if (await askApp('Descartar reto', t('Se descartará el reto a medias.'), 'Descartar', true)) { PS.del('rsession'); renderResume(); } };
+    }
+    return;
+  }
   const tl = buildTimeline(s.w);
   el.innerHTML = `<div class="banner"><div class="t"><b>Entrenamiento a medias</b><small>${esc(title(s.w))} · paso ${s.i + 1} de ${tl.length} · ${fmt(s.activeMs / 1000)} hechos</small></div>
     <button class="icon-btn" id="rs-x" aria-label="Descartar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2306,12 +2360,22 @@ $('#p-voice').onclick = cycleSound;
 $('#rp-voice').onclick = e => { e.stopPropagation(); cycleSound(); };
 const isProgrammed = w => w.kind === 'plan' || !!w.smart;
 function closeMenu() { $('#p-menu').classList.add('hidden'); }
+// partes de la sesión: dónde empieza lo principal (después del calentamiento) y dónde empiezan los estiramientos
+function tlParts(tl) {
+  const main = tl.findIndex(s => s.k === 'work' && s.sec !== 'Calentamiento');
+  const cool = tl.findIndex(s => s.k === 'work' && s.sec === 'Estiramientos');
+  const hasWarm = tl.some(s => s.sec === 'Calentamiento');
+  // se entra a cada parte por su cuenta atrás (el descanso de antes), si lo hay
+  const entry = i => i > 0 && tl[i - 1].k !== 'work' ? i - 1 : i;
+  return { hasWarm, mainAt: main < 0 ? -1 : entry(main), coolAt: cool < 0 ? -1 : entry(cool) };
+}
 function openMenu() {
   if (!P.running) return;
   const wasPaused = P.paused; if (!wasPaused) togglePause();
   P.menuResume = !wasPaused;
   const w = P.w, prog = isProgrammed(w), canChange = w.kind !== 'test' && w.kind !== 'db';
   const tot = total(P.tl), before = P.tl.slice(0, P.i).reduce((a, x) => a + stepDur(x), 0);
+  const pt = tlParts(P.tl);
   const lvl = w.kind === 'plan' ? 'Nivel ' + PLAN_LEVELS[w.level] : w.smart ? 'Intensidad ' + (getSmart() ? d1(getSmart().I) : d1(w.I)) : w.kind === 'test' ? 'Prueba de capacidad' : LEVELS[w.level - 1];
   $('#p-menu').innerHTML = `<div class="pm-card">
     <div class="pm-k">Pausa</div>
@@ -2320,7 +2384,11 @@ function openMenu() {
     <div class="pbar"><i style="width:${Math.round(before / tot * 100)}%"></i></div>
     <div style="height:18px"></div>
     <button class="btn" data-m="go">▶ Continuar</button>
+    ${pt.hasWarm && pt.mainAt > P.i ? `<button class="btn ghost" data-m="skipwarm">Saltar el calentamiento<small>Pasa directo a la primera ronda</small></button>` : ''}
+    ${pt.coolAt >= 0 && P.i >= pt.coolAt ? `<button class="btn ghost" data-m="done">Terminar sin estirar<small>Cuenta como entrenamiento completo</small></button>`
+      : pt.coolAt >= 0 && P.i >= pt.mainAt && P.i < pt.coolAt ? `<button class="btn ghost" data-m="skipcool">Saltar el estiramiento al final<small>Cuando termine la última ronda, termina la sesión</small></button>` : ''}
     <button class="btn ghost" data-m="end">Terminar<small>${prog ? 'Queda pendiente para repetirlo otro día' : 'Se guarda en el historial'}</small></button>
+    ${!(pt.coolAt >= 0 && P.i >= pt.coolAt) ? `<button class="btn ghost" data-m="done">Marcar como hecho<small>Termina ahora y cuenta como entrenamiento completo</small></button>` : ''}
     ${prog ? `<button class="btn ghost" data-m="skip">Terminar y saltar<small>${w.kind === 'plan' ? 'Marca este día y pasa al siguiente del plan' : 'Pasa a la siguiente sesión del entrenador'}</small></button>` : ''}
     ${P.tl.slice(P.i).some(x => x.k === 'work' && x.ex && ex(x.ex).s && !x.reps) ? `<div class="acc-row pm-acc"><span>Pausa para cambiar de lado<small>En los ejercicios por lado que quedan</small></span>${gapSegHTML('pm-gap')}</div>` : ''}
     ${P.tl.slice(P.i).some(x => x.acc) ? `<div class="acc-row pm-acc"><span>Pausa para acomodarte<small>Las que quedan en esta sesión</small></span>${accSegHTML('pm-acc')}</div>` : ''}
@@ -2337,6 +2405,10 @@ $('#p-menu').onclick = e => {
   if (m === 'go') menuContinue();
   else if (m === 'end') { closeMenu(); P.endMode = isProgrammed(P.w) ? 'pending' : 'end'; finish(false); }
   else if (m === 'skip') { closeMenu(); P.endMode = 'skip'; finish(false); }
+  // terminar contando como completo (por ejemplo, sin hacer los estiramientos)
+  else if (m === 'done') { closeMenu(); P.endMode = 'done'; diag('coach:terminar', { como: 'completo', paso: P.i, de: P.tl.length }); finish(true, 'done'); }
+  else if (m === 'skipwarm') { const pt = tlParts(P.tl); closeMenu(); step(pt.mainAt, false, 'auto'); if (P.paused) togglePause(); }
+  else if (m === 'skipcool') { const pt = tlParts(P.tl); P.w = { ...P.w, cool: [] }; P.tl = P.tl.slice(0, pt.coolAt); closeMenu(); if (P.menuResume && P.paused) togglePause(); toast(t('Sin estiramiento al final')); saveSession(); }
   else if (m === 'chg') $('#pm-chg').classList.toggle('hidden');
   else if (b.dataset.d != null) changeWorkout(+b.dataset.d);
 };
@@ -2438,7 +2510,7 @@ function renderDoneExtras(full, secs) {
   $('#d-fb').innerHTML = `<div class="block review"><div class="block-h"><b>¿Cómo te fue?</b><span>${getSmart() && getSmart().I ? 'ajusto la próxima sesión' : ''}</span></div>
     <div class="opts" id="fb-opts">${Object.entries(FB).map(([k, v]) => `<button class="btn ghost small" data-fb="${k}">${v.n}</button>`).join('')}</div><p id="fb-msg" class="hidden"></p>
     ${tcSteps().length ? `<button class="btn ghost small" id="d-tc">${tcBtnLbl()}</button>` : ''}</div>`;
-  const tb = $('#d-tc'); if (tb) tb.onclick = openTcTable;
+  const tb = $('#d-tc'); if (tb) tb.onclick = () => openTcTable();
   $('#fb-opts').onclick = e => {
     const b = e.target.closest('[data-fb]'); if (!b) return;
     $('#fb-opts').querySelectorAll('button').forEach(x => x.className = 'btn small ' + (x === b ? '' : 'ghost'));
@@ -2446,26 +2518,43 @@ function renderDoneExtras(full, secs) {
   };
 }
 // ejercicios por tiempo hechos en la sesión que acaba de terminar
-function tcSteps() { const L = lastDone && lastDone.tl; if (!L) return []; return L.map((s, i) => ({ s, i })).filter(({ s, i }) => i < lastDone.upto && timedStep(s)); }
-function tcBtnLbl() { const h = PS.get('history', [])[0], n = h && h.tc ? Object.keys(h.tc).length : 0, all = tcSteps().length; return n ? `${t('Repeticiones')} · ${n}/${all} ✓` : t('Anotar repeticiones por ejercicio'); }
-// tabla para completar o ver las repeticiones de cada ejercicio por tiempo; se guarda en la sesión y cuenta en las estadísticas
-function openTcTable() {
-  const h = PS.get('history', []), e = h[0]; if (!e || e.at < lastDone.at - 1000) return;
-  const tc = e.tc || {}, rows = tcSteps();
+// pasos por tiempo de una sesión: la recién terminada (su línea de tiempo exacta) o una del historial (se rearma)
+function tcStepsOf(x) {
+  if (!x || !x.w || ['reto', 'test', 'timer'].includes(x.w.kind)) return [];
+  let tl, upto;
+  if (lastDone && lastDone.tl && Math.abs(x.at - lastDone.at) < 1500) { tl = lastDone.tl; upto = lastDone.upto; }
+  else {
+    try { tl = buildTimeline(x.w); } catch (e) { return []; }
+    upto = tl.length;
+    // sesión incompleta con registro: hasta el último ejercicio que quedó anotado
+    if (!x.full && x.log && x.log.length) { let n = 0; for (let i = 0; i < tl.length; i++) if (tl[i].k === 'work' && !tl[i].soft && ++n >= x.log.length) { upto = i + 1; break; } }
+  }
+  return tl.map((s, i) => ({ s, i })).filter(({ s, i }) => i < upto && timedStep(s) && ex(s.ex).id === s.ex);
+}
+const tcSteps = () => tcStepsOf(PS.get('history', [])[0]);
+const tcLbl = x => { const n = x && x.tc ? Object.keys(x.tc).length : 0, all = tcStepsOf(x).length; return n ? `${t('Repeticiones')} · ${n}/${all} ✓` : t('Anotar repeticiones por ejercicio'); };
+function tcBtnLbl() { return tcLbl(PS.get('history', [])[0]); }
+// tabla para completar o ver las repeticiones de cada ejercicio por tiempo; se guarda en la sesión y cuenta en las estadísticas.
+// Sirve para la sesión recién terminada (sin argumento) y para cualquier sesión del historial (por su fecha, «at»).
+function openTcTable(at, after) {
+  const h = PS.get('history', []), e = at == null ? h[0] : h.find(x => x.at === at);
+  if (!e || (at == null && (!lastDone || e.at < lastDone.at - 1000))) return;
+  const tc = e.tc || {}, rows = tcStepsOf(e); if (!rows.length) return;
   sheet(`<h3>${t('Repeticiones por ejercicio')}</h3><p class="sub">${t('Lo que hiciste en cada ejercicio por tiempo. Lo que dejes vacío no cuenta.')}</p>
     <div class="block">${rows.map(({ s, i }) => `<div class="hist"><div class="t"><b>${esc(ex(s.ex).n)}</b><small>${s.r ? t('Ronda') + ' ' + s.r : s.set != null ? t('Serie') + ' ' + (s.set + 1) : ''}${s.r || s.set != null ? ' · ' : ''}${s.dur} s</small></div>
       <div class="ask"><button data-a="-1" data-i="${i}">−</button><input type="number" inputmode="numeric" min="0" max="999" id="tc-${i}" value="${tc[i] ? tc[i].n : ''}" placeholder="–"><button data-a="1" data-i="${i}">+</button></div></div>`).join('')}</div>
     <button class="btn" id="tc-save">${t('Guardar')}</button>`, () => {
     document.querySelectorAll('#sheet-root [data-a]').forEach(b => b.onclick = () => { const i = $('#tc-' + b.dataset.i); i.value = Math.max(0, (+i.value || 0) + +b.dataset.a); });
     $('#tc-save').onclick = () => {
-      const H = PS.get('history', []), x = H[0]; if (!x || x.at < lastDone.at - 1000) { closeSheet(); return; }
+      const H = PS.get('history', []), x = H.find(y => y.at === e.at); if (!x) { closeSheet(); return; }
       const out = {};
       rows.forEach(({ s, i }) => { const v = $('#tc-' + i).value; if (v !== '') out[i] = { ex: s.ex, n: Math.max(0, Math.min(999, +v | 0)), dur: s.dur }; });
       if (Object.keys(out).length) x.tc = out; else delete x.tc;
-      if (x.w.kind !== 'test') x.reps = repsOf(x, x.full ? undefined : lastDone.upto);
+      x.reps = repsOf(x, x.full || at != null || !lastDone ? undefined : lastDone.upto);
       saveHistory(H); closeSheet(); toast(t('Repeticiones guardadas'));
-      const tb = $('#d-tc'); if (tb) tb.textContent = tcBtnLbl();
+      const tb = $('#d-tc'); if (tb && at == null) tb.textContent = tcBtnLbl();
       checkAwards(true);
+      if (after) after();
     };
   });
 }

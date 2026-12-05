@@ -168,13 +168,14 @@ function kindChartHTML(H) {
 let progSel = null;
 const RETO_BY_EX = () => { const m = {}; Object.values(RETOS).forEach(R => { if (R && R.ex && !m[R.ex]) m[R.ex] = R; }); return m; };
 function progName(k) {
+  if (/^rp:/.test(k)) { const [id, d] = k.slice(3).split('@'), n = progName(id); return n ? `${n} ${t('en')} ${d} s` : ''; }
   const [id, pre] = k.replace(/^kg:/, '').split('#');
   if (pre) { const R = RETO_BY_EX()[id], st = R && R.pre && R.pre.st[+pre - 1]; if (st) return st.n; }
   if (CATALOG[id]) return ex(id).n;
   const R = RETO_BY_EX()[id]; return R ? R.n : '';
 }
 function progData() {
-  const H = PS.get('history', []).slice(0, 300).reverse(), ex = {}, kg = {}, sess = [];
+  const H = PS.get('history', []).slice(0, 300).reverse(), ex = {}, kg = {}, sess = [], rp = {};
   H.forEach(x => {
     if (x.secs && x.full !== false) sess.push({ at: x.at, v: x.secs / 60 });
     const per = {}, kgs = {};
@@ -196,10 +197,13 @@ function progData() {
     }
     // ejercicios por tiempo con las repeticiones anotadas: segundos por repetición
     if (x.tc) Object.values(x.tc).forEach(c => { if (c.n > 0 && c.dur > 0) add(paceKey(c.ex), c.n, c.dur); });
+    // repeticiones en un tiempo fijo (ejercicios por tiempo anotados): la mejor de la sesión para cada ejercicio y duración
+    const rps = {}; if (x.tc) Object.values(x.tc).forEach(c => { if (c.n > 0 && c.dur > 0) { const k = 'rp:' + paceKey(c.ex) + '@' + c.dur; rps[k] = Math.max(rps[k] || 0, c.n); } });
+    Object.entries(rps).forEach(([k, v]) => (rp[k] = rp[k] || []).push({ at: x.at, v }));
     Object.entries(per).forEach(([k, a]) => (ex[k] = ex[k] || []).push({ at: x.at, v: median(a) }));
     Object.entries(kgs).forEach(([k, v]) => (kg[k] = kg[k] || []).push({ at: x.at, v }));
   });
-  return { ex, kg, sess };
+  return { ex, kg, sess, rp };
 }
 const nf1 = v => (Math.round(v * 10) / 10).toFixed(Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1).replace('.', LANG === 'es' ? ',' : '.');
 function lineSVG(pts, fmt) {
@@ -218,26 +222,27 @@ function lineSVG(pts, fmt) {
     <text x="${L}" y="${H - 6}" style="fill:var(--muted);font-size:0.6176rem">${dl(pts[0].at)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" style="fill:var(--muted);font-size:0.6176rem">${dl(pts[pts.length - 1].at)}</text></svg>`;
 }
 function progChartHTML() {
-  const { ex: E, kg: K, sess } = progData();
+  const { ex: E, kg: K, sess, rp: RP2 } = progData();
   const named = o => o.filter(([k, a]) => a.length >= 2 && progName(k)).sort((a, b) => b[1].length - a[1].length);
-  const optsP = named(Object.entries(E)), optsK = named(Object.entries(K));
-  const keys = optsP.map(o => o[0]).concat(optsK.map(o => o[0]), sess.length >= 2 ? ['__s'] : []);
+  const optsP = named(Object.entries(E)), optsK = named(Object.entries(K)), optsR = named(Object.entries(RP2));
+  const keys = optsR.map(o => o[0]).concat(optsP.map(o => o[0]), optsK.map(o => o[0]), sess.length >= 2 ? ['__s'] : []);
   if (!keys.length) return '';
   if (!keys.includes(progSel)) progSel = keys[0];
-  const isS = progSel === '__s', isK = progSel.startsWith('kg:'), pts = (isS ? sess : isK ? K[progSel] : E[progSel]).slice(-20);
+  const isS = progSel === '__s', isK = progSel.startsWith('kg:'), isR = progSel.startsWith('rp:'), pts = (isS ? sess : isK ? K[progSel] : isR ? RP2[progSel] : E[progSel]).slice(-20);
   const first = median(pts.slice(0, 3).map(p => p.v)), last = pts[pts.length - 1].v, now = median(pts.slice(-3).map(p => p.v));
   const d = first ? Math.round((first - now) / first * 100) : 0;
-  const fmt = isS ? (v => Math.round(v) + ' min') : isK ? (v => nf1(v) + ' kg') : (v => nf1(v) + ' s');
+  const fmt = isS ? (v => Math.round(v) + ' min') : isK ? (v => nf1(v) + ' kg') : isR ? (v => Math.round(v) + '') : (v => nf1(v) + ' s');
   let sub;
   if (isS) sub = t('Promedio {0} · {1} sesiones', fmt(pts.reduce((a, p) => a + p.v, 0) / pts.length), pts.length);
+  else if (isR) { const dr = Math.round(now - first); sub = `${t('Al principio {0}', Math.round(first))} · <span class="${dr > 0 ? 'pg-up' : dr < 0 ? 'pg-down' : ''}">${dr > 0 ? t('{0} más', dr) : dr < 0 ? t('{0} menos', -dr) : t('igual que al principio')}</span>`; }
   else if (isK) { const dk = Math.round((last - pts[0].v) * 10) / 10; sub = `${t('Al principio {0}', fmt(pts[0].v))} · <span class="${dk > 0 ? 'pg-up' : dk < 0 ? 'pg-down' : ''}">${dk > 0 ? t('{0} más', fmt(dk)) : dk < 0 ? t('{0} menos', fmt(-dk)) : t('igual que al principio')}</span>`; }
   else sub = pts.length < 3 ? t('Al principio {0} por repetición', fmt(first)) : `${t('Al principio {0} por repetición', fmt(first))} · <span class="${d > 2 ? 'pg-up' : d < -2 ? 'pg-down' : ''}">${d > 2 ? t('{0} % más rápido', d) : d < -2 ? t('{0} % más lento', -d) : t('igual que al principio')}</span>`;
   const opt = (k, a, extra) => `<option value="${k}" ${k === progSel ? 'selected' : ''}>${esc(progName(k))}${extra} · ${a.length} ${t('sesiones')}</option>`;
   return `<h3 class="st-h">Progreso de tiempos</h3><div class="chart pgc">
-    <select id="pg-sel" aria-label="${esc(t('Progreso de tiempos'))}">${optsP.length ? `<optgroup label="${esc(t('Ritmo por repetición'))}">${optsP.map(([k, a]) => opt(k, a, '')).join('')}</optgroup>` : ''}${optsK.length ? `<optgroup label="${esc(t('Peso con mancuerna'))}">${optsK.map(([k, a]) => opt(k, a, ' (kg)')).join('')}</optgroup>` : ''}${sess.length >= 2 ? `<option value="__s" ${isS ? 'selected' : ''}>${t('Duración de cada sesión')}</option>` : ''}</select>
-    <div class="pg-v" data-noi18n>${isS || isK ? fmt(last) : nf1(last) + ' ' + t('s por repetición')}</div><div class="pg-s">${sub}</div>
+    <select id="pg-sel" aria-label="${esc(t('Progreso de tiempos'))}">${optsR.length ? `<optgroup label="${esc(t('Repeticiones en un tiempo fijo'))}">${optsR.map(([k, a]) => opt(k, a, '')).join('')}</optgroup>` : ''}${optsP.length ? `<optgroup label="${esc(t('Ritmo por repetición'))}">${optsP.map(([k, a]) => opt(k, a, '')).join('')}</optgroup>` : ''}${optsK.length ? `<optgroup label="${esc(t('Peso con mancuerna'))}">${optsK.map(([k, a]) => opt(k, a, ' (kg)')).join('')}</optgroup>` : ''}${sess.length >= 2 ? `<option value="__s" ${isS ? 'selected' : ''}>${t('Duración de cada sesión')}</option>` : ''}</select>
+    <div class="pg-v" data-noi18n>${isS || isK ? fmt(last) : isR ? Math.round(last) + ' ' + t('repeticiones') : nf1(last) + ' ' + t('s por repetición')}</div><div class="pg-s">${sub}</div>
     ${lineSVG(pts, fmt)}
-    <p class="note" style="margin:6px 0 0">${isS ? 'Minutos que duró cada sesión completa (las últimas 20).' : isK ? 'El peso más alto que usaste en cada sesión con este ejercicio (las últimas 20).' : 'Segundos por repetición en cada sesión, según cuándo tocas ✓ o lo que cuenta el reto (las últimas 20). Más bajo es más rápido. Las series que pasan solas no cuentan.'}</p>
+    <p class="note" style="margin:6px 0 0">${isR ? 'Las repeticiones que anotaste en ese ejercicio por tiempo, la mejor de cada sesión (las últimas 20). Más alto es mejor.' : isS ? 'Minutos que duró cada sesión completa (las últimas 20).' : isK ? 'El peso más alto que usaste en cada sesión con este ejercicio (las últimas 20).' : 'Segundos por repetición en cada sesión, según cuándo tocas ✓ o lo que cuenta el reto (las últimas 20). Más bajo es más rápido. Las series que pasan solas no cuentan.'}</p>
   </div>`;
 }
 function renderStats() {

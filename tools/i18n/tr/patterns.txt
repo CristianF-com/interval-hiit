@@ -293,3 +293,11 @@ Guardado el día {0} sin terminar. Tu programa sigue en el día {1} ({2}).	Day {
 Guardado el día {0} sin terminar. Tu programa sigue en el día {1}.	Day {0} saved unfinished. Your program stays on day {1}.
 Saltaste {0} días. {1}	You skipped {0} days. {1}
 Saltaste 1 día. {0}	You skipped 1 day. {0}
+calibrado ({0})	calibrated ({0})
+hace {0} min	{0} min ago
+hace {0} h	{0} h ago
+{0} quedó a medias {1}. ¿Sigues donde quedaste?	{0} was left unfinished {1}. Continue where you left off?
+serie {0}	set {0}
+Listo: con la sensibilidad {0} contó tus 3 repeticiones.	Done: with sensitivity {0} it counted your 3 reps.
+No contó justo 3 con ninguna sensibilidad (la más cercana: {0}). Puedes guardarla o repetir.	It didn't count exactly 3 with any sensitivity (closest: {0}). You can save it or repeat.
+{0} en {1} s	{0} in {1} s

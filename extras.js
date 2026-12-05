@@ -235,8 +235,10 @@ function openHistDetail(i) {
     <div class="gap"></div>
     <button class="btn ghost small" id="hd-file">${x.hr ? 'Reemplazar pulso desde archivo' : 'Añadir pulso desde archivo (TCX / CSV)'}</button>
     ${x.hr ? '<div class="gap"></div><button class="btn danger" id="hd-del">Quitar datos de pulso</button>' : ''}
+    ${tcStepsOf(x).length ? `<div class="gap"></div><button class="btn ghost small" id="hd-tc">${tcLbl(x)}</button>` : ''}
     <div class="gap"></div><button class="btn" id="hd-rep">Repetir este entrenamiento</button>`, () => {
     $('#hd-file').onclick = () => importHRFor(i);
+    const tb = $('#hd-tc'); if (tb) tb.onclick = () => openTcTable(x.at, () => { renderHist(); const k = PS.get('history', []).findIndex(y => y.at === x.at); if (k >= 0) openHistDetail(k); });
     const d = $('#hd-del'); if (d) d.onclick = () => { const h2 = PS.get('history', []); delete h2[i].hr; PS.set('history', h2); closeSheet(); renderHist(); };
     $('#hd-rep').onclick = () => {
       closeSheet(); const w = clone(x.w);

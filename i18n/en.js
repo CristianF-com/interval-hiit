@@ -636,7 +636,7 @@ I18N = {
 "· también puedes tocar la pantalla": "· you can also tap the screen",
 "Saltar descanso": "Skip rest",
 "Serie hecha": "Set done",
-"Seguir": "Keep going",
+"Seguir": "Continue",
 "Pausa y opciones": "Pause and options",
 "Sesión sin repeticiones: no se guarda": "Session without reps: not saved",
 "La prueba": "The test",
@@ -1947,7 +1947,40 @@ I18N = {
 "Anotar repeticiones por ejercicio": "Log reps per exercise",
 "Repeticiones por ejercicio": "Reps per exercise",
 "Lo que hiciste en cada ejercicio por tiempo. Lo que dejes vacío no cuenta.": "What you did in each timed exercise. Anything left empty doesn't count.",
-"Repeticiones guardadas": "Reps saved"
+"Repeticiones guardadas": "Reps saved",
+"Saltar el calentamiento": "Skip the warm-up",
+"Pasa directo a la primera ronda": "Go straight to the first round",
+"Terminar sin estirar": "Finish without stretching",
+"Cuenta como entrenamiento completo": "Counts as a complete workout",
+"Saltar el estiramiento al final": "Skip the stretching at the end",
+"Cuando termine la última ronda, termina la sesión": "When the last round ends, the session ends",
+"Marcar como hecho": "Mark as done",
+"Termina ahora y cuenta como entrenamiento completo": "Finish now and count it as a complete workout",
+"Sin estiramiento al final": "No stretching at the end",
+"Cómo se cuenta cada ejercicio": "How each exercise is counted",
+"Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido": "Time: the clock decides. Reps: tap ✓ when done. Your pace: reps with the time set by your measured pace",
+"A tu ritmo": "Your pace",
+"Reto a medias": "Unfinished challenge",
+"Descartar reto": "Discard challenge",
+"Se descartará el reto a medias.": "The unfinished challenge will be discarded.",
+"No se pudo retomar": "Couldn't resume",
+"Sensores de los retos": "Challenge sensors",
+"Opcional: si un reto con sensor no cuenta bien, calíbralo haciendo 3 repeticiones con el teléfono donde lo llevas. Si no lo calibras, usa la sensibilidad estándar.": "Optional: if a sensor challenge doesn't count well, calibrate it by doing 3 reps with the phone where you carry it. If you don't, the standard sensitivity is used.",
+"estándar": "standard",
+"Calibrar": "Calibrate",
+"Volver a lo estándar": "Back to standard",
+"Se borran las calibraciones y los retos con sensor vuelven a la sensibilidad estándar (3).": "Calibrations are deleted and sensor challenges go back to the standard sensitivity (3).",
+"Restablecer": "Reset",
+"Sensores en lo estándar": "Sensors back to standard",
+"Pon el teléfono como lo llevas en el reto. Al tocar Empezar tienes 3 segundos; después haz 3 repeticiones a tu ritmo normal y toca Listo.": "Hold the phone the way you carry it in the challenge. After tapping Start you have 3 seconds; then do 3 reps at your normal pace and tap Done.",
+"Sin acceso a los sensores": "No access to the sensors",
+"Ya. Haz tres.": "Go. Do three.",
+"Haz 3 repeticiones y toca Listo.": "Do 3 reps and tap Done.",
+"Sensor calibrado": "Sensor calibrated",
+"Repeticiones en un tiempo fijo": "Reps in a fixed time",
+"en": "in",
+"Las repeticiones que anotaste en ese ejercicio por tiempo, la mejor de cada sesión (las últimas 20). Más alto es mejor.": "The reps you logged in that timed exercise, the best of each session (last 20). Higher is better.",
+"Calibrar ·": "Calibrate ·"
 };
 I18N_PAT = [
 [
@@ -3125,6 +3158,38 @@ I18N_PAT = [
 [
 "Saltaste 1 día. {0}",
 "You skipped 1 day. {0}"
+],
+[
+"calibrado ({0})",
+"calibrated ({0})"
+],
+[
+"hace {0} min",
+"{0} min ago"
+],
+[
+"hace {0} h",
+"{0} h ago"
+],
+[
+"{0} quedó a medias {1}. ¿Sigues donde quedaste?",
+"{0} was left unfinished {1}. Continue where you left off?"
+],
+[
+"serie {0}",
+"set {0}"
+],
+[
+"Listo: con la sensibilidad {0} contó tus 3 repeticiones.",
+"Done: with sensitivity {0} it counted your 3 reps."
+],
+[
+"No contó justo 3 con ninguna sensibilidad (la más cercana: {0}). Puedes guardarla o repetir.",
+"It didn't count exactly 3 with any sensitivity (closest: {0}). You can save it or repeat."
+],
+[
+"{0} en {1} s",
+"{0} in {1} s"
 ]
 ];
 // catálogo de ejercicios y planes en inglés (búsqueda, voz y textos armados en el código)
