@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 168;
+const APP_V = 169;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1154,18 +1154,28 @@ const bindGap = id => { if ($('#' + id)) bindSeg(id, 'v', v => { S.sideGap = +v;
    t = por tiempo (el reloj marca). r = por repeticiones (objetivo según el tiempo de trabajo y un ritmo estándar;
    se toca ✓ al terminar). p = repeticiones a tu ritmo: el mismo objetivo, pero el tiempo se calcula con tu ritmo medido
    (Progreso → ritmo por repetición): si vas más rápido, el tiempo se acorta. Las planchas, sostenidos y ejercicios
-   continuos (trote, jacks, escaladores…) siguen por tiempo. */
-const AMT_OPTS = [['t', 'Tiempo'], ['r', 'Repeticiones'], ['p', 'A tu ritmo']];
-const amtMode = () => ['t', 'r', 'p'].includes(S.amt) ? S.amt : 't';
+   continuos (trote, jacks, escaladores…) siguen por tiempo.
+   a = automático: cada ejercicio va por tiempo hasta tener AMT_AUTO_N sesiones con su ritmo medido (✓ en series por
+   repeticiones o repeticiones anotadas en ejercicios por tiempo); desde ahí va «a tu ritmo», con el ritmo de esas sesiones. */
+const AMT_OPTS = [['t', 'Tiempo'], ['r', 'Repeticiones'], ['p', 'A tu ritmo'], ['a', 'Automático']];
+const amtMode = () => ['t', 'r', 'p', 'a'].includes(S.amt) ? S.amt : 't';
+const AMT_AUTO_N = 3;   // automático: sesiones medidas de un ejercicio para pasarlo de tiempo a «a tu ritmo»
 const AMT_HOLD = /(^|_)plank$|side_plank$|_plank_?$|wall_sit$|sl_balance|prone_x|^superman$|reverse_plank|side_star_plank/;
 const AMT_CONT = /jog|high_knees|quick_feet|march|climbers|punches|jacks|rockstars|scissor|skier|speed_skaters|lateral_jumps|tuck_jumps|wipers/;
 const amtOK = id => { const e = ex(id); return !!(e && e.id === id && !AMT_HOLD.test(id) && !AMT_CONT.test(id) && e.t !== 'w' && e.t !== 's' && e.t !== 'p'); };
 function amtFor(rounds, sk) {
   const m = amtMode(); if (m === 't') return {};
   let paces = {}; try { paces = buildPaces(); } catch (e) {}
+  let E = {}; if (m === 'a') try { E = progData().ex; } catch (e) {}
   const x = {};
   new Set(rounds.flat()).forEach(id => {
     if (!amtOK(id)) return;
+    if (m === 'a') {
+      const ses = E[paceKey(id)] || []; if (ses.length < AMT_AUTO_N) return;   // todavía por tiempo
+      const base = (typeof REP_SECS !== 'undefined' && REP_SECS[repCat(id)]) || 3, p = median(ses.slice(-AMT_AUTO_N).map(q => q.v));
+      x[id] = { cnt: Math.max(4, Math.min(40, Math.round(sk.w * 0.9 / base))), pace: +Math.min(base * 1.6, Math.max(base * 0.6, p)).toFixed(2), auto: 1 };
+      return;
+    }
     const base = (typeof REP_SECS !== 'undefined' && REP_SECS[repCat(id)]) || 3;
     const n = Math.max(4, Math.min(40, Math.round(sk.w * 0.9 / base)));
     if (m === 'r') x[id] = { reps: n };
@@ -1174,7 +1184,7 @@ function amtFor(rounds, sk) {
   return { amt: m, amtx: x };
 }
 const amtSegHTML = id => `<div class="seg" id="${id}">${AMT_OPTS.map(([v, n]) => `<button data-v="${v}" aria-pressed="${amtMode() === v}">${n}</button>`).join('')}</div>`;
-const amtRowHTML = id => `<div class="tg-row amt-row"><span>Cómo se cuenta cada ejercicio<small>Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido</small></span>${amtSegHTML(id)}</div>`;
+const amtRowHTML = id => `<div class="tg-row amt-row"><span>Cómo se cuenta cada ejercicio<small>Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido. Automático: por tiempo hasta tener 3 sesiones tuyas con cada ejercicio; después, a tu ritmo</small></span>${amtSegHTML(id)}</div>`;
 const bindAmt = (id, cb) => { if ($('#' + id)) bindSeg(id, 'v', v => { S.amt = v; save(); document.querySelectorAll('.amt-row .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (cb) cb(v); }); };
 const pauseRowsHTML = pfx => `<div class="toggles pause-rows"><div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML(pfx + '-acc')}</div>${gapRowHTML(pfx + '-gap')}</div>`;
 const bindPauses = pfx => { bindAcc(pfx + '-acc'); bindGap(pfx + '-gap'); };

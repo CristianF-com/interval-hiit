@@ -1958,7 +1958,6 @@ I18N = {
 "Termina ahora y cuenta como entrenamiento completo": "Finish now and count it as a complete workout",
 "Sin estiramiento al final": "No stretching at the end",
 "Cómo se cuenta cada ejercicio": "How each exercise is counted",
-"Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido": "Time: the clock decides. Reps: tap ✓ when done. Your pace: reps with the time set by your measured pace",
 "A tu ritmo": "Your pace",
 "Reto a medias": "Unfinished challenge",
 "Descartar reto": "Discard challenge",
@@ -1980,7 +1979,9 @@ I18N = {
 "Repeticiones en un tiempo fijo": "Reps in a fixed time",
 "en": "in",
 "Las repeticiones que anotaste en ese ejercicio por tiempo, la mejor de cada sesión (las últimas 20). Más alto es mejor.": "The reps you logged in that timed exercise, the best of each session (last 20). Higher is better.",
-"Calibrar ·": "Calibrate ·"
+"Calibrar ·": "Calibrate ·",
+"Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido. Automático: por tiempo hasta tener 3 sesiones tuyas con cada ejercicio; después, a tu ritmo": "Time: the clock decides. Reps: tap ✓ when done. Your pace: reps with the time set by your measured pace. Automatic: by time until you have 3 sessions with each exercise; then at your pace",
+"Automático": "Automatic"
 };
 I18N_PAT = [
 [

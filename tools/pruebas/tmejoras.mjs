@@ -30,6 +30,16 @@ ok(await p.evaluate(() => !!document.querySelector('#co-amt .seg') || !!document
 const pr = await p.evaluate(() => { S.amt = 'p'; const sk = { w: 40 }; const slow = amtFor([['squats']], sk).amtx.squats; const real = buildPaces; buildPaces = () => ({ [paceKey('squats')]: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6] }); const fast = amtFor([['squats']], sk).amtx.squats; buildPaces = real; S.amt = 't'; return { slow, fast }; });
 ok(pr.fast.cnt === pr.slow.cnt && pr.fast.pace < pr.slow.pace, 'a tu ritmo: mismo objetivo, menos tiempo si vas más rápido ' + JSON.stringify(pr));
 
+// automático: por tiempo hasta 3 sesiones medidas de ese ejercicio; después a tu ritmo
+const au = await p.evaluate(() => {
+  S.amt = 'a'; const sk = { w: 40 };
+  const before = amtFor([['squats', 'push_ups']], sk).amtx;
+  const real = progData; progData = () => ({ ex: { [paceKey('squats')]: [{ at: 1, v: 2.2 }, { at: 2, v: 2.0 }, { at: 3, v: 1.8 }] }, kg: {}, sess: [], rp: {} });
+  const after = amtFor([['squats', 'push_ups']], sk).amtx; progData = real; S.amt = 't';
+  return { before, after };
+});
+ok(!Object.keys(au.before).length, 'automático sin datos: todo por tiempo');
+ok(au.after.squats && au.after.squats.cnt > 0 && au.after.squats.pace === 2 && !au.after.push_ups, 'automático con 3 sesiones de sentadillas: esas a tu ritmo (2 s), las flexiones siguen por tiempo ' + JSON.stringify(au.after));
 // --- menú de pausa: saltar calentamiento, saltar estiramiento, terminar sin estirar / marcar como hecho
 await p.evaluate(() => { S.warmup = true; S.cooldown = true; S.amt = 't'; const w = generate(); startWorkout(w); step(1, true); });
 await p.waitForTimeout(300);

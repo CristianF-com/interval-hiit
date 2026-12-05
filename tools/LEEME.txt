@@ -26,7 +26,8 @@ voces/     Grabación de frases nuevas (lista en un JSON: ["Frase uno.", "Frase 
   llegar «app-ready», por fuera de los ajustes propios de mancuernas/abdominales (que siguen como estaban).
 
 == v168 ==
-- Coach: «Cómo se cuenta cada ejercicio» (S.amt: t tiempo / r repeticiones con ✓ / p repeticiones a tu ritmo).
+- Coach: «Cómo se cuenta cada ejercicio» (S.amt: t tiempo / r repeticiones con ✓ / p repeticiones a tu ritmo /
+  a automático: por tiempo hasta 3 sesiones con el ritmo medido de ese ejercicio, después a tu ritmo).
   amtFor() guarda en el entrenamiento w.amtx { id: {reps} | {cnt, pace} }; buildTimeline lo usa. Planchas,
   sostenidos y continuos siguen por tiempo (AMT_HOLD / AMT_CONT).
 - Menú de pausa: saltar calentamiento, saltar estiramiento al final (quita w.cool), terminar sin estirar y
