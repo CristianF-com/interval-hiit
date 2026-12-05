@@ -137,13 +137,13 @@ function itemSub(x) {
   if (AGENDA_SRC[x.type] && AGENDA_SRC[x.type].sub) return AGENDA_SRC[x.type].sub(x);
   // retos: series y el total de repeticiones del día
   if (x.type === 'reto') { const s = getRetos()[x.key], d = retoDays(x.key, s.k, s.stage)[x.i], ps = preSt(x.key, s.k, s.stage), u = ps ? ps.unit : RETOS[x.key].n.toLowerCase();
-    return d.test ? `${d.sets[0]} ${esc(u)} seguidas · etapa ${s.stage}` : `${d.sets.join(' · ')} = <b>${dayTotal(d)}</b> ${esc(u)} · etapa ${s.stage}`; }
+    return d.test ? `${d.sets[0]} ${esc(u)} seguidas · etapa ${s.stage}` : `${d.sets.join(' · ')} · <span class="ag-tot">etapa ${s.stage}</span><span class="ag-total">Total <strong>${dayTotal(d)}</strong> ${esc(u)}</span>`; }
   if (x.type === 'plan') { const p = getPlan(), d = planWeek(p.file, p.level, x.week)[x.day], est = dayEstimate(d); return `${esc(FAM[p.fam].n)} · ~${Math.round(est.secs / 60)} min · ${est.n} series`; }
   if (x.type === 'smart') { const sm = getSmart(); return x.first ? `${esc(FOCUS[x.focus].n)} · ~${Math.round(total(buildTimeline(sm.next)) / 60)} min` : `${esc(FOCUS[x.focus].n)} · se ajusta según la sesión anterior`; }
   // reto hecho: total de repeticiones que se hicieron
   const w = x.x.w || {}, rt = w.kind === 'reto' && Array.isArray(w.sets) ? w.sets.reduce((a, b) => a + (+b || 0), 0) : null;
   const ru = rt != null ? (RETOS[w.reto] && !w.pre ? RETOS[w.reto].n.toLowerCase() : 'repeticiones') : '';
-  return `${rt != null ? `<b>${rt}</b> ${esc(ru)} · ` : ''}${fmt(x.x.secs)} min${x.x.full ? '' : ' · incompleto'}${x.x.fb ? ' · ' + FB[x.x.fb].n.toLowerCase() : ''}`;
+  return `${fmt(x.x.secs)} min${x.x.full ? '' : ' · incompleto'}${x.x.fb ? ' · ' + FB[x.x.fb].n.toLowerCase() : ''}${rt != null ? `<span class="ag-total">Total <strong>${rt}</strong> ${esc(ru)}</span>` : ''}`;
 }
 function agendaRow(x, t) {
   const cls = x.type === 'done' ? (x.x.full ? 'ok' : 'part') : x.type;

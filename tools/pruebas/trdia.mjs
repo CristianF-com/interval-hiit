@@ -52,6 +52,11 @@ ok(await p.evaluate(() => getRetos().squats.day) === 7, 'el día que toca avanza
 const cal = await p.evaluate(() => { const ag = buildAgenda(); const its = Object.values(ag).flat(); const plan = its.find(x => x.type === 'reto'), done = its.find(x => x.type === 'done' && x.x.w.kind === 'reto');
   const want = plan ? (() => { const s = getRetos()[plan.key], d = retoDays(plan.key, s.k, s.stage)[plan.i]; return d.test ? null : dayTotal(d); })() : null;
   return { plan: plan ? itemSub(plan) : '', want, done: done ? itemSub(done) : '', doneWant: done ? done.x.w.sets.reduce((a, b) => a + b, 0) : null }; });
-ok(cal.want == null || cal.plan.includes('= <b>' + cal.want + '</b> sentadillas'), 'calendario, reto que toca: ' + cal.plan);
-ok(cal.done.includes('<b>' + cal.doneWant + '</b> sentadillas'), 'calendario, reto hecho: ' + cal.done);
+ok(cal.want == null || cal.plan.includes('Total <strong>' + cal.want + '</strong> sentadillas'), 'calendario, reto que toca: ' + cal.plan);
+ok(cal.done.includes('Total <strong>' + cal.doneWant + '</strong> sentadillas'), 'calendario, reto hecho: ' + cal.done);
+await p.evaluate(() => { const a = document.getElementById('award-root'); if (a) a.innerHTML = ''; closeSheet && closeSheet(); show('cal'); const ag = buildAgenda(); const k = Object.keys(ag).find(d => ag[d].some(x => x.type === 'reto')); calSel = k; renderCal(); });
+await p.waitForTimeout(400);
+const lines = await p.evaluate(() => { const el = document.querySelector('.ag .ag-total'); if (!el) return -1; const lh = parseFloat(getComputedStyle(el).lineHeight) || 18; return Math.round(el.getBoundingClientRect().height / lh); });
+ok(lines === 1, '«Total» en su propia línea, sin cortarse (' + lines + ')');
+await p.screenshot({ path: D + '/cal-reto-total.png' });
 ok(!errs.length, 'sin errores ' + errs.join(' | ')); await b.close();
