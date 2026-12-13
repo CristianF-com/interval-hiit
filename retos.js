@@ -639,6 +639,13 @@ function rRestMore() { RP.restEnd += 10000; RP.restLen = (RP.restLen || 0) + 10;
 $('#rp-minus').onclick = () => rResting() ? rRestMore() : rCount(-1);
 $('#rp-done').onclick = () => {
   if (rResting()) { rRestTo3(); return; }
+  // «Serie hecha» / «Terminar»: la serie se da por completa con las repeticiones que tocaban, aunque no se haya
+  // tocado la pantalla en cada una (si se contaron más, quedan las contadas). En la prueba («todas las que puedas»)
+  // no hay un número fijo: cuentan las que se marcaron.
+  if (RP.phase === 'work' && !RP.d.test) {
+    const want = RP.d.sets[RP.set] || 0;
+    if (RP.count < want) { diag('reto:serie hecha', { contadas: RP.count, marcadas: want }); RP.count = want; }
+  }
   if (RP.d.test || RP.set === RP.d.sets.length - 1) { rFinish(); return; }
   rEndSet();
 };
