@@ -30,7 +30,31 @@ function agendaSource(type, src) { AGENDA_SRC[type] = src; }
 function buildAgenda() {
   const ag = agendaCore();
   Object.entries(AGENDA_SRC).forEach(([k, src]) => { if (src.add) { try { src.add(ag); } catch (e) { console.error(e); diag('agenda:error', k + ' ' + (e && e.message)); } } });
+  try { agendaRecord(ag); } catch (e) { console.error(e); }
   return ag;
+}
+/* Días que tocaba entrenar y no se hizo nada. La agenda se calcula siempre desde hoy, así que se va anotando lo que
+   está programado para hoy y los próximos días (PS 'agRec' { 'AAAA-MM-DD': [títulos] }); cuando el día pasa, queda
+   lo último que estaba programado. Un día pasado con algo programado y ningún entrenamiento hecho = no hecho.
+   El timer no cuenta (no es un entrenamiento del gimnasio). Empieza a contar desde que existe esta función. */
+const MISS_TYPES = new Set(['plan', 'smart', 'reto', 'db', 'abs', 'absai']);
+const REC_AHEAD = 60, REC_KEEP = 400;
+function agendaRecord(ag) {
+  const today = dkey(Date.now()), last = dkey(addDays(Date.now(), REC_AHEAD)), old = dkey(addDays(Date.now(), -REC_KEEP));
+  const rec = PS.get('agRec', {}) || {}, out = {};
+  Object.entries(rec).forEach(([k, v]) => { if (k < today && k >= old) out[k] = v; });   // lo pasado queda como estaba
+  Object.entries(ag).forEach(([k, its]) => {
+    if (k < today || k > last) return;
+    const s = its.filter(x => MISS_TYPES.has(x.type)).map(x => { try { return itemTitle(x); } catch (e) { return ''; } }).filter(Boolean);
+    if (s.length) out[k] = [...new Set(s)];
+  });
+  if (JSON.stringify(out) !== JSON.stringify(rec)) PS.set('agRec', out);
+}
+// lo que estaba programado un día pasado en el que no se entrenó (o null)
+function missedOn(k, its) {
+  if (k >= dkey(Date.now())) return null;
+  if ((its || []).some(x => x.type === 'done' && !(x.x && x.x.w && x.x.w.kind === 'timer'))) return null;
+  const r = (PS.get('agRec', {}) || {})[k]; return r && r.length ? r : null;
 }
 function agendaCore() {
   const ag = {}, push = (t, it) => { const k = dkey(t); (ag[k] = ag[k] || []).push(it); };
@@ -82,14 +106,15 @@ function renderCal() {
   for (let d = 1; d <= nd; d++) {
     const t = new Date(y, mo, d).getTime(), k = dkey(t), its = ag[k] || [];
     // un punto por cada actividad del día (hechas y programadas)
-    const cls = its.map(x => x.type === 'done' ? (x.x.full ? 'ok' : 'part') : x.type === 'reto' ? 'rt' : x.type);
+    const miss = missedOn(k, its);
+    const cls = its.map(x => x.type === 'done' ? (x.x.full ? 'ok' : 'part') : x.type === 'reto' ? 'rt' : x.type).concat(miss ? ['miss'] : []);
     // los puntos rodean el número: 3 abajo, 3 arriba y 2 a cada costado (hasta 10)
     const nD = Math.min(cls.length, 10), nB = Math.min(nD, 3), nT = Math.min(nD - nB, 3), slots = [];
     const row = (n, y) => { for (let j = 0; j < n; j++) slots.push([50 + (j - (n - 1) / 2) * 20, y]); };
     row(nB, 81); row(nT, 19);
     [[15, 40], [85, 40], [15, 60], [85, 60]].slice(0, nD - nB - nT).forEach(p => slots.push(p));
     const dots = cls.slice(0, nD).map((c, j) => `<i class="dt ${c}" style="left:${slots[j][0]}%;top:${slots[j][1]}%"></i>`).join('');
-    cells += `<button class="cd ${k === today ? 'today' : ''} ${k === calSel ? 'sel' : ''} ${t < dayStart(now) ? 'past' : ''}" data-k="${k}"><span class="cin"><b>${d}</b><span class="dots">${dots}</span></span></button>`;
+    cells += `<button class="cd ${k === today ? 'today' : ''} ${k === calSel ? 'sel' : ''} ${t < dayStart(now) ? 'past' : ''} ${miss ? 'miss' : ''}" data-k="${k}"><span class="cin"><b>${d}</b><span class="dots">${dots}</span></span></button>`;
   }
   const mname = (s0 => s0.charAt(0).toUpperCase() + s0.slice(1))(m.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }));
   // próximos 14 días
@@ -102,7 +127,7 @@ function renderCal() {
       <b>${mname}</b><button class="icon-btn" id="cal-next" aria-label="Mes siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="cal">${WD.map(w => `<span class="cw">${w}</span>`).join('')}${cells}</div>
     <div class="legend"><span class="lg-h">${t('Programado')}</span><span><i class="dt plan"></i>Plan</span><span><i class="dt smart"></i>Entrenador</span><span><i class="dt rt"></i>Retos</span>${typeof tmSched === 'function' && tmSched().length ? '<span><i class="dt timer"></i>Timer</span>' : ''}${typeof getDumb === 'function' && getDumb() ? '<span><i class="dt db"></i>Mancuernas</span>' : ''}${(typeof getAbs === 'function' && getAbs()) || (typeof getAbAi === 'function' && getAbAi()) ? '<span><i class="dt abs"></i>Abdominales</span>' : ''}</div>
-    <div class="legend"><span class="lg-h">${t('Pasado')}</span><span><i class="dt ok"></i>Hecho</span><span><i class="dt part"></i>Incompleto</span></div>
+    <div class="legend"><span class="lg-h">${t('Pasado')}</span><span><i class="dt ok"></i>Hecho</span><span><i class="dt part"></i>Incompleto</span><span><i class="dt miss"></i>No hecho</span></div>
     ${p ? `<h2>Días de entrenamiento del plan</h2>
       <div class="wdpick" id="cal-wd">${WD.map((w, i) => `<button data-wd="${i}" aria-pressed="${planWeekdays(p).includes(i)}">${w}</button>`).join('')}</div>
       <p class="note">${esc(FAM[p.fam].n)} · ${dayRange(p.file).min === dayRange(p.file).max ? dayRange(p.file).max : dayRange(p.file).min + ' a ' + dayRange(p.file).max} días por semana. Los entrenamientos pendientes se reparten en estos días.</p>` : ''}
@@ -154,7 +179,9 @@ function agendaRow(x, t) {
 function renderCalDay(ag) {
   const k = calSel, its = ag[k] || [], [y, mo, d] = k.split('-').map(Number), t = new Date(y, mo - 1, d).getTime();
   const lbl = k === dkey(Date.now()) ? 'Hoy' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
-  $('#cal-day').innerHTML = `<h2>${esc(lbl)}</h2>` + (its.length ? `<div class="block">${its.map(x => agendaRow(x, null)).join('')}</div>` : '<div class="empty" style="padding:20px 16px">Día libre.</div>');
+  const miss = missedOn(k, its);
+  const missHTML = miss ? miss.map(n => `<div class="ag ag-miss"><i class="dt miss"></i><span class="t"><b>${esc(n)}</b><small>No hecho</small></span></div>`).join('') : '';
+  $('#cal-day').innerHTML = `<h2>${esc(lbl)}</h2>` + (its.length || miss ? `<div class="block">${missHTML}${its.map(x => agendaRow(x, null)).join('')}</div>` : '<div class="empty" style="padding:20px 16px">Día libre.</div>');
   $('#cal-day').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const o = JSON.parse(b.dataset.open); o.t = t; openAgendaItem(o); });
 }
 // lista de ejercicios de un entrenamiento (nombre y objetivo)

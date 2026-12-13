@@ -1981,7 +1981,8 @@ I18N = {
 "Las repeticiones que anotaste en ese ejercicio por tiempo, la mejor de cada sesión (las últimas 20). Más alto es mejor.": "The reps you logged in that timed exercise, the best of each session (last 20). Higher is better.",
 "Calibrar ·": "Calibrate ·",
 "Tiempo: marca el reloj. Repeticiones: tocas ✓ al terminar. A tu ritmo: repeticiones con el tiempo según tu ritmo medido. Automático: por tiempo hasta tener 3 sesiones tuyas con cada ejercicio; después, a tu ritmo": "Time: the clock decides. Reps: tap ✓ when done. Your pace: reps with the time set by your measured pace. Automatic: by time until you have 3 sessions with each exercise; then at your pace",
-"Automático": "Automatic"
+"Automático": "Automatic",
+"No hecho": "Not done"
 };
 I18N_PAT = [
 [
