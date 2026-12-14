@@ -24,6 +24,18 @@ const jmp = await p.evaluate(() => { const r = {}; for (const cl of [true, false
   let i0 = ti, i1 = ti; while (hs[(i0 - 1 + N) % N] > 3) i0--; while (hs[(i1 + 1) % N] > 3) i1++;
   r[cl ? 'c' : 'n'] = { ms: Math.round((i1 - i0) / N * a.ms), up: Math.round((ti - i0) / N * a.ms), dn: Math.round((i1 - ti) / N * a.ms) }; } Anim.setClassic(false); return r; });
 ok(jmp.n.ms < jmp.c.ms && jmp.n.ms < 650 && jmp.n.dn < jmp.n.up, `burpee: en el aire ${jmp.n.ms} ms (antes ${jmp.c.ms}), sube ${jmp.n.up} ms y cae ${jmp.n.dn} ms`);
+const jt = await p.evaluate(() => { const { get, pose2 } = Anim._dev; const a = get('flat_out_burpee_tuck_jumps'), N = 600; const hs = [];
+  for (let i = 0; i < N; i++) { const J = pose2(a, i / N); hs.push({ f: -Math.max(J.ankleL[1] + 3.8, J.toeL[1] + 3.4, J.ankleR[1] + 3.8, J.toeR[1] + 3.4), hip: -J.hip[1] }); }
+  let ti = 0; hs.forEach((q, i) => { if (q.f > hs[ti].f) ti = i; }); let i0 = ti, i1 = ti; while (hs[(i0 - 1 + N) % N].f > 3) i0--; while (hs[(i1 + 1) % N].f > 3) i1++;
+  const hipTop = Math.max(...hs.slice(Math.max(0, i0), i1 + 1).map(q => q.hip)), hipSt = hs[0].hip;
+  return { ms: Math.round((i1 - i0) / N * a.ms), hipUp: +(hipTop - hipSt).toFixed(1) }; });
+ok(jt.ms < 720 && jt.hipUp < 30, `burpee con salto recogido: ${jt.ms} ms en el aire, la cadera sube ${jt.hipUp} (al recoger suben los pies, no todo el cuerpo)`);
+// manos despegadas en el suelo: el antebrazo no da la vuelta por la espalda
+const rel = await p.evaluate(() => { const { get, pose2 } = Anim._dev; const a = get('flat_out_burpees'); let worst = 0, prev = null;
+  for (let i = 0; i <= 600; i++) { const J = pose2(a, i / 600); const ang = Math.atan2(J.handR[0] - J.elbowR[0], J.handR[1] - J.elbowR[1]); if (prev != null) { let d = ang - prev; d = Math.atan2(Math.sin(d), Math.cos(d)); worst = Math.max(worst, Math.abs(d)); } prev = ang; }
+  let up = 0; for (let i = 0; i <= 600; i++) { const J = pose2(a, i / 600); if (J.hip[1] > -14) up = Math.max(up, -(J.handR[1] - J.sh[1])); }
+  return { worst: +(worst * 180 / Math.PI).toFixed(1), up: +up.toFixed(1) }; });
+ok(rel.up < 30, `burpee tumbado: la mano no pasa por arriba de la espalda (sube ${rel.up} sobre el hombro)`);
 await p.evaluate(() => openProfiles()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-pane="pf:set"]').classList.remove('hidden'));
 ok(await p.$('#pf-animc[aria-checked="false"]'), 'en Ajustes: «Animaciones clásicas» apagado');
