@@ -14,7 +14,7 @@ await p.evaluate(() => goTo('hist', 'hist', 'friends')); await p.waitForTimeout(
 await p.reload(); await p.waitForTimeout(1500);
 const st = await p.evaluate(() => { const vis = g => [...document.querySelectorAll(`[data-pane^="${g}:"]`)].filter(x => !x.classList.contains('hidden')).map(x => x.dataset.pane + ':' + x.textContent.trim().length); const sel = g => document.querySelector(`.subtabs[data-group="${g}"] [aria-selected=true]`)?.dataset.st; return { view: currentView, coach: vis('coach'), selC: sel('coach') }; });
 ok(st.selC === 'smart' && st.coach.length === 1 && st.coach[0].startsWith('coach:smart') && +st.coach[0].split(':').pop() > 50, 'al reabrir: Coach en Int. HIIT con contenido ' + JSON.stringify(st));
-await p.click('nav [data-tab=hist]'); await p.waitForTimeout(400);
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(400);
 const h = await p.evaluate(() => [...document.querySelectorAll('[data-pane^="hist:"]')].filter(x => !x.classList.contains('hidden')).map(x => x.dataset.pane + ':' + x.textContent.trim().length));
 ok(h[0].startsWith('hist:sum') && h.every(x => /^hist:(sum|prog)/.test(x)), 'Historial en Resumen ' + JSON.stringify(h));
 // también si la app se abre en una opción que se dibuja aparte (Mis rutinas)

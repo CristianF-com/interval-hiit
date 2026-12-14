@@ -15,6 +15,6 @@ for (const k of ['smart', 'db', 'abs', 'custom', 'mine']) { await p.evaluate(k =
 for (const [n, f] of [['smart-setup', 'openSmartSetup()'], ['db-setup', 'openDbSetup()'], ['abs-setup', 'openAbAiSetup()'], ['abs-plan-setup', 'openAbSetup(false,1)'], ['test', 'openTestSetup()'], ['voice', 'openVoiceSettings()'], ['goal', 'openGoal()'], ['grp-new', 'openGroupNew()'], ['grp-join', 'openGroupJoin()'], ['routine', 'openRoutine(null)']]) {
   await p.evaluate(f => { try { closeSheet(); } catch (e) {} eval(f); }, f); await check(n); }
 await p.evaluate(() => closeSheet());
-for (const v of ['plans', 'retos', 'cal', 'hist']) { await p.click(`[data-tab=${v}]`); await check(v); }
+for (const v of ['plans', 'retos', 'cal', 'hist']) { await p.evaluate(x => goSec(x), v); await check(v); }
 for (const k of ['sum', 'prog', 'list', 'aw', 'body', 'friends']) { await p.evaluate(k => setSubtab('hist', k), k); await check('hist:' + k); }
 console.log(bad.length ? bad.join('\n') : 'todo con espacio'); console.log(errs); await b.close();

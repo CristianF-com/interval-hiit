@@ -8,7 +8,7 @@ p.on('dialog', d=>d.accept()); await p.addInitScript(()=>setInterval(()=>{const 
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(600);
 await p.screenshot({path:SP+'01-onboard.png'});
 await p.fill('#ob-name','Cris'); await p.click('#ob-go'); await p.waitForTimeout(300);
-await p.click('[data-tab=plans]'); await p.waitForTimeout(200); await p.screenshot({path:SP+'02-catalog.png',fullPage:true});
+await p.evaluate(() => goSec('plans')); await p.waitForTimeout(200); await p.screenshot({path:SP+'02-catalog.png',fullPage:true});
 await p.click('[data-fam=transformacion]'); await p.waitForTimeout(200);
 await p.click('#ps-q [data-q="1"]'); await p.click('#ps-days [data-d="4"]'); await p.screenshot({path:SP+'03-setup.png'});
 await p.click('#ps-go'); await p.waitForTimeout(300); await p.screenshot({path:SP+'04-plan.png',fullPage:true});
@@ -34,11 +34,11 @@ console.log('after review', await p.evaluate(()=>{const x=getPlan();return {week
 await p.click('#who'); await p.waitForTimeout(200); await p.screenshot({path:SP+'10-profiles.png',fullPage:true});
 await p.click('#pf-add'); await p.fill('#pf-name','Ana'); await p.click('#pf-var [data-v=m]'); await p.click('#pf-save'); await p.waitForTimeout(300);
 console.log('Ana', await p.evaluate(()=>[PROFILE.name,getPlan(),PS.get('history',[]).length]));
-await p.click('[data-tab=coach]'); await p.evaluate(()=>setSubtab('coach','custom')); await p.click('#gen'); await p.click('#start'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('coach')); await p.evaluate(()=>setSubtab('coach','custom')); await p.click('#gen'); await p.click('#start'); await p.waitForTimeout(300);
 await p.evaluate(()=>{while(P.running)skipNow()}); await p.click('#d-ok');
 await p.click('#who'); await p.click('.prof >> nth=0'); await p.waitForTimeout(300);
 console.log('Cris', await p.evaluate(()=>[PROFILE.name,getPlan().week,PS.get('history',[]).length]));
-await p.click('[data-tab=hist]'); await p.screenshot({path:SP+'11-hist.png',fullPage:true});
+await p.evaluate(() => goSec('hist')); await p.screenshot({path:SP+'11-hist.png',fullPage:true});
 console.log('sw ready',await p.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return !!r.active}));
 await p.reload(); await p.waitForTimeout(500);
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);

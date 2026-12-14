@@ -419,10 +419,11 @@ agendaSource('timer', {
   }
 });
 const tmById = id => PS.get('timers', []).map(tmNorm).find(c => c.id === id);
-/* ---------- Al abrir la app: si hoy hay algo programado, se abre en el calendario ---------- */
+/* ---------- Al abrir la app: si hoy hay algo programado, se abre en el calendario ----------
+   (si ya empezaste a entrenar la app abre en Inicio, que muestra lo de hoy: no se cambia al calendario) */
 (function tmOpenOnToday() {
   try {
-    if (!PROFILE || currentView !== 'coach' || P.running || location.search || location.hash) return;
+    if (!PROFILE || currentView !== 'coach' || (typeof homeOn === 'function' && homeOn()) || P.running || location.search || location.hash) return;
     if (PS.get('session', null) || PS.get('rsession', null) || PS.get('tsession', null)) return;   // hay algo para retomar: se queda en Coach
     const its = buildAgenda()[dkey(Date.now())] || [];
     if (its.some(x => x.type !== 'done')) { calSel = dkey(Date.now()); show('cal'); }

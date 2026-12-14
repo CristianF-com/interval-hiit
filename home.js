@@ -16,9 +16,7 @@ function homeOn() {
 // pestaña «Inicio»: solo aparece cuando ya empezaste
 function homeTab() {
   const b = document.querySelector('#tabs [data-tab="home"]'); if (!b) return;
-  const on = homeOn(); b.classList.toggle('hidden', !on);
-  document.querySelector('#tabs .in').style.gridTemplateColumns = `repeat(${on ? 6 : 5},minmax(0,1fr))`;
-  document.documentElement.classList.toggle('tabs6', on);
+  b.classList.toggle('hidden', !homeOn());
 }
 
 /* frase del día: día del año (1 de enero = 0; 29 de febrero tiene la suya) */

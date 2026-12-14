@@ -6,8 +6,8 @@ await p.addInitScript(()=>setInterval(()=>{const b=document.querySelector('#aw-o
 for (let i=0;i<20;i++){ try{ await p.goto('http://localhost:8776/'); break; }catch(e){ await p.waitForTimeout(300);} }
 await p.waitForTimeout(400); await p.fill('#ob-name','K'); await p.click('#ob-go'); await p.waitForTimeout(200);
 await p.click('#sm-start'); await p.waitForTimeout(250); await p.click('#sms-skip'); await p.waitForTimeout(200);
-await p.click('[data-tab=plans]'); await p.click('[data-fam=transformacion]'); await p.click('#ps-go'); await p.waitForTimeout(200);
-await p.click('[data-tab=cal]'); await p.waitForTimeout(300); await p.screenshot({path:SP+'c1.png',fullPage:true});
+await p.evaluate(() => goSec('plans')); await p.click('[data-fam=transformacion]'); await p.click('#ps-go'); await p.waitForTimeout(200);
+await p.evaluate(() => goSec('cal')); await p.waitForTimeout(300); await p.screenshot({path:SP+'c1.png',fullPage:true});
 // abrir el primer item próximo
 await p.evaluate(()=>[...document.querySelectorAll('.ag')].find(x=>x.textContent.includes('Plan')).click()); await p.waitForTimeout(300); await p.screenshot({path:SP+'c2.png',fullPage:true});
 await p.click('#ai-off'); await p.waitForTimeout(300);

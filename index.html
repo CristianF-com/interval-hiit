@@ -154,7 +154,7 @@ h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;font-
 .lv i{width:4px;height:9px;border-radius:1px;background:var(--line)}
 .lv i.on{background:var(--work)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,15,18,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 /* como en iOS, la barra de pestañas no crece con el tamaño de texto */
 nav.tabs button{padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 nav.tabs button[aria-current=true]{color:var(--text)}
@@ -435,7 +435,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
   /* subpestañas fijas pegadas al menú lateral y al borde derecho, sin hueco a los costados */
   .subtabs{margin-left:-20px;margin-right:calc(-20px - var(--sar));padding-left:20px;padding-right:calc(20px + var(--sar))}
   nav.tabs{top:0;bottom:0;right:auto;width:calc(88px + var(--sal));padding:calc(10px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom)) calc(6px + var(--sal));border-top:0;border-right:1px solid var(--line);display:flex;align-items:center}
-  nav.tabs .in{grid-template-columns:1fr;grid-auto-rows:minmax(54px,auto);gap:2px;width:100%;max-width:none}
+  nav.tabs .in{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;grid-auto-rows:minmax(54px,auto);gap:2px;width:100%;max-width:none}
   nav.tabs button{font-size:11.5px;border-radius:12px}
   nav.tabs button[aria-current=true]{background:var(--surface)}
   .app{max-width:none;margin:0;padding:0 calc(20px + var(--sar)) calc(28px + env(safe-area-inset-bottom)) calc(108px + var(--sal))}
@@ -817,7 +817,9 @@ input,textarea,select{font-size:0.9412rem}
 .hm-fr-t .nm{font-weight:700}
 .hm-act{font-size:0.8235rem;line-height:1.3}.hm-act small{color:var(--muted)}
 .hm-wk{color:var(--muted);font-size:0.7353rem}
-html.tabs6 nav.tabs button{font-size:11px;letter-spacing:-.01em}
+.grp-sw{display:flex;gap:6px;margin:12px 0 4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.grp-sw button{flex:1;padding:9px 6px;border-radius:999px;font-weight:700;font-size:0.8824rem;color:var(--muted)}
+.grp-sw button[aria-current=true]{background:var(--work);color:#111}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
 .chart .ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
 .chart .ch-top b{font-size:1.1176rem;font-weight:700;display:block;line-height:1.15}
@@ -942,6 +944,9 @@ html.tabs6 nav.tabs button{font-size:11px;letter-spacing:-.01em}
   <div id="resume"></div>
   <div id="bk-remind"></div>
 
+  <!-- secciones de la pestaña: Coach · Planes · Retos (Entrenar) y Calendario · Historial -->
+  <div id="grp-sw" class="grp-sw hidden"></div>
+
   <!-- INICIO -->
   <section id="v-home" class="hidden"></section>
 
@@ -1041,11 +1046,8 @@ html.tabs6 nav.tabs button{font-size:11px;letter-spacing:-.01em}
 
 <nav class="tabs" id="tabs"><div class="in">
   <button data-tab="home" class="hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Inicio</button>
-  <button data-tab="coach" aria-current="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Coach</button>
-  <button data-tab="plans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Planes</button>
-  <button data-tab="retos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg>Retos</button>
-  <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>Calendario</button>
-  <button data-tab="hist"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial</button>
+  <button data-tab="train" aria-current="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Entrenar</button>
+  <button data-tab="agenda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>Calendario</button>
 </div></nav>
 
 <!-- PLAYER -->

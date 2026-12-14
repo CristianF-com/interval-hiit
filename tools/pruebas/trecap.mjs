@@ -42,7 +42,7 @@ ok(img > 20000, 'imagen para compartir ' + img);
 await p.click('#rc-prev'); await p.waitForTimeout(300);
 ok(/3 sesiones|sesiones/.test(await p.textContent('#sheet-root')) && /Resumen de la semana/.test(await p.textContent('#sheet-root')), 'semana anterior navegable');
 await p.evaluate(() => closeSheet());
-await p.click('[data-tab=hist]'); await p.waitForTimeout(200); await p.evaluate(() => setSubtab('hist', 'sum')); await p.waitForTimeout(200);
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(200); await p.evaluate(() => setSubtab('hist', 'sum')); await p.waitForTimeout(200);
 await p.click('#recap-btn'); await p.waitForTimeout(300);
 ok(/Tu semana pasada/.test(await p.textContent('#sheet-root')), 'se abre desde Historial → Resumen');
 await p.evaluate(() => closeSheet());

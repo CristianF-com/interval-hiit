@@ -20,7 +20,7 @@ await p.click(`#tm-wd [data-wd="${wd}"]`); await p.fill('#tm-n', 'Fondo');
 await p.screenshot({ path: D + '/tm2-edit.png', fullPage: true });
 await p.click('#tm-save'); await p.waitForTimeout(300);
 ok(await p.evaluate(() => { const c = PS.get('timers')[0]; return c.act === 'run' && c.wd.length === 1; }), 'guardado con actividad y día');
-await p.click('[data-tab=cal]'); await p.waitForTimeout(400);
+await p.evaluate(() => goSec('cal')); await p.waitForTimeout(400);
 ok(/Timer · Fondo/.test(await p.textContent('#cal-day')), 'aparece hoy en el calendario');
 ok(await p.evaluate(() => !!document.querySelector('.cd.today .dt.timer')), 'punto del timer en el día');
 await p.screenshot({ path: D + '/tm2-cal.png', fullPage: true });

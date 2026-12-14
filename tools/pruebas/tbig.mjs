@@ -20,6 +20,6 @@ await p.evaluate(() => { startWorkout(getSmart().next); }); await p.waitForTimeo
 await p.evaluate(() => step(P.tl.findIndex((s, i) => i > P.i && s.k === 'rest'))); await scan('04-rest');
 await p.evaluate(() => { P.activeMs = 900e3; step(P.tl.length); }); await p.waitForTimeout(600); await scan('05-done');
 await p.evaluate(() => document.querySelector('#d-ok').click()); await p.waitForTimeout(400);
-for (const t of ['plans', 'retos', 'cal', 'hist']) { await p.click(`[data-tab=${t}]`); await scan('06-' + t); }
+for (const t of ['plans', 'retos', 'cal', 'hist']) { await p.evaluate(x => goSec(x), t); await scan('06-' + t); }
 await p.evaluate(() => openProfiles()); await scan('07-perfil');
 console.log(issues.join('\n') || 'sin desbordes'); console.log(errs); await b.close();

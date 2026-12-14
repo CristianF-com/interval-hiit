@@ -7,7 +7,7 @@ await c.addInitScript(() => { window.NO_CLOUD = 1; setInterval(() => { const b =
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack));
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(700);
 await p.fill('#ob-name', 'C'); await p.click('#ob-go'); await p.waitForTimeout(300);
-await p.click('[data-tab=plans]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('plans')); await p.waitForTimeout(300);
 await p.click('[data-abl="1"]'); await p.waitForTimeout(300);
 await p.click('#abs-ok'); await p.waitForTimeout(400);
 ok(await p.$('#abp-go'), 'plan creado');

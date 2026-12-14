@@ -16,7 +16,7 @@ ok(fr.d1 === 0 && fr.m1a === fr.m1b && fr.f29 === 59 && fr.last === 365, 'una po
 await p.evaluate(() => {
   const now = Date.now(), wk = 7 * 864e5, H = [];
   [3, 2, 1, 0].forEach((w, i) => H.push({ at: now - w * wk - 3600e3 * 30, secs: 300, full: true, w: { kind: 'reto', reto: 'squats', title: 'Sentadillas', sets: [10 + i * 5, 8 + i * 4, 6] }, reps: {} }));
-  [2, 1].forEach(w => H.push({ at: now - w * wk - 3600e3 * 50, secs: 1500, full: true, w: { kind: 'coach', title: 'Sesión', rounds: [], sk: { w: 40 } }, reps: {} }));
+  [2, 1].forEach(w => H.push({ at: now - w * wk - 3600e3 * 50, secs: 1500, full: true, w: { kind: 'coach', title: 'Sesión', rounds: [], sk: { w: 40, R: 1, n: 0 }, parts: ['all'], level: 2 }, reps: {} }));
   H.sort((a, b) => b.at - a.at); saveHistory(H);
   setRetos({ squats: { k: 0, stage: 1, day: 3, mode: 'toque', sens: 3, tempo: 3, v: 2, startedAt: now - 30 * 864e5, nextAt: 0, log: [], best: 25 } });
   PS.set('groups', [{ c: 'ABC234', n: 'Los del gym' }]);
@@ -45,6 +45,23 @@ ok(h.cards.length === 2 && /^Ana/.test(h.cards[0]) && /42 reps/.test(h.cards[0])
 ok(h.photo && !h.group, 'con la foto si la tienen y sin el nombre del grupo');
 ok(/Sentadillas/.test(h.cards[1]), 'versión vieja (sin «lo último»): muestra el reto en curso');
 await p.screenshot({ path: D + '/inicio.png', fullPage: false });
+// pestañas: Inicio · Entrenar · Calendario; las secciones se eligen arriba
+const nav = await p.evaluate(() => { const vis = [...document.querySelectorAll('#tabs button')].filter(b => !b.classList.contains('hidden')).map(b => b.dataset.tab);
+  goTab('train'); const a = [...document.querySelectorAll('#grp-sw button')].map(b => b.textContent);
+  document.querySelector('#grp-sw [data-sec=retos]').click(); const v1 = currentView;
+  goTab('home'); goTab('train'); const v2 = currentView, cur = document.querySelector('#tabs [aria-current=true]').dataset.tab;
+  goTab('agenda'); const c = [...document.querySelectorAll('#grp-sw button')].map(b => b.textContent), v3 = currentView;
+  document.querySelector('#grp-sw [data-sec=hist]').click(); const v4 = currentView;
+  goTab('home'); const hid = document.getElementById('grp-sw').classList.contains('hidden');
+  return { vis, a, v1, v2, cur, c, v3, v4, hid }; });
+ok(nav.vis.join() === 'home,train,agenda', 'abajo solo 3 pestañas: ' + nav.vis.join());
+ok(nav.a.join() === 'Coach,Planes,Retos' && nav.v1 === 'retos' && nav.v2 === 'retos' && nav.cur === 'train', 'Entrenar: Coach, Planes y Retos arriba; recuerda la última');
+ok(nav.c.join() === 'Calendario,Historial' && nav.v3 === 'cal' && nav.v4 === 'hist' && nav.hid, 'Calendario: Calendario e Historial arriba; en Inicio no hay botones arriba');
+await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300);
+const land = await p.evaluate(() => [...document.querySelectorAll('#tabs button')].filter(b => !b.classList.contains('hidden')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(r.width)]; }));
+ok(land.length === 3 && land[1][0] >= land[0][0] + land[0][1] - 2 && land.every(r => r[1] >= 50 && r[2] >= 60), 'horizontal: las pestañas van una debajo de otra, grandes para tocar ' + JSON.stringify(land));
+await p.evaluate(() => goTab('train')); await p.waitForTimeout(200); await p.screenshot({ path: D + '/horizontal.png' });
+await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
 // día sin nada: «Hoy es descanso»
 const rest = await p.evaluate(() => { setRetos({}); renderHome(); return document.getElementById('hm-today').textContent; });
 ok(/Hoy es descanso/.test(rest), 'sin nada para hoy: «Hoy es descanso»');

@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 179;
+const APP_V = 180;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -889,7 +889,9 @@ function title(w) {
   if (w.kind === 'abs') return w.title || 'Abdominales';
   if (w.rt) return w.rtName || 'Mi rutina';
   if (w.smart) return `Sesión ${w.smartN} · ${FOCUS[w.focus].n}${w.db ? ' · mancuernas' : ''}${w.deload ? ' · descarga' : ''}`;
-  return (w.parts.includes('all') ? 'Cuerpo completo' : w.parts.map(k => PARTS[k]).join(' + ')) + (w.db ? ' · mancuernas' : '');
+  const pt = Array.isArray(w.parts) && w.parts.length ? w.parts : ['all'];   // sesiones sin zonas guardadas: cuerpo completo
+  if (!w.parts && w.title) return w.title;
+  return (pt.includes('all') ? 'Cuerpo completo' : pt.map(k => PARTS[k] || k).join(' + ')) + (w.db ? ' · mancuernas' : '');
 }
 
 /* =========================================================
@@ -1440,6 +1442,17 @@ function bindSubtabs(g, root = document) {
 }
 // ir directo a una parte (p. ej. desde el anillo de la meta o un aviso)
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
+/* pestañas de abajo: Inicio · Entrenar (Coach, Planes, Retos) · Calendario (Calendario, Historial).
+   Las secciones de cada pestaña se eligen arriba, con los botones de #grp-sw */
+const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Planes'], ['retos', 'Retos']], agenda: [['cal', 'Calendario'], ['hist', 'Historial']] };
+const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
+function grpSwitch(grp, sec, view) {
+  const el = $('#grp-sw'); if (!el) return;
+  const G = GROUPS[grp], on = !!G && view !== 'preview' && view !== 'lib';
+  el.classList.toggle('hidden', !on); if (!on) return;
+  el.innerHTML = G.map(([k, n]) => `<button data-sec="${k}" aria-current="${k === sec}">${n}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('[data-sec]'); if (b && b.dataset.sec !== sec) goSec(b.dataset.sec); };
+}
 function show(view) {
   if (view === 'home' && !(typeof homeOn === 'function' && homeOn())) view = 'coach';
   if (typeof homeTab === 'function') homeTab();
@@ -1448,8 +1461,10 @@ function show(view) {
   currentView = view;
   document.documentElement.dataset.view = view;
   ['home', 'coach', 'preview', 'plans', 'retos', 'cal', 'hist', 'lib'].forEach(v => { const s = $('#v-' + v); if (s) s.classList.toggle('hidden', v !== view); });
-  const tab = view === 'preview' ? previewFrom : view === 'lib' ? 'coach' : view;
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab));
+  const sec = view === 'preview' ? previewFrom : view === 'lib' ? 'coach' : view, grp = TAB_OF[sec] || 'home';
+  if (GROUPS[grp]) LS.set('last.' + grp, sec);
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === grp));
+  grpSwitch(grp, sec, view);
   if (view === 'coach') { renderSmart(); bindSubtabs('coach'); }
   if (view === 'home' && typeof renderHome === 'function') renderHome();
   if (view === 'plans') renderPlans();
@@ -1490,7 +1505,15 @@ function bindSess(root, w, after) {
   const av = root.querySelector('#pv-avoid'); if (av) av.onclick = () => { S.avoid = []; save(); toast('Ya no se cuida ninguna zona'); after && after(); };
 }
 // al tocar una pestaña de abajo, Coach e Historial vuelven siempre a su primera opción
-$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const g = { coach: 'coach', hist: 'hist' }[b.dataset.tab]; if (g) LS.set('tab.' + g, SUBTABS[g][0][0]); show(b.dataset.tab); };
+$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; goTab(b.dataset.tab); };
+// tocar una pestaña: Inicio, o la última sección que se usó de «Entrenar» o de «Calendario»
+function goTab(tab) {
+  if (tab === 'home') return show('home');
+  const G = GROUPS[tab]; if (!G) return goSec(tab);
+  const last = LS.get('last.' + tab, null); goSec(G.some(x => x[0] === last) ? last : G[0][0]);
+}
+// ir a una sección (Coach, Planes, Retos, Calendario, Historial): Coach e Historial empiezan en su primera subpestaña
+function goSec(v) { const g = { coach: 'coach', hist: 'hist' }[v]; if (g) LS.set('tab.' + g, SUBTABS[g][0][0]); show(v); }
 $('#gen').onclick = () => {
   if (!poolFor({ parts: activeParts(), level: S.level, noJump: S.noJump }).length) { toast('No hay ejercicios con esa combinación'); return; }
   openPreview(generate(), 'coach');

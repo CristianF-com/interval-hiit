@@ -7,7 +7,7 @@ await c.addInitScript(() => { window.NO_CLOUD = 1; });
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack));
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(700);
 await p.fill('#ob-name', 'C'); await p.click('#ob-go'); await p.waitForTimeout(300);
-await p.click('[data-tab=plans]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('plans')); await p.waitForTimeout(300);
 ok((await p.$$('[data-abl]')).length === 3, 'tres planes de abdominales en Planes');
 await p.evaluate(() => document.querySelector('#abs-plans').scrollIntoView()); await p.screenshot({ path: S + '/absplan_0.png' });
 await p.click('[data-abl="2"]'); await p.waitForTimeout(300);

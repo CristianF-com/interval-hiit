@@ -19,7 +19,7 @@ await p.evaluate(() => {
   H.push({ at: now - 1 * day, start: now - day - 3e5, secs: 300, full: true, w: { kind: 'reto', reto: 'dbcurl' in RETOS ? 'dbcurl' : 'dbtriceps', kg: 7, mode: 'ritmo', title: 'x', sets: [10, 10], times: [30, 30], rounds: [] }, reps: {} });
   H.sort((a, b) => b.at - a.at); PS.set('history', H);
 });
-await p.click('[data-tab=hist]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
 await p.evaluate(() => setSubtab('hist', 'sum')); await p.waitForTimeout(300);
 const opts = await p.evaluate(() => [...document.querySelectorAll('#pg-sel option')].map(o => [o.value, o.textContent]));
 console.log(JSON.stringify(opts));

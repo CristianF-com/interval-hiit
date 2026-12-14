@@ -2000,7 +2000,8 @@ I18N = {
 "No tienes nada programado. Descansar también es parte del plan.": "Nothing scheduled. Rest is part of the plan too.",
 "Últimas 8 semanas · cada línea, en su escala": "Last 8 weeks · each line on its own scale",
 "Tus amigos": "Your friends",
-"Nada esta semana todavía": "Nothing this week yet"
+"Nada esta semana todavía": "Nothing this week yet",
+"Entrenar": "Train"
 };
 I18N_PAT = [
 [

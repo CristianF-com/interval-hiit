@@ -30,5 +30,5 @@ await p.click('[data-fb="easy"]'); await p.waitForTimeout(200); await p.click('[
 await p.screenshot({path:SP+'s7-feedback.png',fullPage:true});
 await p.click('#d-ok'); await p.waitForTimeout(300); await p.screenshot({path:SP+'s8-coach.png',fullPage:true});
 const sm2=await p.evaluate(()=>getSmart()); console.log('I2',sm2.I,'sessions',sm2.sessions,'nextAt days',((sm2.nextAt-Date.now())/864e5).toFixed(2),'next',sm2.next.smartN, sm2.next.focus, 'fb hist', (await p.evaluate(()=>PS.get('history',[])[0].fb)));
-await p.click('[data-tab=hist]'); await p.waitForTimeout(200); await p.screenshot({path:SP+'s9-hist.png',fullPage:true});
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(200); await p.screenshot({path:SP+'s9-hist.png',fullPage:true});
 console.log(errs); await b.close();

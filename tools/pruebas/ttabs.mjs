@@ -11,16 +11,16 @@ await p.evaluate(() => { const H = [], ids = Object.keys(CATALOG).slice(0, 6); f
 const state = g => p.evaluate(g => { const bar = document.querySelector(`.subtabs[data-group="${g}"]`), sel = bar.querySelector('[aria-selected=true]'), vis = [...document.querySelectorAll(`[data-pane^="${g}:"]`)].filter(x => !x.classList.contains('hidden')).map(x => x.dataset.pane);
   const r = sel.getBoundingClientRect(), br = bar.getBoundingClientRect(); return { sel: sel.dataset.st, vis, chipVisible: r.left >= br.left - 1 && r.right <= br.right + 1, scrollLeft: Math.round(bar.scrollLeft), y: Math.round(pageScroller().scrollTop) }; }, g);
 // historial → Amigos (opción del final)
-await p.click('nav [data-tab=hist]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
 await p.click('#hist-tabs [data-st=friends]'); await p.waitForTimeout(300);
 let s1 = await state('hist'); ok(s1.sel === 'friends' && s1.vis[0] === 'hist:friends' && s1.chipVisible, 'Amigos elegido y visible ' + JSON.stringify(s1));
 // coach → Mis rutinas
-await p.click('nav [data-tab=coach]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('coach')); await p.waitForTimeout(300);
 let s2 = await state('coach'); ok(s2.sel === 'smart' && s2.vis[0] === 'coach:smart' && s2.scrollLeft === 0, 'al volver a Coach: primera opción ' + JSON.stringify(s2));
 await p.click('#coach-tabs [data-st=custom]'); await p.waitForTimeout(300);
 s2 = await state('coach'); ok(s2.sel === 'custom' && s2.chipVisible, 'Mis rutinas visible ' + JSON.stringify(s2));
 // vuelta a Historial: Resumen, barra al principio
-await p.click('nav [data-tab=hist]'); await p.waitForTimeout(300);
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
 let s3 = await state('hist'); ok(s3.sel === 'sum' && s3.vis[0] === 'hist:sum' && s3.scrollLeft === 0 && s3.chipVisible && s3.y === 0, 'al volver a Historial: Resumen ' + JSON.stringify(s3));
 await p.screenshot({ path: S + '/back_hist.png' });
 // abajo en Progreso y cambio a Sesiones: la parte nueva empieza arriba
