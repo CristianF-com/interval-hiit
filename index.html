@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){var r=document.documentElement;function f(){var o=window.orientation,a=screen.orientation&&screen.orientation.angle;if(o==null&&a!=null)o=a===270?-90:a;r.classList.toggle('notch-l',o===90);r.classList.toggle('notch-r',o===-90||o===270);}f();addEventListener('orientationchange',f);addEventListener('resize',f);try{screen.orientation.addEventListener('change',f)}catch(e){}})();</script>
-<script>try{var t=localStorage.getItem('intervalo.theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'naranja':'oscuro';document.documentElement.dataset.theme=t;var c={naranja:'#2b2c31',lima:'#0a0c0b'}[t];if(c)document.querySelector('meta[name=theme-color]').setAttribute('content',c);}catch(e){document.documentElement.dataset.theme='oscuro';}</script>
+<script>try{var t=localStorage.getItem('intervalo.theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'naranja':'oscuro';document.documentElement.dataset.theme=t;var c={naranja:'#2b2c31',lima:'#0a0c0b',arena:'#3b302a',sol:'#000000'}[t];if(c)document.querySelector('meta[name=theme-color]').setAttribute('content',c);}catch(e){document.documentElement.dataset.theme='oscuro';}</script>
 <style>
 :root{
   --bg:#0e0f12; --surface:#17191e; --surface2:#1f2229; --line:#2a2e37;
@@ -63,7 +63,7 @@ header.top h1{font-family:var(--display);font-size:min(1.6471rem,9.0vw);letter-s
 .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:0.8235rem;color:#111;flex:none}
 :root{--av0:#ff5a36;--av1:#35d0bf;--av2:#ffc23d;--av3:#9d8cff;--av4:#7bd88f;--av5:#ff7eb6;--av6:#5fb3ff;--avt0:#111;--avt1:#111;--avt2:#111;--avt3:#111;--avt4:#111;--avt5:#111;--avt6:#111}
-[data-theme=naranja]{--av0:#ff9500;--av1:#2b2c31;--av2:#ffb347;--av3:#14a39a;--av4:#c96a00;--av5:#5d636d;--av6:#ffd08a;--avt0:#1c1d21;--avt1:#fff;--avt2:#1c1d21;--avt3:#fff;--avt4:#fff;--avt5:#fff;--avt6:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]){--av0:#ff9500;--av1:#2b2c31;--av2:#ffb347;--av3:#14a39a;--av4:#c96a00;--av5:#5d636d;--av6:#ffd08a;--avt0:#1c1d21;--avt1:#fff;--avt2:#1c1d21;--avt3:#fff;--avt4:#fff;--avt5:#fff;--avt6:#1c1d21}
 .av.lg{width:40px;height:40px;font-size:1.0588rem}
 .av.ph{background:var(--surface2);overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 /* botón de perfil de la cabecera: la inicial siempre con el acento del tema */
@@ -343,11 +343,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 .cd.blank{background:transparent;border:0}
 .cd b{font-family:var(--display);font-size:1.0588rem;line-height:1;text-box:trim-both cap alphabetic}   /* centra el número por su forma real, no por la caja de la fuente */
 .cd.past b{color:var(--muted)}
-.cd.today{border-color:var(--work-ink)}.cd.today b{color:var(--work-ink)}:root[data-theme="naranja"] .cd.today:not(.sel) b{color:inherit}
+.cd.today{border-color:var(--work-ink)}.cd.today b{color:var(--work-ink)}:root:is([data-theme=naranja],[data-theme=arena]) .cd.today:not(.sel) b{color:inherit}
 .cd.sel{border-color:var(--work-ink)}
 /* tema Naranja: el día de hoy/elegido con el naranja de los botones; los retos con color propio (su --reto es gris oscuro, el de las tarjetas) */
-:root[data-theme="naranja"] .cd.today,:root[data-theme="naranja"] .cd.sel{border-color:var(--work)}:root[data-theme="naranja"] .cd.sel{background:var(--dark2);border-color:var(--dark2)}:root[data-theme="naranja"] .cd.sel b{color:#fff}:root[data-theme="naranja"] .cd.sel .dt.part{border-color:var(--dark-muted);background:linear-gradient(90deg,var(--dark-muted) 50%,transparent 50%)}
-:root[data-theme="naranja"] .dt.rt{border-color:#2f7de1}:root[data-theme="naranja"] .dt.timer{border-color:#c026d3}
+:root:is([data-theme=naranja],[data-theme=arena]) .cd.today,:root:is([data-theme=naranja],[data-theme=arena]) .cd.sel{border-color:var(--work)}:root:is([data-theme=naranja],[data-theme=arena]) .cd.sel{background:var(--dark2);border-color:var(--dark2)}:root:is([data-theme=naranja],[data-theme=arena]) .cd.sel b{color:#fff}:root:is([data-theme=naranja],[data-theme=arena]) .cd.sel .dt.part{border-color:var(--dark-muted);background:linear-gradient(90deg,var(--dark-muted) 50%,transparent 50%)}
+:root:is([data-theme=naranja],[data-theme=arena]) .dt.rt{border-color:#2f7de1}:root:is([data-theme=naranja],[data-theme=arena]) .dt.timer{border-color:#c026d3}
 .cd .dots{position:absolute;inset:0;pointer-events:none}.cd .dots .dt{position:absolute;transform:translate(-50%,-50%)}.dt.more{width:auto;height:6px;border:0;font-size:0.4706rem;line-height:6px;color:var(--muted);background:none}
 /* calendario: el ESTADO va por forma (aro = programado, lleno = hecho, medio = incompleto) y el TIPO por color */
 /* anillo con borde (no sombra) y tamaño par: en el iPhone la sombra interior en medio píxel dejaba el hueco corrido */
@@ -471,6 +471,19 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 @media (max-width:380px){.dur{grid-template-columns:repeat(3,1fr)}.hero{font-size:min(2rem,10.9vw)}}
 
 /* ===== Tema «Naranja clásico»: fondo gris claro, barras oscuras y naranja ===== */
+/* Tema «Alto contraste (Sol)»: negro puro, amarillo y celeste intensos, texto blanco y números más gruesos.
+   Pensado para ver la pantalla de lejos, con el teléfono en el piso o al aire libre */
+:root[data-theme=sol]{
+  --bg:#000; --surface:#0d0d0d; --surface2:#171717; --line:#3a3a3a;
+  --text:#fff; --muted:#d0d0d0; --work:#ffd60a; --rest:#4de1ff; --prep:#ff9f0a; --ok:#30d158; --reto:#ffd60a;
+}
+[data-theme=sol]{--av0:#ffd60a;--av1:#4de1ff;--av2:#ff9f0a;--av3:#bf9bff;--av4:#30d158;--av5:#ff6b8b;--av6:#ffffff}
+[data-theme=sol] .btn{color:#000;font-weight:800}
+[data-theme=sol] .btn.ghost{color:var(--text);border-color:#5a5a5a}
+[data-theme=sol] .num,[data-theme=sol] #p-num,[data-theme=sol] #rp-num{font-weight:900;letter-spacing:.01em}
+[data-theme=sol] .player .exname,[data-theme=sol] .player .phase{font-weight:800}
+[data-theme=sol] .block,[data-theme=sol] .toggles,[data-theme=sol] .now{border-color:#3a3a3a}
+[data-theme=sol] .dt{border-width:2.5px}
 /* Tema «Verde lima»: negro verdoso con acento lima (como la captura de referencia) */
 :root[data-theme=lima]{
   --bg:#0a0c0b; --surface:#141715; --surface2:#1c201d; --line:#262b27;
@@ -478,103 +491,118 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 }
 [data-theme=lima]{--av0:#c6f135;--av1:#5fd4c4;--av2:#f2d24b;--av3:#a99bff;--av4:#8fe39a;--av5:#ff8fb8;--av6:#6cc4ff}
 [data-theme=lima] .kpi,[data-theme=lima] .zbars,[data-theme=lima] .block{border-radius:18px}
-:root[data-theme=naranja]{
+:root:is([data-theme=naranja],[data-theme=arena]){
   --bg:#d5d8dd; --surface:#eceef1; --surface2:#f7f8f9; --line:#c3c7cd;
   --text:#1c1d21; --muted:#4a5059; --work:#ff9500; --work-ink:#8f4a00; --rest:#14a39a; --prep:#ffae00; --ok:#2e9a4e;
   --dark:#2b2c31; --dark2:#38393f; --dark-line:#45474d; --dark-muted:#b6bac2; --reto:#2b2c31;
 }
-[data-theme=naranja] header.top{background:var(--dark);color:#fff;margin:0 -16px 6px;padding-left:16px;padding-right:16px;padding-bottom:12px}
+/* ===== Tema «Arena»: claro y cálido (hueso, terracota y oliva). Usa las mismas reglas que «Naranja clásico» ===== */
+:root[data-theme=arena]{
+  --bg:#efe8dc; --surface:#f8f4ec; --surface2:#fffdf8; --line:#ddd2c1;
+  --text:#2a2420; --muted:#6b6056; --work:#c8553d; --work-ink:#9a3b27; --rest:#5f8a66; --prep:#d4962a; --ok:#4f8a3a;
+  --dark:#3b302a; --dark2:#4a3d35; --dark-line:#5c4c41; --dark-muted:#cdbfb0; --reto:#3b302a;
+}
+[data-theme=arena]{--av0:#c8553d;--av1:#3b302a;--av2:#d4962a;--av3:#5f8a66;--av4:#9a3b27;--av5:#7d6e62;--av6:#e0a98f}
+/* sobre la terracota el texto va claro (el oscuro no contrasta bien) */
+/* (con :root delante para ganarle a las reglas compartidas con «Naranja clásico», que van más abajo) */
+:root[data-theme=arena] .btn:not(.ghost){color:#fff}
+:root[data-theme=arena] .player.work{color:#fff;--c:#fff}
+:root[data-theme=arena] .player.work .phase{color:#fff;opacity:.85}
+:root[data-theme=arena] .player.work .ctrl .main{background:#fff;color:var(--work-ink)}
+:root[data-theme=arena] .player:not(.work) .phase{color:#9a3b27}
+:root[data-theme=arena] .player .ctrl .main{color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) header.top{background:var(--dark);color:#fff;margin:0 -16px 6px;padding-left:16px;padding-right:16px;padding-bottom:12px}
 /* horizontal: la banda del encabezado va del menú lateral hasta el borde derecho de la pantalla */
 @media (orientation:landscape) and (min-width:640px){
-  [data-theme=naranja] header.top{margin-left:-20px;margin-right:calc(-20px - var(--sar));padding-left:20px;padding-right:calc(20px + var(--sar));
+  :is([data-theme=naranja],[data-theme=arena]) header.top{margin-left:-20px;margin-right:calc(-20px - var(--sar));padding-left:20px;padding-right:calc(20px + var(--sar));
     box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax 0 0)}   /* la banda sigue hasta el borde aunque el iPhone reserve margen para el notch */
 }
-[data-theme=naranja] header.top .who{background:var(--dark2);border-color:var(--dark-line);color:#fff}
-[data-theme=naranja] header.top .icon-btn{color:#fff}
-[data-theme=naranja] nav.tabs{background:var(--dark);border-top-color:var(--dark);}
-[data-theme=naranja] nav.tabs button{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) header.top .who{background:var(--dark2);border-color:var(--dark-line);color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) header.top .icon-btn{color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) nav.tabs{background:var(--dark);border-top-color:var(--dark);}
+:is([data-theme=naranja],[data-theme=arena]) nav.tabs button{color:var(--dark-muted)}
 /* sobre fondos oscuros del tema claro el naranja original ya contrasta */
-[data-theme=naranja] header.top,[data-theme=naranja] nav.tabs,[data-theme=naranja] .now,[data-theme=naranja] .player:not(.prep):not(.rest):not(.roundrest),[data-theme=naranja] .rplayer{--work-ink:var(--work)}
-[data-theme=naranja] nav.tabs button[aria-current=true]{color:var(--work-ink)}
-[data-theme=naranja] .btn{background:var(--work);color:#1c1d21}
-[data-theme=naranja] .btn.ghost{background:var(--surface);color:var(--text)}
-[data-theme=naranja] .btn.danger{background:transparent;color:#c0392b;border-color:#e4a59d}
+:is([data-theme=naranja],[data-theme=arena]) header.top,:is([data-theme=naranja],[data-theme=arena]) nav.tabs,:is([data-theme=naranja],[data-theme=arena]) .now,:is([data-theme=naranja],[data-theme=arena]) .player:not(.prep):not(.rest):not(.roundrest),:is([data-theme=naranja],[data-theme=arena]) .rplayer{--work-ink:var(--work)}
+:is([data-theme=naranja],[data-theme=arena]) nav.tabs button[aria-current=true]{color:var(--work-ink)}
+:is([data-theme=naranja],[data-theme=arena]) .btn{background:var(--work);color:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .btn.ghost{background:var(--surface);color:var(--text)}
+:is([data-theme=naranja],[data-theme=arena]) .btn.danger{background:transparent;color:#c0392b;border-color:#e4a59d}
 /* tarjetas principales oscuras, como el panel «próximo entrenamiento» */
-[data-theme=naranja] .now{background:var(--dark);color:#fff;border-color:var(--dark)}
-[data-theme=naranja] .now .sub,[data-theme=naranja] .now .note,[data-theme=naranja] .now .pmeta{color:var(--dark-muted)}
-[data-theme=naranja] .now .sub b{color:#fff}
-[data-theme=naranja] .now .pbar{background:var(--dark-line)}
-[data-theme=naranja] .now .btn.ghost{background:var(--dark2);color:#fff;border-color:var(--dark-line)}
-[data-theme=naranja] .now .wk{color:var(--dark-muted)}
-[data-theme=naranja] .now .toggles{background:var(--dark2);border-color:var(--dark-line)}
-[data-theme=naranja] .now .tg+.tg,[data-theme=naranja] .now .tg-row{border-top-color:var(--dark-line)}
-[data-theme=naranja] .now .tg span,[data-theme=naranja] .now .tg-row>span{color:#fff}
-[data-theme=naranja] .now .tg span small,[data-theme=naranja] .now .tg-row>span small,[data-theme=naranja] .now .opt-tgl{color:var(--dark-muted)}
-[data-theme=naranja] .now .sw{background:var(--dark-line)}[data-theme=naranja] .now .tg[aria-checked=true] .sw{background:var(--work)}
-[data-theme=naranja] .now .seg{background:var(--dark);border-color:var(--dark-line)}
-[data-theme=naranja] .now .seg button{color:var(--dark-muted)}
-[data-theme=naranja] .now .seg button[aria-pressed=true]{background:var(--dark2);color:#fff;box-shadow:inset 0 0 0 1px var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now{background:var(--dark);color:#fff;border-color:var(--dark)}
+:is([data-theme=naranja],[data-theme=arena]) .now .sub,:is([data-theme=naranja],[data-theme=arena]) .now .note,:is([data-theme=naranja],[data-theme=arena]) .now .pmeta{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .now .sub b{color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .now .pbar{background:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now .btn.ghost{background:var(--dark2);color:#fff;border-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now .wk{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .now .toggles{background:var(--dark2);border-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now .tg+.tg,:is([data-theme=naranja],[data-theme=arena]) .now .tg-row{border-top-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now .tg span,:is([data-theme=naranja],[data-theme=arena]) .now .tg-row>span{color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .now .tg span small,:is([data-theme=naranja],[data-theme=arena]) .now .tg-row>span small,:is([data-theme=naranja],[data-theme=arena]) .now .opt-tgl{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .now .sw{background:var(--dark-line)}:is([data-theme=naranja],[data-theme=arena]) .now .tg[aria-checked=true] .sw{background:var(--work)}
+:is([data-theme=naranja],[data-theme=arena]) .now .seg{background:var(--dark);border-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .now .seg button{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .now .seg button[aria-pressed=true]{background:var(--dark2);color:#fff;box-shadow:inset 0 0 0 1px var(--dark-line)}
 /* reproductor: naranja al trabajar, oscuro en descansos */
-[data-theme=naranja] .player{background:var(--dark);color:#fff}
-[data-theme=naranja] .player::before{display:none}
-[data-theme=naranja] .player.work{background:var(--work);color:#1c1d21;--c:#1c1d21}
-[data-theme=naranja] .player.rest,[data-theme=naranja] .player.roundrest{--c:var(--work)}
-[data-theme=naranja] .player .anim,[data-theme=naranja] .player .rp-anim{background:rgba(255,255,255,.14)}
-[data-theme=naranja] .player.work .anim,[data-theme=naranja] .player.work .rp-anim{background:rgba(0,0,0,.10)}
-[data-theme=naranja] .player .ring .bg{stroke:rgba(255,255,255,.18)}
-[data-theme=naranja] .player.work .ring .bg{stroke:rgba(0,0,0,.14)}
-[data-theme=naranja] .player .next{background:rgba(255,255,255,.08);border-color:transparent;color:inherit}
-[data-theme=naranja] .player.work .next{background:rgba(0,0,0,.10)}
-[data-theme=naranja] .player .next span,[data-theme=naranja] .player .cuetxt,[data-theme=naranja] .player .p-top .meta,[data-theme=naranja] .player .num small,[data-theme=naranja] .player .rp-small{color:inherit;opacity:.72}
-[data-theme=naranja] .player .p-top .meta b{color:inherit}
-[data-theme=naranja] .player .ctrl button{background:rgba(255,255,255,.10);border-color:transparent;color:inherit}
-[data-theme=naranja] .player.work .ctrl button{background:rgba(0,0,0,.10)}
-[data-theme=naranja] .player .ctrl .main{background:var(--work);color:#1c1d21}
-[data-theme=naranja] .player.work .ctrl .main{background:#1c1d21;color:var(--work-ink)}
-[data-theme=naranja] .player .bar{background:rgba(255,255,255,.18)}
-[data-theme=naranja] .player.work .bar{background:rgba(0,0,0,.15)}
-[data-theme=naranja] .player .icon-btn{color:inherit}
-[data-theme=naranja] .player .phase{color:var(--c)}
+:is([data-theme=naranja],[data-theme=arena]) .player{background:var(--dark);color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .player::before{display:none}
+:is([data-theme=naranja],[data-theme=arena]) .player.work{background:var(--work);color:#1c1d21;--c:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .player.rest,:is([data-theme=naranja],[data-theme=arena]) .player.roundrest{--c:var(--work)}
+:is([data-theme=naranja],[data-theme=arena]) .player .anim,:is([data-theme=naranja],[data-theme=arena]) .player .rp-anim{background:rgba(255,255,255,.14)}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .anim,:is([data-theme=naranja],[data-theme=arena]) .player.work .rp-anim{background:rgba(0,0,0,.10)}
+:is([data-theme=naranja],[data-theme=arena]) .player .ring .bg{stroke:rgba(255,255,255,.18)}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .ring .bg{stroke:rgba(0,0,0,.14)}
+:is([data-theme=naranja],[data-theme=arena]) .player .next{background:rgba(255,255,255,.08);border-color:transparent;color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .next{background:rgba(0,0,0,.10)}
+:is([data-theme=naranja],[data-theme=arena]) .player .next span,:is([data-theme=naranja],[data-theme=arena]) .player .cuetxt,:is([data-theme=naranja],[data-theme=arena]) .player .p-top .meta,:is([data-theme=naranja],[data-theme=arena]) .player .num small,:is([data-theme=naranja],[data-theme=arena]) .player .rp-small{color:inherit;opacity:.72}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top .meta b{color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player .ctrl button{background:rgba(255,255,255,.10);border-color:transparent;color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .ctrl button{background:rgba(0,0,0,.10)}
+:is([data-theme=naranja],[data-theme=arena]) .player .ctrl .main{background:var(--work);color:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .ctrl .main{background:#1c1d21;color:var(--work-ink)}
+:is([data-theme=naranja],[data-theme=arena]) .player .bar{background:rgba(255,255,255,.18)}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .bar{background:rgba(0,0,0,.15)}
+:is([data-theme=naranja],[data-theme=arena]) .player .icon-btn{color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player .phase{color:var(--c)}
 /* fuera de la fase de trabajo, en el tema claro: el texto naranja se oscurece para leerse (el anillo conserva el naranja) */
-[data-theme=naranja] .player:not(.work) .phase{color:#a85800}
-[data-theme=naranja] .player.work .phase{color:#1c1d21;opacity:.75}
-[data-theme=naranja] .player .side{background:rgba(0,0,0,.12)}
-[data-theme=naranja] .player .btn.ghost{background:rgba(0,0,0,.12);color:inherit;border-color:transparent}
-[data-theme=naranja] .player.work .btn:not(.ghost){background:#1c1d21;color:var(--work-ink)}
-[data-theme=naranja] .player .rp-num{color:inherit}
-[data-theme=naranja] .player .rp-meter{background:rgba(0,0,0,.15)}
-[data-theme=naranja] .award-card{background:var(--dark);color:#fff;border-color:var(--dark)}
-[data-theme=naranja] .award-card .aw-d{color:var(--dark-muted)}
-[data-theme=naranja] .pm-card{background:var(--dark);color:#fff;border-color:var(--dark-line)}
-[data-theme=naranja] .pm-card .pm-k{color:var(--work-ink)}
-[data-theme=naranja] .pm-card .pm-s{color:var(--dark-muted)}
-[data-theme=naranja] .pm-card .pbar{background:var(--dark-line)}
-[data-theme=naranja] .player .pm-card .btn:not(.ghost){background:var(--work);color:#1c1d21}
-[data-theme=naranja] .player .pm-card .btn.ghost{background:var(--dark2);color:#fff;border:1px solid var(--dark-line)}
-[data-theme=naranja] .player .pm-card .btn small{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .phase{color:#a85800}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .phase{color:#1c1d21;opacity:.75}
+:is([data-theme=naranja],[data-theme=arena]) .player .side{background:rgba(0,0,0,.12)}
+:is([data-theme=naranja],[data-theme=arena]) .player .btn.ghost{background:rgba(0,0,0,.12);color:inherit;border-color:transparent}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .btn:not(.ghost){background:#1c1d21;color:var(--work-ink)}
+:is([data-theme=naranja],[data-theme=arena]) .player .rp-num{color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player .rp-meter{background:rgba(0,0,0,.15)}
+:is([data-theme=naranja],[data-theme=arena]) .award-card{background:var(--dark);color:#fff;border-color:var(--dark)}
+:is([data-theme=naranja],[data-theme=arena]) .award-card .aw-d{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .pm-card{background:var(--dark);color:#fff;border-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .pm-card .pm-k{color:var(--work-ink)}
+:is([data-theme=naranja],[data-theme=arena]) .pm-card .pm-s{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .pm-card .pbar{background:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .player .pm-card .btn:not(.ghost){background:var(--work);color:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .player .pm-card .btn.ghost{background:var(--dark2);color:#fff;border:1px solid var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .player .pm-card .btn small{color:var(--dark-muted)}
  /* barras de arriba y abajo del reproductor: gris oscuro para que el naranja no lo invada todo */
-[data-theme=naranja] .player .p-top,[data-theme=naranja] .player .p-bottom{background:var(--dark);color:#fff;box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax)}
-[data-theme=naranja] .player .p-top{padding-bottom:12px}
-[data-theme=naranja] .player .p-top .meta,[data-theme=naranja] .player .p-top .meta b{color:#fff;opacity:1}
-[data-theme=naranja] .player .p-top .meta{color:var(--dark-muted)}
-[data-theme=naranja] .player .p-top .icon-btn{color:#fff}
-[data-theme=naranja] .player .p-bottom .next{background:rgba(255,255,255,.07);color:#fff}
-[data-theme=naranja] .player .p-bottom .next span{color:var(--dark-muted);opacity:1}
-[data-theme=naranja] .player .p-bottom .ctrl button{background:var(--dark2);color:#fff}
-[data-theme=naranja] .player .p-bottom .ctrl .main{background:var(--work);color:#1c1d21}
-[data-theme=naranja] .player .p-bottom .btn:not(.ghost){background:var(--work);color:#1c1d21}
-[data-theme=naranja] .player .p-bottom .btn.ghost{background:var(--dark2);color:#fff;border-color:var(--dark-line)}
-[data-theme=naranja] .player.work .bar{background:rgba(0,0,0,.18)}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top,:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom{background:var(--dark);color:#fff;box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax)}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top{padding-bottom:12px}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top .meta,:is([data-theme=naranja],[data-theme=arena]) .player .p-top .meta b{color:#fff;opacity:1}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top .meta{color:var(--dark-muted)}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-top .icon-btn{color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .next{background:rgba(255,255,255,.07);color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .next span{color:var(--dark-muted);opacity:1}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .ctrl button{background:var(--dark2);color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .ctrl .main{background:var(--work);color:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .btn:not(.ghost){background:var(--work);color:#1c1d21}
+:is([data-theme=naranja],[data-theme=arena]) .player .p-bottom .btn.ghost{background:var(--dark2);color:#fff;border-color:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .bar{background:rgba(0,0,0,.18)}
 /* preparación y descansos: gris claro como el resto de la app (el naranja queda para el esfuerzo) */
-[data-theme=naranja] .player:not(.work){background:var(--bg);color:var(--text);--c:#e58600}
-[data-theme=naranja] .player:not(.work) .anim,[data-theme=naranja] .player:not(.work) .rp-anim{background:var(--surface)}
-[data-theme=naranja] .player:not(.work) .ring .bg{stroke:rgba(0,0,0,.10)}
-[data-theme=naranja] .player:not(.work) .bar{background:rgba(0,0,0,.10)}
-[data-theme=naranja] .player:not(.work) .side{background:rgba(0,0,0,.07)}
-[data-theme=naranja] .player:not(.work) .rp-num{color:#a85800}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work){background:var(--bg);color:var(--text);--c:#e58600}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .anim,:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .rp-anim{background:var(--surface)}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .ring .bg{stroke:rgba(0,0,0,.10)}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .bar{background:rgba(0,0,0,.10)}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .side{background:rgba(0,0,0,.07)}
+:is([data-theme=naranja],[data-theme=arena]) .player:not(.work) .rp-num{color:#a85800}
 /* botones de icono sobre barras oscuras: el hover no se pone blanco */
-[data-theme=naranja] header.top .icon-btn:hover,[data-theme=naranja] .player .p-top .icon-btn:hover{background:var(--dark2);color:#fff}
-[data-theme=naranja] .icon-btn:hover{background:rgba(0,0,0,.07);color:var(--text)}
+:is([data-theme=naranja],[data-theme=arena]) header.top .icon-btn:hover,:is([data-theme=naranja],[data-theme=arena]) .player .p-top .icon-btn:hover{background:var(--dark2);color:#fff}
+:is([data-theme=naranja],[data-theme=arena]) .icon-btn:hover{background:rgba(0,0,0,.07);color:var(--text)}
 .theme-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .theme-pick button{border-radius:14px;border:2px solid var(--line);padding:10px;text-align:left;background:var(--surface);color:var(--text);font-weight:600}
 .theme-pick button[aria-pressed=true]{border-color:var(--work-ink)}
@@ -596,7 +624,7 @@ input,textarea,select{font-size:0.9412rem}
 /* subpestañas dentro de cada sección (Coach, Historial, Perfil) */
 /* franja fija arriba: Safari de iOS 26 toma su color para la barra de estado y no dibuja el degradé */
 #topcap{position:fixed;top:0;left:0;right:0;height:max(8px,env(safe-area-inset-top));background:var(--cap,var(--bg));z-index:19;pointer-events:none}
-[data-theme=naranja] #topcap{--cap:var(--dark)}
+:is([data-theme=naranja],[data-theme=arena]) #topcap{--cap:var(--dark)}
 .subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 6px;padding:8px 16px;position:sticky;top:0;z-index:20;background:var(--bg)}
 .subtabs::-webkit-scrollbar{display:none}
 .subtabs button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:0.8235rem;white-space:nowrap}
@@ -684,7 +712,7 @@ input,textarea,select{font-size:0.9412rem}
 #rp-sets .st i{display:block;width:100%;height:5px;border-radius:9px;background:var(--st);overflow:hidden}
 #rp-sets .st i u{display:block;height:100%;width:0;background:var(--sa);border-radius:9px;transition:width .25s}
 #rp-sets .st.ok i u{width:100%}
-[data-theme=naranja] .player #rp-sets{--sa:var(--work);--sm:var(--dark-muted);--st:var(--dark-line)}
+:is([data-theme=naranja],[data-theme=arena]) .player #rp-sets{--sa:var(--work);--sm:var(--dark-muted);--st:var(--dark-line)}
 /* reto en horizontal: animación a la izquierda, número y datos a la derecha */
 /* reto terminado: resumen arriba y botones abajo; en horizontal, uno al lado del otro */
 .rfin .rf-a{margin-bottom:16px}
@@ -807,7 +835,7 @@ input,textarea,select{font-size:0.9412rem}
 /* «Más fácil» y «Cambiar» van abajo, cerca de los controles y del pulgar, con área táctil de 44 pt */
 .easy-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 0;max-width:100%;order:10}.easy-row:not(:has(.easy:not(.hidden))){display:none}
 .easy{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 16px;min-height:44px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:inherit;font-weight:700;font-size:0.8235rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-[data-theme=naranja] .player.work .easy{border-color:rgba(0,0,0,.35);background:rgba(0,0,0,.08)}
+:is([data-theme=naranja],[data-theme=arena]) .player.work .easy{border-color:rgba(0,0,0,.35);background:rgba(0,0,0,.08)}
 
 /* una sola hoja: abrir una sección desde otra (Perfil → Voz) cambia el contenido dentro de la misma hoja, de costado */
 .sheet.push>:not(.sh-bar){animation:shpush .22s ease-out}
@@ -853,12 +881,12 @@ input,textarea,select{font-size:0.9412rem}
 .tm-tot .t b{display:flex;align-items:center}
 .tm-tv{font-family:var(--display);font-size:1.1765rem;font-variant-numeric:tabular-nums}
 .tm-resume .btn{width:auto;flex:none;padding:0 16px}
-[data-theme=naranja] .player.easy{--c:var(--easy)}
-[data-theme=naranja] .player .tp-sum b{color:inherit}
+:is([data-theme=naranja],[data-theme=arena]) .player.easy{--c:var(--easy)}
+:is([data-theme=naranja],[data-theme=arena]) .player .tp-sum b{color:inherit}
 /* Aumentar contraste (Accesibilidad › Pantalla): texto secundario igual al principal, bordes y divisores marcados */
 @media (prefers-contrast: more){
   :root{--muted:var(--text);--line:color-mix(in srgb,var(--text) 55%,transparent);--work-ink:var(--work)}
-  :root[data-theme="naranja"]{--work-ink:#6e3800}
+  :root:is([data-theme=naranja],[data-theme=arena]){--work-ink:#6e3800}
   .btn.ghost,.seg button,.chip,.subtabs button,.block,.plan-card,.sheet{border:2px solid var(--line)}
   .note,.sub,.hint{color:var(--text)}
 }

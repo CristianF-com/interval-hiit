@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 173;
+const APP_V = 174;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -355,7 +355,9 @@ function showOnboarding() {
 // «Automático» sigue la apariencia del iPhone: Oscuro de noche / con modo oscuro, Naranja (claro) con modo claro
 const THEMES = { auto: { n: 'Automático (según el sistema)', meta: '#0e0f12', sw: ['#0e0f12', '#ff5a36', '#d5d8dd', '#ff9500'] }, oscuro: { n: 'INHIIT (oscuro)', meta: '#0e0f12', sw: ['#0e0f12', '#17191e', '#ff5a36', '#35d0bf'] },
   naranja: { n: 'Naranja clásico', meta: '#2b2c31', sw: ['#2b2c31', '#d5d8dd', '#ff9500', '#eceef1'] },
-  lima: { n: 'Verde lima', meta: '#0a0c0b', sw: ['#0a0c0b', '#1c201d', '#c6f135', '#5fd4c4'] } };
+  lima: { n: 'Verde lima', meta: '#0a0c0b', sw: ['#0a0c0b', '#1c201d', '#c6f135', '#5fd4c4'] },
+  sol: { n: 'Alto contraste (Sol)', meta: '#000000', sw: ['#000000', '#171717', '#ffd60a', '#4de1ff'] },
+  arena: { n: 'Arena', meta: '#3b302a', sw: ['#3b302a', '#efe8dc', '#c8553d', '#5f8a66'] } };
 const SYS_LIGHT = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : { matches: false };
 function applyTheme() {
   const pick = THEMES[S.theme] ? S.theme : 'auto';
