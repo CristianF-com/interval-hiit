@@ -137,5 +137,9 @@ function renderHome() {
 
 onAppReady(() => {
   homeTab();
-  if (currentView === 'home' && homeOn()) renderHome();
+  // al abrir la app, el perfil se carga antes que este archivo y show('home') todavía pasaba a Coach:
+  // ahora que ya está todo, si empezaste a entrenar se abre Inicio (salvo que se haya retomado un entrenamiento)
+  const busy = (typeof P !== 'undefined' && P.running) || (typeof RP !== 'undefined' && RP && RP.key) || location.search || location.hash;
+  if (!busy && currentView === 'coach' && homeOn()) show('home');
+  else if (currentView === 'home' && homeOn()) renderHome();
 });

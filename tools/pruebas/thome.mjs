@@ -27,6 +27,7 @@ await p.evaluate(() => {
   window.frUser = async () => ({ uid: 'me' });
 });
 await p.reload(); await p.waitForTimeout(1000);
+ok(await p.evaluate(() => currentView === 'home' && !document.getElementById('v-home').classList.contains('hidden') && document.querySelector('#tabs [aria-current=true]').dataset.tab === 'home'), 'al abrir la app con entrenamientos en curso, arranca en Inicio');
 await p.evaluate(() => { window.FBA = { memberPut: async () => {}, membersList: async () => [
   { id: 'me_' + PROFILE.id, n: 'Cris', wk: weekKey(Date.now()), s: 1, m: 5, at: Date.now() },
   { id: 'u2_a', n: 'Ana', wk: weekKey(Date.now()), s: 3, m: 75, at: Date.now() - 3600e3, x: { ph: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', act: [{ t: 'Reto flexiones · día 4', at: Date.now() - 3600e3, s: 300, r: 42 }] } },
