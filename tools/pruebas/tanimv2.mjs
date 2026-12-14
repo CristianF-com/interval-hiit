@@ -18,6 +18,12 @@ await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
 const views = () => p.evaluate(() => { const d = document.createElement('div'); document.body.appendChild(d); Anim.mount(d, 'squats'); const n = d.querySelectorAll('svg').length; d.remove(); return n; });
 ok(!(await p.evaluate(() => Anim.isClassic())) && (await views()) >= 2, 'por defecto: motor nuevo, sentadillas de lado y de frente');
+// salto del burpee: poco tiempo en el aire y la bajada más rápida que la subida (antes quedaba flotando)
+const jmp = await p.evaluate(() => { const r = {}; for (const cl of [true, false]) { Anim.setClassic(cl); const { get, pose2 } = Anim._dev; const a = get('6_count_burpees'), N = 400; let air = 0, up = 0, dn = 0, top = -1, ti = 0;
+  const hs = []; for (let i = 0; i < N; i++) { const J = pose2(a, i / N); const f = -Math.max(J.ankleL[1] + 3.8, J.toeL[1] + 3.4, J.ankleR[1] + 3.8, J.toeR[1] + 3.4); hs.push(f); if (f > 3) air++; if (f > top) { top = f; ti = i; } }
+  let i0 = ti, i1 = ti; while (hs[(i0 - 1 + N) % N] > 3) i0--; while (hs[(i1 + 1) % N] > 3) i1++;
+  r[cl ? 'c' : 'n'] = { ms: Math.round((i1 - i0) / N * a.ms), up: Math.round((ti - i0) / N * a.ms), dn: Math.round((i1 - ti) / N * a.ms) }; } Anim.setClassic(false); return r; });
+ok(jmp.n.ms < jmp.c.ms && jmp.n.ms < 650 && jmp.n.dn < jmp.n.up, `burpee: en el aire ${jmp.n.ms} ms (antes ${jmp.c.ms}), sube ${jmp.n.up} ms y cae ${jmp.n.dn} ms`);
 await p.evaluate(() => openProfiles()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-pane="pf:set"]').classList.remove('hidden'));
 ok(await p.$('#pf-animc[aria-checked="false"]'), 'en Ajustes: «Animaciones clásicas» apagado');

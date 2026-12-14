@@ -191,6 +191,8 @@ const Anim = (() => {
       keys.push(H(HOP_IN), H(SQD));
       if (o.jump && o.tuck) keys.push(F(air(m(S0, { ...ARMS_UP, pL: 40, pR: 40 }), 10)), F(air(m(S0, { tL: 112, sL: -8, tR: 114, sR: -6, uL: 60, fL: 118, uR: 66, fR: 124, pL: 60, pR: 60 }), 34)), F(SQH));
       else if (o.jump) keys.push(F(air(m(S0, ARMS_UP), 26)));
+      // (v2) aterriza amortiguando con las rodillas antes de quedar de pie
+      if (!CLASSIC && o.jump && !o.tuck) keys.push(F(m(SQH, { uL: 40, fL: 60, uR: 44, fR: 64 })));
       return k(keys, 620 * keys.length, { anchor: 'ankleL', hands: true });
     },
     plank: () => k([PL_H, m(PL_H, { t: 110, tL: -70, sL: -70, tR: -70, sR: -70 })], 3000, { anchor: 'handR' }),
@@ -741,6 +743,7 @@ const Anim = (() => {
     const n = anim.keys.length, segs = anim.open ? n - 1 : n;
     let w = Array(segs).fill(1);
     if (segs === 2 && !anim.open) w = [1.25, 0.85]; // bajar despacio, subir más rápido
+    else if (!CLASSIC && segs > 2) w = segWeights(anim, segs);
     const tot = w.reduce((a, b) => a + b, 0);
     let x = (((phase % 1) + 1) % 1) * tot, i = 0;
     while (i < segs - 1 && x > w[i]) { x -= w[i]; i++; }
@@ -749,6 +752,24 @@ const Anim = (() => {
     const hold = segs === 2 ? 0.06 : 0; // ida y vuelta: pausa breve arriba y abajo; con más posturas, fluye sin frenar
     u = Math.max(0, Math.min(1, (u - hold / 2) / (1 - hold)));
     return { i, t: 0.5 - Math.cos(u * Math.PI) / 2, u };
+  }
+
+  // (v2) con muchas posturas, cada tramo dura según cuánto se mueve el cuerpo: velocidad pareja, sin tirones
+  // (antes todos los tramos duraban lo mismo: un cambio chico iba lento y uno grande, a los saltos).
+  // Los tramos de vuelo son más cortos: un salto real dura poco en el aire
+  function segWeights(anim, segs) {
+    if (anim._sw) return anim._sw;
+    const KW = keyWorlds(anim), n = KW.length, JN = ['head', 'sh', 'hip', 'handL', 'handR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'elbowL', 'elbowR'];
+    const d = [];
+    for (let i = 0; i < segs; i++) { const A = KW[i], B = KW[(i + 1) % n]; let s = 0; JN.forEach(j => { s += Math.hypot(A[j][0] - B[j][0], A[j][1] - B[j][1]); }); d.push(s / JN.length); }
+    const mean = d.reduce((x, y) => x + y, 0) / segs || 1;
+    return (anim._sw = d.map((x, i) => {
+      let wv = Math.max(0.55, Math.min(1.8, Math.pow(x / mean, 0.6)));
+      const ka = anim.keys[i].air || 0, kb = anim.keys[(i + 1) % n].air || 0;
+      if (ka < 10 && kb >= 10) wv = Math.min(Math.max(wv, 0.7), 0.85);   // impulso y subida
+      if (ka >= 10 && kb < 10) wv = Math.min(wv, 0.55);                  // caída: más rápida que la subida
+      return wv;
+    }));
   }
 
   /* ---------- posturas en el mundo, precalculadas por clave ---------- */
@@ -763,13 +784,19 @@ const Anim = (() => {
   }
 
   /* ---------- IK de dos huesos ---------- */
-  function ik(root, mid, end, target, prefer) {
+  function ik(root, mid, end, target, prefer, soft) {
     const L1 = Math.hypot(mid[0] - root[0], mid[1] - root[1]);
     const L2 = Math.hypot(end[0] - mid[0], end[1] - mid[1]);
     let dx = target[0] - root[0], dy = target[1] - root[1];
     let d = Math.hypot(dx, dy);
     if (d < 1e-3 || L1 < 1e-3 || L2 < 1e-3) return null;
-    const dc = Math.max(Math.abs(L1 - L2) + 0.01, Math.min(L1 + L2 - 0.01, d));
+    // (v2, apoyos) cerca de la pierna estirada del todo, el alcance se limita con suavidad: la rodilla no «salta» al estirarse
+    const Lm = L1 + L2, k0 = Lm * 0.965, sw = Lm - k0;
+    // solo si la articulación ya está doblada (una pierna recta, como acostado de costado, queda recta); entra de a poco
+    const bd = Math.abs((mid[0] - root[0]) * (end[1] - root[1]) - (mid[1] - root[1]) * (end[0] - root[0])) / (Math.hypot(end[0] - root[0], end[1] - root[1]) || 1);
+    const wB = soft ? Math.max(0, Math.min(1, (bd - 1) / 4)) : 0, wBs = wB * wB * (3 - 2 * wB);
+    const dS = wBs > 0 && d > k0 ? d - wBs * (d - (k0 + sw * (1 - Math.exp(-(d - k0) / sw)))) : d;
+    const dc = Math.max(Math.abs(L1 - L2) + 0.01, Math.min(L1 + L2 - 0.01, dS));
     const a = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc))));
     const base = Math.atan2(dy, dx);
     const c1 = [root[0] + Math.cos(base + a) * L1, root[1] + Math.sin(base + a) * L1];
@@ -797,7 +824,16 @@ const Anim = (() => {
     const KW0 = keyWorlds(anim), frontY = q => Math.max(q.handL[1], q.handR[1], q.elbowL[1], q.elbowR[1]), hd = q => frontY(q) > -9;
     const lying = q => q.sh[1] + 11 > -7 && q.hip[1] + 10.5 > -7;
     const onHands = anim.hands && hd(KW0[i]) && hd(KW0[(i + 1) % n]) && !(lying(KW0[i]) && lying(KW0[(i + 1) % n]));
-    if (anim.ground && !anim.anchorY && (p.air || 0) < 0.5) {
+    // (v2) saltos con caída real: impulso, subida que frena arriba y bajada que acelera hasta el aterrizaje
+    // (antes la altura se mezclaba con una curva suave y la figura quedaba flotando arriba y bajando despacio)
+    const Ha = a.air || 0, Hb = b.air || 0, jumpSeg = !CLASSIC && anim.ground && !anim.anchorY && ((Ha < 0.5) !== (Hb < 0.5)) && Math.max(Ha, Hb) >= 10;
+    if (jumpSeg) {
+      const u = tmU.u; let h;
+      if (Hb >= 0.5) { const sg = Math.max(0, (u - 0.5) / 0.5); h = Hb * (1 - (1 - sg) * (1 - sg)); }   // despegue (empuja desde el suelo) → punto más alto
+      else { const sg = Math.min(1, u / 0.62); h = Ha * (1 - sg * sg); }                                  // cae acelerando y amortigua en el suelo
+      const off = lowest(J) + h;
+      for (const k in J) J[k] = [J[k][0], J[k][1] - off];
+    } else if (anim.ground && !anim.anchorY && (p.air || 0) < 0.5) {
       const off = onHands ? frontY(J) + 4.5 : lowest(J) + (p.air || 0); // >0 hundido, <0 flotando
       for (const k in J) J[k] = [J[k][0], J[k][1] - off];
     }
@@ -929,10 +965,13 @@ const Anim = (() => {
   function plantFeet(anim, J, prefer) {
     for (const pl of plantInfo(anim)) {
       const sd = pl.sd, ch = CHAINS[sd === 'L' ? 0 : 1], cj = J[pl.jn + sd];
-      const dx = pl.x - cj[0], dy = -pl.r - cj[1];
-      if (Math.hypot(dx, dy) < 0.25 || Math.hypot(dx, dy) > 14) continue;
+      let dx = pl.x - cj[0], dy = -pl.r - cj[1];
+      const dd = Math.hypot(dx, dy);
+      if (dd < 0.05 || dd > 16) continue;
+      // correcciones grandes entran y salen de a poco (sin saltos de un cuadro a otro)
+      const fw = dd <= 11 ? 1 : 1 - (x => x * x * (3 - 2 * x))((dd - 11) / 5); dx *= fw; dy *= fw;
       const tA = [J['ankle' + sd][0] + dx, J['ankle' + sd][1] + dy];
-      const res = ik(J[ch[0]], J[ch[1]], J[ch[2]], tA, prefer(ch));
+      const res = ik(J[ch[0]], J[ch[1]], J[ch[2]], tA, prefer(ch), true);
       if (!res) continue;
       const mx = res[1][0] - J[ch[2]][0], my = res[1][1] - J[ch[2]][1];
       J[ch[3]] = [J[ch[3]][0] + mx, J[ch[3]][1] + my]; J[ch[1]] = res[0]; J[ch[2]] = res[1];
@@ -1119,6 +1158,13 @@ const Anim = (() => {
       inst._rk = k; el = (k / n) * ms;
     } else inst._rk = null;
     const J = pose2(a, el / ms);
+    // (v2) suavizado entre cuadros: los pequeños saltos que quedan (un apoyo que entra, un codo que cambia de lado)
+    // se reparten en 2–3 cuadros en vez de verse como un tirón. Muy corto (≈20 ms): no se nota retraso
+    if (!CLASSIC && inst.speed && !RM.matches) {
+      const pj = inst._pj, dt = now - (inst._pt || 0);
+      if (pj && dt > 0 && dt < 120) { const al = 1 - Math.exp(-dt / 20); for (const k in J) if (pj[k]) J[k] = [pj[k][0] + (J[k][0] - pj[k][0]) * al, pj[k][1] + (J[k][1] - pj[k][1]) * al]; }
+      inst._pj = J; inst._pt = now;
+    }
     const arch = a._arch || 0, chir = a._chir || 1;
     // de lado, los perfiles (pantorrilla, glúteo…) van del lado de atrás: si la figura mira al otro lado se invierten
     const LB = (P, Q, A, B, s0, s1, caps) => chir > 0 ? hlimb(P, Q, A, B, s0, s1, caps) : hlimb(P, Q, B, A, s0, s1, caps);
