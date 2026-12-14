@@ -1984,7 +1984,10 @@ I18N = {
 "Automático": "Automatic",
 "No hecho": "Not done",
 "Alto contraste (Sol)": "High contrast (Sun)",
-"Arena": "Sand"
+"Arena": "Sand",
+"Animaciones": "Animations",
+"Animaciones clásicas": "Classic animations",
+"Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor": "Goes back to the previous animations (no feet locked to the floor, no front views). Use it only if one looks worse"
 };
 I18N_PAT = [
 [

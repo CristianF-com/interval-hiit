@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 174;
+const APP_V = 175;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -300,6 +300,7 @@ function switchProfile(id) {
   if (!PS.get('settings', {}).sound && S.voice === false) S.sound = 'pitidos';
   W = null; viewWeek = null;
   applyTheme();
+  if (typeof Anim !== 'undefined' && Anim.setClassic) Anim.setClassic(!!S.animClassic);
   renderWho(); renderSetup(); renderResume();
   if (typeof checkAwards === 'function') checkAwards(false);
   show(currentView === 'preview' ? 'coach' : currentView);
@@ -507,6 +508,8 @@ function openProfiles() {
     ${gapRowHTML('pf-gap')}</div>
     <p class="note">Valen para todos los entrenamientos. También se cambian en las opciones de cada coach y en el menú de pausa.</p>
     ${typeof sensCalHTML === 'function' ? sensCalHTML() : ''}
+    <h2>Animaciones</h2>
+    <div class="toggles"><button class="tg" id="pf-animc" role="switch" aria-checked="${!!S.animClassic}"><span>Animaciones clásicas<small>Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor</small></span><i class="sw"></i></button></div>
     <h2>Diagnóstico</h2>
     <p class="note">Si algo falla en el teléfono (el audio, la pantalla, la barra de abajo), comparte el registro con quien te ayuda: anota qué hizo la app en esos momentos. No incluye tu historial ni datos personales.</p>
     <div class="row"><button class="btn ghost small" id="pf-diag">Compartir el registro</button><button class="btn ghost small" id="pf-diag-x">Borrar</button></div>
@@ -531,6 +534,7 @@ function openProfiles() {
     bindSeg('pf-theme', 't', t => { S.theme = t; save(); applyTheme(); });
     bindSeg('pf-lang', 'l', l => { if (l !== LANG) setLang(l); });
     bindAcc('pf-acc'); bindGap('pf-gap');
+    $('#pf-animc').onclick = () => { S.animClassic = !S.animClassic; save(); Anim.setClassic(S.animClassic); P.animId = null; $('#pf-animc').setAttribute('aria-checked', S.animClassic); if (typeof diag === 'function') diag('anim:clasicas', S.animClassic ? 'sí' : 'no'); };
     $('#pf-bg').onclick = () => { S.bgAudio = !bgOn(); delete S.tmBg; save(); $('#pf-bg').setAttribute('aria-checked', bgOn()); };
     $('#pf-diag').onclick = () => diagShare();
     if (typeof bindSensCal === 'function') bindSensCal();

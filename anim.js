@@ -327,6 +327,22 @@ const Anim = (() => {
   };
 
   /* ---------- ejercicio → plantilla ---------- */
+  /* ---------- Versión 2 del motor (se puede volver a la anterior: Anim.setClassic(true), Ajustes → Animaciones) ----------
+     - pies apoyados que no se despegan ni se deslizan (se fijan con IK en su punto de apoyo)
+     - pies que no se giran al revés respecto de la pierna (de lado)
+     - de frente, un brazo que cruza por delante del tronco se dibuja delante (no lo atraviesa)
+     - giros de 180° dibujados como un giro real (la figura se refleja pasando de perfil a perfil)
+     - más ejercicios con varias cámaras (de lado y de frente) */
+  let CLASSIC = false;
+  const MAP2 = {
+    squats: { combo: ['squats__a', 'squats__b'], labels: ['De lado', 'De frente'] }, squats__a: 'squat', squats__b: 'squat_front',
+    jump_squats: { combo: ['jump_squats__a', 'jump_squats__b'], labels: ['De lado', 'De frente'] }, jump_squats__a: 'squat_jump', jump_squats__b: 'squat_jump_front',
+    backward_lunges: { combo: ['backward_lunges__a', 'backward_lunges__b'], labels: ['De lado', 'De frente'] }, backward_lunges__a: 'lunge', backward_lunges__b: 'lunge_front',
+    forward_lunges: { combo: ['forward_lunges__a', 'forward_lunges__b'], labels: ['De lado', 'De frente'] }, forward_lunges__a: 'lunge_fwd', forward_lunges__b: 'lunge_front',
+    high_knees: { combo: ['high_knees__a', 'high_knees__b'], labels: ['De lado', 'De frente'] }, high_knees__a: 'high_knees', high_knees__b: 'high_knees_front',
+  };
+  const T2 = {};
+  const mapOf = id => (!CLASSIC && MAP2[id]) || MAP[id];
   const MAP = {
     squats: 'squat', narrow_squats: { combo: ['narrow_squats__a', 'narrow_squats__b'], labels: ['De lado', 'De frente'] }, narrow_squats__a: 'squat', narrow_squats__b: 'squat_narrow', pulsing_squats: 'squat_pulse', overhead_squats: 'squat_up', frog_squats: 'squat_deep',
     jump_squats: 'squat_jump', forward_jump_squats: 'squat_jump_fwd', '180_jump_squats': 'jump_turn', '180_jumps': 'jump_turn_small',
@@ -438,7 +454,7 @@ const Anim = (() => {
   T.climber_wide = () => k([PL_H, CW, CW_UP, CW, PL_H, m(swapS(CW), { anc: 'toeR' }), m(swapS(CW_UP), { anc: 'toeR' }), m(swapS(CW), { anc: 'toeR' })], 4400, { anchor: 'toeL', hands: true });
 
   // sentadilla cerrada de frente (pies juntos)
-  T.squat_narrow = () => k([m(F0, { hw: 3, tL: 0, sL: 0, tR: 0, sR: 0, uL: -6, fL: -4, uR: 6, fR: 4 }), m(F0, { hw: 3, tL: -14, sL: 10, tR: 14, sR: -10, kT: 0.9, kLL: 0.3, kLR: 0.3, kSL: 1, kSR: 1, uL: 30, fL: 40, uR: -30, fR: -40, kAL: 0.5, kAR: 0.5 })], 2200);
+  T.squat_narrow = () => k([m(F0, { hw: 3, tL: 0, sL: 0, tR: 0, sR: 0, uL: -6, fL: -4, uR: 6, fR: 4 }), m(F0, { hw: 3, tL: -14, sL: 10, tR: 14, sR: -10, kT: 0.9, kLL: 0.3, kLR: 0.3, kSL: 1, kSR: 1, uL: 14, fL: 18, uR: -14, fR: -18, kAL: 0.34, kAR: 0.34 })], 2200);
   // patinador visto de lado: cae sobre una pierna flexionada, la otra cruza por detrás, brazos alternos
   const SK_L = m(S0, { t: 150, hd: -6, tL: 42, sL: -18, pL: 90, tR: -38, sR: -82, pR: 20, uL: 62, fL: 84, uR: -42, fR: -20 });
   T.skater_side = () => k([SK_L, air(m(S0, { t: 166, tL: 14, sL: -12, tR: 12, sR: -14, uL: 10, fL: 30, uR: 8, fR: 28 }), 14), m(swapS(SK_L), { anc: 'ankleR' }), air(m(S0, { t: 166, tL: 14, sL: -12, tR: 12, sR: -14, uL: 10, fL: 30, uR: 8, fR: 28 }), 14)], 1600);
@@ -446,6 +462,23 @@ const Anim = (() => {
   T.skier_top = () => top({}, [TOP, m(TOP, { t: 86, tR: -204, sR: -112, kLR: 0.85, tL: -196, sL: -118, kLL: 0.85 }), TOP, m(TOP, { t: 94, tL: 24, sL: -68, kLL: 0.85, tR: 16, sR: -62, kLR: 0.85 })], 1600);
   // salto adelante: avanza y vuelve caminando
   T.squat_jump_fwd = () => k([SQ, air(m(S0, { ...ARMS_FWD, dx: 26, t: 165 }), 20), m(SQ, { dx: 52 }), m(S0, { dx: 52 }), m(S0, { dx: 26, tL: -20, sL: -20, tR: 20, sR: 20 })], 2600);
+  // giro de 180°: misma postura, la figura se refleja (mx 1 → 0 → −1) mientras está en el aire
+  T2.jump_turn = () => k([m(SQ, { mx: 1 }), air(m(S0, { ...ARMS_UP, mx: 0 }), 28), m(SQ, { mx: -1 }), air(m(S0, { ...ARMS_UP, mx: 0 }), 28)], 2400);
+  T2.jump_turn_small = () => k([m(SQH, { mx: 1 }), air(m(S0, { uL: 60, fL: 40, uR: 64, fR: 44, mx: 0 }), 20), m(SQH, { mx: -1 }), air(m(S0, { uL: 60, fL: 40, uR: 64, fR: 44, mx: 0 }), 20)], 2000);
+  // vistas de frente para combinar con las de lado
+  const F_ARMS_IN = { uL: 14, fL: 18, uR: -14, fR: -18, kAL: 0.34, kAR: 0.34 };   // brazos al frente (escorzados)
+  T2.squat_front = () => k([m(F0, F_ARMS_IN), m(F_SQ, F_ARMS_IN)], 2400);
+  T2.squat_jump_front = () => k([m(F_SQ, { uL: -40, fL: -30, uR: 40, fR: 30 }), air(m(F0, { uL: 160, fL: 170, uR: -160, fR: -170 }), 26)], 1400);
+  T2.lunge_front = () => {
+    const up = m(F0, { uL: -20, fL: -10, uR: 20, fR: 10 });
+    // kLL escala muslo y pierna: para acortar solo el muslo (rodilla hacia la cámara) la pierna se compensa con kSL = 1/kLL
+    const dnL = m(up, { tL: -10, sL: -4, kLL: 0.42, kSL: 2.38, tR: 8, sR: 4, kLR: 0.9, kSR: 0.33 }), dnR = m(up, { tR: 10, sR: 4, kLR: 0.42, kSR: 2.38, tL: -8, sL: -4, kLL: 0.9, kSL: 0.33 });
+    return k([up, dnL, up, dnR], 4400);
+  };
+  // rodillas al pecho de frente: la rodilla que sube se acerca a la cámara (muslo escorzado) y los brazos acompañan
+  T2.high_knees_front = () => k([
+    air(m(F0, { tR: 4, kLR: 0.3, kSR: 3.3, sR: 2, tL: -6, uL: -20, fL: -150, kAL: 0.75, uR: 25, fR: 10 }), 6),
+    air(m(F0, { tL: -4, kLL: 0.3, kSL: 3.3, sL: -2, tR: 6, uR: 20, fR: 150, kAR: 0.75, uL: -25, fL: -10 }), 6)], 650);
   T.jump_turn_small = () => k([SQH, air(m(S0, { uL: 60, fL: 40, uR: 64, fR: 44 }), 20), m(SQH, { t: 200, uL: -92, fL: -92, uR: -98, fR: -98, tL: -45, sL: 18, tR: -48, sR: 15, pL: -90, pR: -90 }), air(m(S0, { uL: -60, fL: -40, uR: -64, fR: -44, pL: -90, pR: -90 }), 20)], 2000, { noFix: true });
   // tijera alterna: zancadas cortas con saltito rápido
   const LUNGE_S = m(S0, { t: 176, tL: 68, sL: -10, tR: -22, sR: -78, pR: 22, uL: 30, fL: 60, uR: -20, fR: 0 });
@@ -526,7 +559,7 @@ const Anim = (() => {
   /* ---------- cinemática ---------- */
   const NUM = ['arch', 't', 'hd', 'uL', 'fL', 'uR', 'fR', 'tL', 'sL', 'tR', 'sR', 'pL', 'pR', 'air', 'dx'];
   // escalas de escorzo (1 = longitud normal): torso, brazos, piernas y espinillas por lado
-  const SC = ['kT', 'kAL', 'kAR', 'kUL', 'kUR', 'kLL', 'kLR', 'kSL', 'kSR'];
+  const SC = ['kT', 'kAL', 'kAR', 'kUL', 'kUR', 'kLL', 'kLR', 'kSL', 'kSR', 'mx'];
   const sc = (p, k) => p[k] == null ? 1 : p[k];
   const wid = (p, k) => p[k] != null ? p[k] : p.v === 's' ? 0 : (k === 'sw' ? 8 : 6);
   function fk(p) {
@@ -561,10 +594,10 @@ const Anim = (() => {
   function build(id) {
     id = OLD[id] || id;
     const base = id.replace(/_(l|r)$/, '');
-    let spec = MAP[id] || MAP[base] || 'stand';
+    let spec = mapOf(id) || mapOf(base) || 'stand';
     if (spec && spec.combo) return build(spec.combo[0]);
     const [name, opts] = Array.isArray(spec) ? spec : [spec, {}];
-    const tpl = (T[name] || T.stand)(opts || {});
+    const tpl = ((!CLASSIC && T2[name]) || T[name] || T.stand)(opts || {});
     const keys = tpl.keys.map(p => ({ ...p }));
     // piernas "a medida": de frente, desde la cadera hasta el suelo (o hasta las rodillas apoyadas)
     keys.forEach(p => {
@@ -573,6 +606,8 @@ const Anim = (() => {
       if (p.fit === 'legs') { const k = Math.max(0.03, (hipH - 2) / (LEN.th + LEN.sh)); p.kLL = p.kLR = k; p.kSL = p.kSR = 1; }
       else { const k = Math.max(0.05, (hipH - 3) / LEN.th); p.kLL = p.kLR = k; p.tL = -12; p.tR = 12; p.sL = 172; p.sR = -172; p.kSL = p.kSR = Math.min(4, 12 / (LEN.sh * k)); }
     });
+    // (v2) de frente, las manos «juntas al pecho» cruzaban los antebrazos en X: van al frente, escorzadas
+    if (!CLASSIC) keys.forEach(p => { if (p.v === 'f' && p.uL === 30 && p.fL === 140 && p.uR === -30 && p.fR === -140 && p.kAL == null && p.kAR == null) Object.assign(p, { uL: 14, fL: 18, uR: -14, fR: -18, kAL: 0.34, kAR: 0.34 }); });
     // apoyo en manos y pies (planchas, flexiones, cuadrupedia, pike): torso y piernas giran juntos
     // sobre la cadera hasta que los apoyos delanteros y traseros quedan a la misma altura
     keys.forEach(p => {
@@ -635,8 +670,8 @@ const Anim = (() => {
   }
   function pose(anim, phase) {
     const p = blend(anim, phase);
-    const J = fk(p);
-    for (const k in J) J[k] = [J[k][0] + p.ox, J[k][1] + p.oy];
+    const J = fk(p), mx = p.mx == null ? 1 : p.mx;
+    for (const k in J) J[k] = [J[k][0] * mx + p.ox, J[k][1] + p.oy];
     return J;
   }
 
@@ -718,8 +753,8 @@ const Anim = (() => {
 
   /* ---------- posturas en el mundo, precalculadas por clave ---------- */
   function world(anim, p) {
-    const J = fk(p);
-    for (const k in J) J[k] = [J[k][0] + p.ox, J[k][1] + p.oy];
+    const J = fk(p), mx = p.mx == null ? 1 : p.mx;
+    for (const k in J) J[k] = [J[k][0] * mx + p.ox, J[k][1] + p.oy];
     return J;
   }
   function keyWorlds(anim) {
@@ -756,6 +791,7 @@ const Anim = (() => {
     const n = anim.keys.length, { i, t } = timing(anim, phase);
     const a = anim.keys[i], b = anim.keys[(i + 1) % n], p = blend(anim, phase), tmU = timing(anim, phase);
     anim._arch = p.arch;
+    const chir = (p.mx == null ? 1 : p.mx) < 0 ? -1 : 1; anim._chir = chir;   // −1: la figura mira hacia el otro lado
     const J = world(anim, p);
     // entre dos posturas algo sigue tocando el suelo (salvo en los saltos)
     const KW0 = keyWorlds(anim), frontY = q => Math.max(q.handL[1], q.handR[1], q.elbowL[1], q.elbowR[1]), hd = q => frontY(q) > -9;
@@ -784,7 +820,7 @@ const Anim = (() => {
       }
     }
     // lado hacia el que se dobla cada rodilla/codo cuando está ambiguo
-    const hv = [J.head[0] - J.neck[0], J.head[1] - J.neck[1]], hl = Math.hypot(hv[0], hv[1]) || 1, fw = [-hv[1] / hl, hv[0] / hl];
+    const hv = [J.head[0] - J.neck[0], J.head[1] - J.neck[1]], hl = Math.hypot(hv[0], hv[1]) || 1, fw = [-hv[1] / hl * chir, hv[0] / hl * chir];
     const prefer = ch => {
       const root = J[ch[0]], end = J[ch[2]], isLeg = ch[0].startsWith('hip');
       let d;
@@ -851,15 +887,60 @@ const Anim = (() => {
         J[ch[1]] = res[0]; J[e] = res[1];
       });
     }
-    if (p.v === 's' && !anim.noFix) fixBends(J);
+    if (p.v === 's' && !anim.noFix) fixBends(J, chir);
+    if (!CLASSIC) {
+      if (p.v === 's' && !anim.noFix) clampFeet(J, chir);
+      plantFeet(anim, J, prefer);
+      if (p.v === 's' && !anim.noFix) fixBends(J, chir);
+    }
     return J;
+  }
+  // (v2) pie dentro de su rango respecto de la pierna, de lado: el mismo rango que se usa al mezclar posturas,
+  // pero aplicado después de los apoyos (la IK mueve la pierna y el pie podía quedar al revés)
+  function clampFeet(J, chir) {
+    for (const sd of ['L', 'R']) {
+      const K = J['knee' + sd], A = J['ankle' + sd], Tt = J['toe' + sd];
+      const as = angOf(K, A) * chir, af = angOf(A, Tt) * chir, r = nrmA(af - as - 90);
+      let d = 0; if (r > 42) d = 42 - r; else if (r < -105) d = -105 - r;
+      if (!d) continue;
+      const nf = (af + d) * chir * R, L = Math.hypot(Tt[0] - A[0], Tt[1] - A[1]);
+      J['toe' + sd] = [A[0] + Math.sin(nf) * L, A[1] + Math.cos(nf) * L];
+    }
+  }
+  // (v2) pies que en todas las posturas están apoyados en el mismo sitio: quedan fijos en su punto de apoyo
+  // (talón o punta, el que toca el suelo) durante todo el movimiento
+  function plantInfo(anim) {
+    if (anim._plant) return anim._plant;
+    const out = [];
+    if (anim.ground && !anim.anchorY && !anim.keys.some(q => (q.air || 0) > 0.5)) {
+      const KW = keyWorlds(anim);
+      for (const sd of ['L', 'R']) {
+        const c = KW.map(J => J['ankle' + sd][1] + 3.8 >= J['toe' + sd][1] + 3.4 ? 'ankle' : 'toe');
+        const jn = c.every(x => x === c[0]) ? c[0] : 'toe', r = jn === 'toe' ? 3.4 : 3.8;
+        const surf = KW.map(J => J[jn + sd][1] + r), xs = KW.map(J => J[jn + sd][0]);
+        if (surf.every(y => y > -3) && Math.max(...xs) - Math.min(...xs) < 6) out.push({ sd, jn, r, x: xs.reduce((a, b) => a + b, 0) / xs.length });
+      }
+    }
+    return (anim._plant = out);
+  }
+  function plantFeet(anim, J, prefer) {
+    for (const pl of plantInfo(anim)) {
+      const sd = pl.sd, ch = CHAINS[sd === 'L' ? 0 : 1], cj = J[pl.jn + sd];
+      const dx = pl.x - cj[0], dy = -pl.r - cj[1];
+      if (Math.hypot(dx, dy) < 0.25 || Math.hypot(dx, dy) > 14) continue;
+      const tA = [J['ankle' + sd][0] + dx, J['ankle' + sd][1] + dy];
+      const res = ik(J[ch[0]], J[ch[1]], J[ch[2]], tA, prefer(ch));
+      if (!res) continue;
+      const mx = res[1][0] - J[ch[2]][0], my = res[1][1] - J[ch[2]][1];
+      J[ch[3]] = [J[ch[3]][0] + mx, J[ch[3]][1] + my]; J[ch[1]] = res[0]; J[ch[2]] = res[1];
+    }
   }
   // si una rodilla o un codo queda doblado hacia el lado imposible, se refleja sobre la línea
   // que une sus extremos (mismas longitudes, mismos apoyos)
   const angOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;
-  function fixBends(J) {
-    for (const [r, mI, e, sign, lim] of [['hipL', 'kneeL', 'ankleL', 1, -4], ['hipR', 'kneeR', 'ankleR', 1, -4], ['shL', 'elbowL', 'handL', -1, -6], ['shR', 'elbowR', 'handR', -1, -6]]) {
-      const flex = nrmA((angOf(J[r], J[mI]) - angOf(J[mI], J[e])) * sign);
+  function fixBends(J, chir = 1) {
+    for (const [r, mI, e, sign0, lim] of [['hipL', 'kneeL', 'ankleL', 1, -4], ['hipR', 'kneeR', 'ankleR', 1, -4], ['shL', 'elbowL', 'handL', -1, -6], ['shR', 'elbowR', 'handR', -1, -6]]) {
+      const sign = sign0 * chir, flex = nrmA((angOf(J[r], J[mI]) - angOf(J[mI], J[e])) * sign);
       // peso continuo: entra poco a poco pasado el límite y se apaga en dobleces muy cerrados (escorzos a propósito)
       const ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
       const w = ss((lim - flex) / 10) * ss((flex + 100) / 15);
@@ -935,8 +1016,8 @@ const Anim = (() => {
   };
   const HPATH = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
   // zapatilla de perfil: talón detrás del tobillo, punta redondeada y suela de color
-  function hShoe(ank, toe, far) {
-    const fd = vnorm(vsub(toe, ank)), up = [fd[1], -fd[0]];
+  function hShoe(ank, toe, far, chir = 1) {
+    const fd = vnorm(vsub(toe, ank)), up = [fd[1] * chir, -fd[0] * chir];
     const heel = vadd(vadd(ank, vmul(fd, -4.6)), vmul(up, -1.2)), tip = vadd(toe, vmul(fd, 3.2));
     const a1 = vadd(heel, vmul(up, -2.4)), a2 = vadd(tip, vmul(up, -2.4)), a3 = vadd(tip, vmul(up, 2.6)), a4 = vadd(vadd(ank, vmul(fd, 1)), vmul(up, 5.4)), a5 = vadd(heel, vmul(up, 4.4));
     const P = q => ff(q[0]) + ' ' + ff(q[1]);
@@ -945,8 +1026,8 @@ const Anim = (() => {
     return o + HPATH(`M${P(a1)}L${P(a2)}L${P(b2)}L${P(b1)}Z`, far ? C.soleFar : C.sole);
   }
   // cabeza de perfil con pelo corto: la oreja es la piel que asoma en el hueco del pelo
-  function hHeadSide(J) {
-    const v = vnorm(vsub(J.head, J.neck)), fw = [-v[1], v[0]], c = vadd(J.head, vmul(v, -1.4));
+  function hHeadSide(J, chir = 1) {
+    const v = vnorm(vsub(J.head, J.neck)), fw = [-v[1] * chir, v[0] * chir], c = vadd(J.head, vmul(v, -1.4));
     const P = (a, b) => vadd(vadd(c, vmul(v, a)), vmul(fw, b)), PP = l => l.map(([a, b]) => P(a, b));
     let o = HPATH(hlimb(J.sh, P(-4.6, -3.2), [[0, 4.4], [1, 3.8]], [[0, 4.2], [1, 3.7]]), C.skinD);
     o += HPATH(hsmooth(PP([[10.6, 2.5], [9.8, 6.2], [7.6, 8.4], [4.8, 9.1], [2.6, 9.2], [0.6, 10.2], [-0.8, 10.9], [-1.9, 9.6], [-4.4, 9.2], [-7.2, 8.8],
@@ -1035,7 +1116,9 @@ const Anim = (() => {
       inst._rk = k; el = (k / n) * ms;
     } else inst._rk = null;
     const J = pose2(a, el / ms);
-    const arch = a._arch || 0;
+    const arch = a._arch || 0, chir = a._chir || 1;
+    // de lado, los perfiles (pantorrilla, glúteo…) van del lado de atrás: si la figura mira al otro lado se invierten
+    const LB = (P, Q, A, B, s0, s1, caps) => chir > 0 ? hlimb(P, Q, A, B, s0, s1, caps) : hlimb(P, Q, B, A, s0, s1, caps);
     const side = a.v === 's', top = a.v === 't';
     let html = '';
     const f1 = v => v.toFixed(1);
@@ -1044,9 +1127,9 @@ const Anim = (() => {
       const P = J[p], Q = J[q];
       const sk = far ? C.skinFar : C.skin, lg = far ? C.shortsFar : C.shorts;
       if (/^arm/.test(g)) {
-        if (q.startsWith('elbow')) html += HPATH(side ? hlimb(P, Q, HP.uarmA, HP.uarmB) : hlimb(P, Q, HP.uarmF, HP.uarmF), sk);
+        if (q.startsWith('elbow')) html += HPATH(side ? LB(P, Q, HP.uarmA, HP.uarmB) : hlimb(P, Q, HP.uarmF, HP.uarmF), sk);
         else {
-          html += HPATH(side ? hlimb(P, Q, HP.farmA, HP.farmB) : hlimb(P, Q, HP.farmF, HP.farmF), sk);
+          html += HPATH(side ? LB(P, Q, HP.farmA, HP.farmB) : hlimb(P, Q, HP.farmF, HP.farmF), sk);
           const dir = vnorm(vsub(Q, P)), c = vadd(Q, vmul(dir, 2.6));
           html += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="4.7" ry="3.4" transform="rotate(${f1(Math.atan2(dir[1], dir[0]) * 180 / Math.PI)} ${f1(c[0])} ${f1(c[1])})" fill="${sk}"/>`;
         }
@@ -1056,14 +1139,14 @@ const Anim = (() => {
           html += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r}" fill="${far ? '#3d424c' : '#555c69'}" stroke="#262a31" stroke-width="1.6"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${(r * 0.38).toFixed(1)}" fill="#262a31"/>`;
         }
       } else if (/^leg/.test(g)) {
-        if (p.startsWith('hip')) html += HPATH(side ? hlimb(P, Q, HP.thighA, HP.thighB) : hlimb(P, Q, HP.thighF, HP.thighF), lg);
+        if (p.startsWith('hip')) html += HPATH(side ? LB(P, Q, HP.thighA, HP.thighB) : hlimb(P, Q, HP.thighF, HP.thighF), lg);
         else {
           const A = side ? HP.shinA : HP.shinF, B = side ? HP.shinB : HP.shinF, wide = l => l.map(([t, w]) => [t, w + 0.5]);
-          html += HPATH(hlimb(P, Q, A, B), sk) + HPATH(hlimb(P, Q, wide(A), wide(B), 0, 0.62, false), lg);   // calza hasta media pantorrilla
+          html += HPATH(LB(P, Q, A, B), sk) + HPATH(LB(P, Q, wide(A), wide(B), 0, 0.62, false), lg);   // calza hasta media pantorrilla
           html += `<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="5.3" fill="${lg}"/>`;
         }
       } else if (/^foot/.test(g)) {
-        if (side) html += hShoe(P, Q, far);
+        if (side) html += hShoe(P, Q, far, chir);
         else {
           if (!top) html += `<path d="${capsule([P[0], P[1] + 1.8], [Q[0], Q[1] + 1.8], 3.4, 3.2)}" fill="${far ? C.soleFar : C.sole}"/>`;
           html += `<path d="${capsule(P, Q, 4, 3.7)}" fill="${far ? C.shoeFar : C.shoe}"/>`;
@@ -1078,7 +1161,7 @@ const Anim = (() => {
     // tronco: musculosa con forma (espalda, cintura, pecho), calza con glúteo y cintura; los hombros en piel
     function torsoSVG() {
       const Hp = J.hip, S = J.sh, L = Math.hypot(S[0] - Hp[0], S[1] - Hp[1]) || 1e-3;
-      const u = [(S[0] - Hp[0]) / L, (S[1] - Hp[1]) / L], nn = [-u[1], u[0]];
+      const u = [(S[0] - Hp[0]) / L, (S[1] - Hp[1]) / L], cs = side ? chir : 1, nn = [-u[1] * cs, u[0] * cs];
       let o = '';
       if (side) {
         // eje del tronco: recto o curvado (gato-vaca)
@@ -1086,7 +1169,7 @@ const Anim = (() => {
         if (Math.abs(arch) > 0.3) {
           const mid = vadd(mixPt(Hp, S, 0.5), vmul(nn, arch)), Cc = [2 * mid[0] - (Hp[0] + S[0]) / 2, 2 * mid[1] - (Hp[1] + S[1]) / 2];
           B = t => [(1 - t) * (1 - t) * Hp[0] + 2 * t * (1 - t) * Cc[0] + t * t * S[0], (1 - t) * (1 - t) * Hp[1] + 2 * t * (1 - t) * Cc[1] + t * t * S[1]];
-          Nn = t => { t = Math.max(0, Math.min(1, t)); const d = vnorm([2 * (1 - t) * (Cc[0] - Hp[0]) + 2 * t * (S[0] - Cc[0]), 2 * (1 - t) * (Cc[1] - Hp[1]) + 2 * t * (S[1] - Cc[1])]); return [-d[1], d[0]]; };
+          Nn = t => { t = Math.max(0, Math.min(1, t)); const d = vnorm([2 * (1 - t) * (Cc[0] - Hp[0]) + 2 * t * (S[0] - Cc[0]), 2 * (1 - t) * (Cc[1] - Hp[1]) + 2 * t * (S[1] - Cc[1])]); return [-d[1] * cs, d[0] * cs]; };
         }
         const at = (t, w) => vadd(B(t), vmul(Nn(t), w));
         const back = [[-0.08, -7.8], [0.12, -7.8], [0.35, -6.9], [0.65, -8.2], [0.9, -8.6], [1.07, -6.2]];
@@ -1108,13 +1191,17 @@ const Anim = (() => {
       return o;
     }
     const arm = x => /^arm/.test(x[0]);
+    // (v2) de frente, si la mano izquierda pasa por delante del tronco, ese brazo se dibuja delante (no lo atraviesa)
+    const crossL = !CLASSIC && a.v === 'f' && !a.armsBack && (() => { const lo = Math.min(J.shL[0], J.shR[0]) + 2, hi = Math.max(J.shL[0], J.shR[0]) - 2, h = J.handL, e = J.elbowL;
+      return ((h[0] > lo && h[0] < hi) || (e[0] > lo && e[0] < hi)) && h[1] > J.sh[1] - 4 && h[1] < J.hip[1] + 6; })();
+    const armsFront = a.armsFront || crossL;
     if (a.armsBack) PARTS.filter(arm).forEach(pt => paint(pt, false));
     const legP = x => /^(leg|foot)/.test(x[0]);
-    PARTS.filter(x => x[5] === 'far' && !((a.armsBack || a.armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
+    PARTS.filter(x => x[5] === 'far' && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
     PARTS.filter(x => x[5] === 'mid').forEach(pt => paint(pt, false));
-    if (a.armsFront) PARTS.filter(x => x[5] === 'far' && arm(x)).forEach(pt => paint(pt, false));
+    if (armsFront) PARTS.filter(x => x[5] === 'far' && arm(x)).forEach(pt => paint(pt, false));
     // cabeza (con el cuello): de perfil, de frente o desde arriba
-    html += side ? hHeadSide(J) : top ? hHeadTop(J, a.face) : hHeadFront(J);
+    html += side ? hHeadSide(J, chir) : top ? hHeadTop(J, a.face) : hHeadFront(J);
     if (a.legsFront) PARTS.filter(x => x[5] === 'far' && legP(x)).forEach(pt => paint(pt, false));
     PARTS.filter(x => x[5] === 'near' && !(a.armsBack && arm(x))).forEach(pt => paint(pt, false));
     inst.g.innerHTML = html;
@@ -1246,7 +1333,7 @@ const Anim = (() => {
     const e = typeof ex === 'function' ? ex(id) : { n: id, p: '' };
     el.innerHTML = '';
     el.dataset.animId = id;
-    const spec = MAP[OLD[id] || id];
+    const spec = mapOf(OLD[id] || id);
     if (spec && spec.combo) {
       const c = comboSVG(id, spec, (e.t === 'x' ? (e.p || '')[0] : ''));
       if (opts.speed) c.speed = opts.speed;
@@ -1256,7 +1343,7 @@ const Anim = (() => {
       return c.parts[0];
     }
     // por lado: si hay una versión de un solo lado (id@R / id@L) se usa esa
-    const sid = opts.side && MAP[id + '@' + opts.side] ? id + '@' + opts.side : id;
+    const sid = opts.side && mapOf(id + '@' + opts.side) ? id + '@' + opts.side : id;
     const inst = svgFor(sid, (e.t === 'x' ? (e.p || '')[0] : ''), !!opts.label);
     if (opts.speed) inst.speed = opts.speed;
     el.appendChild(inst.svg);
@@ -1285,5 +1372,6 @@ const Anim = (() => {
   const fileNames = (id, name) => candidates(id, name).filter(f => f.endsWith('.mp4')).map(f => f.replace('.mp4', ''));
   // para pruebas: figura fija en una fase del ciclo (0–1)
   function still(id, phase, zone) { const inst = svgFor(id, zone || ''); inst.t0 = 0; inst.speed = 1; draw(inst, phase * inst.a.ms); return inst.svg; }
-  return { _dev: { get, pose, pose2, timing, fk, LEN, SEGS, HI }, still, keysOf: id => get(id).keys.length, mount, setPaused, findMedia, fileNames, has: id => !!(MAP[id] || MAP[id.replace(/_(l|r)$/, '')]), templateOf: id => MAP[id] || MAP[id.replace(/_(l|r)$/, '')], slug };
+  return { _dev: { get, pose, pose2, timing, fk, LEN, SEGS, HI, MAP, keyWorlds }, still, keysOf: id => get(id).keys.length, mount, setPaused, findMedia, fileNames, has: id => !!(mapOf(id) || mapOf(id.replace(/_(l|r)$/, ''))), templateOf: id => mapOf(id) || mapOf(id.replace(/_(l|r)$/, '')),
+    setClassic: v => { if (CLASSIC !== !!v) { CLASSIC = !!v; cache.clear(); } }, isClassic: () => CLASSIC, slug };
 })();
