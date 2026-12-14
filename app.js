@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 182;
+const APP_V = 183;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1407,7 +1407,9 @@ const SUBTABS = {
 const SUBTAB_JOIN = { 'coach:custom': ['coach:mine'], 'hist:sum': ['hist:prog'] };
 const SUBTAB_ALIAS = { coach: { mine: 'custom' }, hist: { prog: 'sum' } };
 const subtabCur = g => { let v = LS.get('tab.' + g, null); if (SUBTAB_ALIAS[g] && SUBTAB_ALIAS[g][v]) v = SUBTAB_ALIAS[g][v]; return SUBTABS[g].some(x => x[0] === v) ? v : SUBTABS[g][0][0]; };
-const subtabsHTML = g => SUBTABS[g].map(([k, n, ic]) => `<button role="tab" data-st="${k}" aria-selected="${k === subtabCur(g)}">${ic}<span>${n}</span></button>`).join('');
+// partes que no van como opción en la barra (Timer está arriba, junto a Coach · Plan · Retos)
+const SUBTAB_HIDE = { 'coach:timer': 1 };
+const subtabsHTML = g => SUBTABS[g].filter(([k]) => !SUBTAB_HIDE[g + ':' + k]).map(([k, n, ic]) => `<button role="tab" data-st="${k}" aria-selected="${k === subtabCur(g)}">${ic}<span>${n}</span></button>`).join('');
 const SUBTAB_SHOW = {};                 // qué dibujar al mostrar cada parte
 function setSubtab(g, k, root = document) {
   const alias = SUBTAB_ALIAS[g] && SUBTAB_ALIAS[g][k]; if (alias) k = alias;
@@ -1418,6 +1420,7 @@ function setSubtab(g, k, root = document) {
   root.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p => p.classList.toggle('hidden', !on.includes(p.dataset.pane)));
   on.forEach(id => { const f = SUBTAB_SHOW[id]; if (f) try { f(); } catch (e) { console.error(e); } });
   if (bar) revealChip(bar);
+  if (g === 'coach' && root === document) coachSecSync(k);
 }
 // deja a la vista la opción elegida moviendo solo la barra de opciones (sin mover la página)
 function revealChip(bar) {
@@ -1444,8 +1447,14 @@ function bindSubtabs(g, root = document) {
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
 /* pestañas de abajo: Inicio · Entrenar (Coach, Planes, Retos) · Calendario (Calendario, Historial).
    Las secciones de cada pestaña se eligen arriba, con los botones de #grp-sw */
-const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Planes'], ['retos', 'Retos']], agenda: [['cal', 'Calendario'], ['hist', 'Historial']] };
-const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
+const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Historial']] };
+const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', timer: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
+// «Timer» es la parte coach:timer de la sección Coach, mostrada sola (sin la meta ni la barra de opciones de Coach)
+const coachSec = () => subtabCur('coach') === 'timer' ? 'timer' : 'coach';
+function coachSecSync(k) {
+  const tm = k === 'timer'; $('#v-coach').classList.toggle('sec-timer', tm);
+  if (currentView === 'coach') { const sec = tm ? 'timer' : 'coach'; LS.set('last.train', sec); grpSwitch('train', sec, 'coach'); }
+}
 function grpSwitch(grp, sec, view) {
   const el = $('#grp-sw'); if (!el) return;
   const G = GROUPS[grp], on = !!G && view !== 'preview' && view !== 'lib';
@@ -1461,7 +1470,9 @@ function show(view) {
   currentView = view;
   document.documentElement.dataset.view = view;
   ['home', 'coach', 'preview', 'plans', 'retos', 'cal', 'hist', 'lib'].forEach(v => { const s = $('#v-' + v); if (s) s.classList.toggle('hidden', v !== view); });
-  const sec = view === 'preview' ? previewFrom : view === 'lib' ? 'coach' : view, grp = TAB_OF[sec] || 'home';
+  let sec = view === 'preview' ? previewFrom : view === 'lib' ? 'coach' : view;
+  if (sec === 'coach') sec = coachSec();
+  const grp = TAB_OF[sec] || 'home';
   if (GROUPS[grp]) LS.set('last.' + grp, sec);
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === grp));
   grpSwitch(grp, sec, view);
@@ -1513,7 +1524,10 @@ function goTab(tab) {
   const last = LS.get('last.' + tab, null); goSec(G.some(x => x[0] === last) ? last : G[0][0]);
 }
 // ir a una sección (Coach, Planes, Retos, Calendario, Historial): Coach e Historial empiezan en su primera subpestaña
-function goSec(v) { const g = { coach: 'coach', hist: 'hist' }[v]; if (g) LS.set('tab.' + g, SUBTABS[g][0][0]); show(v); }
+function goSec(v) {
+  if (v === 'timer') { LS.set('tab.coach', 'timer'); return show('coach'); }
+  const g = { coach: 'coach', hist: 'hist' }[v]; if (g) LS.set('tab.' + g, SUBTABS[g][0][0]); show(v);
+}
 $('#gen').onclick = () => {
   if (!poolFor({ parts: activeParts(), level: S.level, noJump: S.noJump }).length) { toast('No hay ejercicios con esa combinación'); return; }
   openPreview(generate(), 'coach');

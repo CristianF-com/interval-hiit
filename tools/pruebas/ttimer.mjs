@@ -7,7 +7,7 @@ const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m);
 const D = process.argv[2] || '/tmp';
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
-await p.click('.subtabs[data-group=coach] [data-st=timer]'); await p.waitForTimeout(300);
+await p.click('#grp-sw [data-sec=timer]'); await p.waitForTimeout(300);
 ok(await p.isVisible('#tm-new'), 'pestaña Timer visible');
 ok((await p.$$('[data-tpp]')).length === 4, '4 plantillas');
 await p.screenshot({ path: D + '/tm-list.png', fullPage: true });
