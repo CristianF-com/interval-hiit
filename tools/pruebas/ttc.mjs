@@ -12,7 +12,9 @@ const j = await p.evaluate(() => {
   for (let t = 0; t < 300; t++) {
     const w = generate(); let tl; try { tl = buildTimeline(w); } catch (e) { continue; }
     const i = tl.findIndex((s, k) => timedStep(s) && ['sq', 'pu', 'ab', 'bu'].includes(repCat(s.ex)) && tl[k + 1] && tl[k + 1].k === 'rest');
-    if (i >= 0 && tl.filter(timedStep).length >= 2) { startWorkout(w); step(i + 1, true); window.__cat = repCat(tl[i].ex); return i; }
+    // al menos dos descansos después de ejercicios por tiempo (la prueba usa el segundo)
+    const pairs = tl.filter((s, k) => k > i + 1 && timedStep(s) && tl[k + 1] && tl[k + 1].k === 'rest').length;
+    if (i >= 0 && pairs >= 1 && tl.filter(timedStep).length >= 2) { startWorkout(w); step(i + 1, true); window.__cat = repCat(tl[i].ex); return i; }
   }
   return -1;
 });
