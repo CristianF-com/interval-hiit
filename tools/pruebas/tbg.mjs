@@ -27,7 +27,7 @@ await p.evaluate(() => { S.bgAudio = false; save(); startWorkout(generate()); })
 ok(await p.evaluate(() => !BG_KEEP), 'con la opción apagada no se activa');
 await p.evaluate(() => finish(false));
 // opción en Ajustes
-await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=set]'); await p.waitForTimeout(300);
+await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=train]'); await p.waitForTimeout(300);
 ok(await p.isVisible('#pf-bg') && await p.getAttribute('#pf-bg', 'aria-checked') === 'false', 'opción en Ajustes refleja el estado');
 await p.click('#pf-bg'); ok(await p.evaluate(() => S.bgAudio === true), 'se vuelve a activar desde Ajustes');
 console.log('errores', errs); await b.close();

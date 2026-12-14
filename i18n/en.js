@@ -160,7 +160,7 @@ I18N = {
 "¿Cómo te fue? Ajusto el nivel de la próxima semana según tu respuesta.": "How did it go? I'll adjust next week's level based on your answer.",
 "· actual": "· current",
 "Siguiente:": "Next:",
-"Entrenamiento": "Workout",
+"Entrenamiento": "Training",
 "Entrenamiento extra": "Extra workout",
 "Semanas": "Weeks",
 "Ajustes del plan": "Plan settings",
@@ -2002,7 +2002,14 @@ I18N = {
 "Tus amigos": "Your friends",
 "Nada esta semana todavía": "Nothing this week yet",
 "Entrenar": "Train",
-"Plan": "Plan"
+"Plan": "Plan",
+"Amigos y grupos": "Friends and groups",
+"App y datos": "App and data",
+"Grupos": "Groups",
+"Entrena con amigos": "Train with friends",
+"Crea un grupo o únete con un código y mira qué hace cada uno": "Create a group or join with a code and see what everyone is doing",
+"Entrena con amigos: crea un grupo o únete con un código y mira qué hace cada uno.": "Train with friends: create a group or join with a code and see what everyone is doing.",
+"Todavía nadie más en tus grupos. Invita a alguien con el código.": "No one else in your groups yet. Invite someone with the code."
 };
 I18N_PAT = [
 [

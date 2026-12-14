@@ -810,6 +810,10 @@ input,textarea,select{font-size:0.9412rem}
 .hm-lg .hm-lg-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-lg b{font-weight:700}.hm-lg small{font-size:0.7059rem;font-weight:700}.hm-lg small.up{color:#3ccf7a}.hm-lg small.dn{color:#ff6b6b}
 #hm-fr{margin-top:6px}
+#hm-goal{margin:0 0 6px}
+.hm-frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-frh .btn{margin:0}
+.hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
+.pf-adv{margin-top:30px}
 .hm-frs{display:flex;flex-direction:column;gap:8px}
 .hm-fr{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .hm-fr .av{width:44px;height:44px;flex:none;font-size:1.1rem}
@@ -819,7 +823,7 @@ input,textarea,select{font-size:0.9412rem}
 .hm-wk{color:var(--muted);font-size:0.7353rem}
 .grp-sw{display:flex;gap:6px;margin:12px 0 14px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
 .grp-sw button{flex:1;min-width:0;padding:9px 4px;border-radius:999px;font-weight:700;font-size:0.8235rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v-coach.sec-timer :is(#goal-card,#recap-card,#coach-tabs){display:none}
+#v-coach.sec-timer :is(#recap-card,#coach-tabs){display:none}
 .grp-sw button[aria-current=true]{background:var(--work);color:#111}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
 .chart .ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -954,7 +958,7 @@ input,textarea,select{font-size:0.9412rem}
   <!-- COACH -->
   <section id="v-coach" class="hidden">
     <p class="hero vh">Tu <em>coach</em></p>
-    <div id="goal-card"></div><div id="recap-card"></div>
+    <div id="recap-card"></div>
     <div class="subtabs" id="coach-tabs" data-group="coach"></div>
     <div class="pane" data-pane="coach:smart"><div id="smart"></div></div>
     <div class="pane hidden" data-pane="coach:db"><div id="dumb"></div></div>
@@ -1032,16 +1036,15 @@ input,textarea,select{font-size:0.9412rem}
 
   <!-- HISTORIAL -->
   <section id="v-hist" class="hidden">
-    <p class="hero vh">Historial</p>
+    <p class="hero vh">Progreso</p>
     <p class="sub" id="hist-sub"></p>
     <div class="stats hidden" id="hist-stats"></div>
     <div class="subtabs" id="hist-tabs" data-group="hist"></div>
-    <div class="pane" data-pane="hist:sum"><div id="goal-card2"></div><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><div id="hist-kpi"></div></div>
+    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><div id="hist-kpi"></div></div>
     <div class="pane hidden" data-pane="hist:prog"><div id="hist-prog"></div></div>
     <div class="pane hidden" data-pane="hist:list"><div id="hist-list"></div></div>
     <div class="pane hidden" data-pane="hist:aw"><div id="hist-awards"></div></div>
     <div class="pane hidden" data-pane="hist:body"><div id="body"></div></div>
-    <div class="pane hidden" data-pane="hist:friends"><div id="friends"></div></div>
   </section>
 </div>
 

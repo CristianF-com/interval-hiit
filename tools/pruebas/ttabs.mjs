@@ -12,8 +12,8 @@ const state = g => p.evaluate(g => { const bar = document.querySelector(`.subtab
   const r = sel.getBoundingClientRect(), br = bar.getBoundingClientRect(); return { sel: sel.dataset.st, vis, chipVisible: r.left >= br.left - 1 && r.right <= br.right + 1, scrollLeft: Math.round(bar.scrollLeft), y: Math.round(pageScroller().scrollTop) }; }, g);
 // historial → Amigos (opción del final)
 await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
-await p.click('#hist-tabs [data-st=friends]'); await p.waitForTimeout(300);
-let s1 = await state('hist'); ok(s1.sel === 'friends' && s1.vis[0] === 'hist:friends' && s1.chipVisible, 'Amigos elegido y visible ' + JSON.stringify(s1));
+await p.click('#hist-tabs [data-st=body]'); await p.waitForTimeout(300);
+let s1 = await state('hist'); ok(s1.sel === 'body' && s1.vis[0] === 'hist:body' && s1.chipVisible, 'Cuerpo (la última) elegida y visible ' + JSON.stringify(s1));
 // coach → Mis rutinas
 await p.evaluate(() => goSec('coach')); await p.waitForTimeout(300);
 let s2 = await state('coach'); ok(s2.sel === 'smart' && s2.vis[0] === 'coach:smart' && s2.scrollLeft === 0, 'al volver a Coach: primera opción ' + JSON.stringify(s2));

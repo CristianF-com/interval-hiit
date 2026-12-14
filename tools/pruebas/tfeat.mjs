@@ -51,7 +51,7 @@ ok(await A.$('.qr svg'), 'código QR de la rutina'); await A.screenshot({ path: 
 const link = await A.evaluate(() => rtLink(PS.get('routines')[0]));
 // grupo de amigos
 await A.evaluate(() => closeSheet());
-await A.evaluate(() => goTo('hist', 'hist', 'friends')); await A.waitForTimeout(300);
+await A.evaluate(() => openGroups()); await A.waitForTimeout(300);
 await A.click('#fr-new'); await A.waitForTimeout(200); await A.fill('#gn-n', 'Los del gym'); await A.click('#gn-ok'); await A.waitForTimeout(900);
 const code = await A.evaluate(() => PS.get('groups', [])[0].c); ok(/^[A-Z0-9]{6}$/.test(code), 'grupo creado con código ' + code);
 // teléfono B: abre el link de la rutina y el link del grupo

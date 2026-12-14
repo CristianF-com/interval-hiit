@@ -16,5 +16,5 @@ for (const [n, f] of [['smart-setup', 'openSmartSetup()'], ['db-setup', 'openDbS
   await p.evaluate(f => { try { closeSheet(); } catch (e) {} eval(f); }, f); await check(n); }
 await p.evaluate(() => closeSheet());
 for (const v of ['plans', 'retos', 'cal', 'hist']) { await p.evaluate(x => goSec(x), v); await check(v); }
-for (const k of ['sum', 'prog', 'list', 'aw', 'body', 'friends']) { await p.evaluate(k => setSubtab('hist', k), k); await check('hist:' + k); }
+for (const k of ['sum', 'prog', 'list', 'aw', 'body']) { await p.evaluate(k => setSubtab('hist', k), k); await check('hist:' + k); }
 console.log(bad.length ? bad.join('\n') : 'todo con espacio'); console.log(errs); await b.close();

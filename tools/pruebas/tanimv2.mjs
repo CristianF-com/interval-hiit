@@ -37,7 +37,7 @@ const rel = await p.evaluate(() => { const { get, pose2 } = Anim._dev; const a =
   return { worst: +(worst * 180 / Math.PI).toFixed(1), up: +up.toFixed(1) }; });
 ok(rel.up < 30, `burpee tumbado: la mano no pasa por arriba de la espalda (sube ${rel.up} sobre el hombro)`);
 await p.evaluate(() => openProfiles()); await p.waitForTimeout(300);
-await p.evaluate(() => document.querySelector('[data-pane="pf:set"]').classList.remove('hidden'));
+await p.evaluate(() => document.querySelector('[data-pane="pf:app"]').classList.remove('hidden'));
 ok(await p.$('#pf-animc[aria-checked="false"]'), 'en Ajustes: «Animaciones clásicas» apagado');
 await p.click('#pf-animc'); await p.waitForTimeout(200);
 ok(await p.evaluate(() => Anim.isClassic() && S.animClassic === true && PS.get('settings', {}).animClassic === true), 'al prenderlo vuelve a las animaciones anteriores y queda guardado');

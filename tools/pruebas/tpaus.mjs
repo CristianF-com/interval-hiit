@@ -6,7 +6,7 @@ const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e
 const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m); const D = process.argv[2];
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
-await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=set]'); await p.waitForTimeout(300);
+await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=train]'); await p.waitForTimeout(300);
 ok(await p.isVisible('#pf-gap'), 'Ajustes: pausa para cambiar de lado'); ok(await p.isVisible('#pf-acc'), 'Ajustes: pausa para acomodarte');
 await p.click('#pf-gap [data-v="6"]'); await p.click('#pf-acc [data-v="5"]');
 ok(await p.evaluate(() => S.sideGap === 6 && S.prepSec === 5), 'se guardan');

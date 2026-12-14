@@ -57,6 +57,6 @@ ok(res[0] === 2001 && res[1] === 1 && res[2], 'teléfono nuevo: historial y foto
 await p.evaluate(() => { diag('prueba', 'hola'); });
 const d = await p.evaluate(() => diagText());
 ok(/registro de diagnóstico/.test(d) && /inicio/.test(d) && /prueba hola/.test(d) && !/smart|secs/.test(d), 'registro con inicio y eventos, sin datos de entrenamientos');
-await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=set]'); await p.waitForTimeout(300);
+await p.click('#who'); await p.waitForTimeout(300); await p.click('.subtabs[data-group=pf] [data-st=app]'); await p.waitForTimeout(300);
 ok(await p.isVisible('#pf-diag'), 'botón «Compartir el registro» en Ajustes');
 console.log('errores', errs); await b.close();

@@ -10,7 +10,7 @@ await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeou
 await p.evaluate(() => PS.set('routines', [{ id: 'r1', n: 'Mixta', r: 15, R: 2, rr: 60, items: [{ id: 'push_ups', m: 'r', v: 15 }], warm: true, cool: true }]));
 // dejo elegidas opciones del final y "cierro" la app
 await p.evaluate(() => goTo('coach', 'coach', 'mine')); await p.waitForTimeout(200);
-await p.evaluate(() => goTo('hist', 'hist', 'friends')); await p.waitForTimeout(200);
+await p.evaluate(() => goTo('hist', 'hist', 'body')); await p.waitForTimeout(200);
 await p.reload(); await p.waitForTimeout(1500);
 const st = await p.evaluate(() => { const vis = g => [...document.querySelectorAll(`[data-pane^="${g}:"]`)].filter(x => !x.classList.contains('hidden')).map(x => x.dataset.pane + ':' + x.textContent.trim().length); const sel = g => document.querySelector(`.subtabs[data-group="${g}"] [aria-selected=true]`)?.dataset.st; return { view: currentView, coach: vis('coach'), selC: sel('coach') }; });
 ok(st.selC === 'smart' && st.coach.length === 1 && st.coach[0].startsWith('coach:smart') && +st.coach[0].split(':').pop() > 50, 'al reabrir: Coach en Int. HIIT con contenido ' + JSON.stringify(st));

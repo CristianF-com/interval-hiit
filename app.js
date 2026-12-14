@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 184;
+const APP_V = 185;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -491,41 +491,45 @@ function openProfiles() {
         ${p.id === PROFILE.id ? '<span class="ck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>' : ''}
       </button>`).join('')}</div>
     <div class="row"><button class="btn ghost small" id="pf-add">+ Nuevo perfil</button><button class="btn ghost small" id="pf-edit">Editar actual</button></div>
+    <h2>Amigos</h2>
+    <button class="btn ghost small" id="pf-groups">Amigos y grupos</button>
+    <p class="note">Entrena con amigos: crea un grupo o únete con un código y mira qué hace cada uno.</p>
+    </div>
+    <div class="pane hidden" data-pane="pf:train">
+    <h2>Voz y pulso</h2>
+    <div class="row"><button class="btn ghost small" id="pf-voice">Voz del entrenador</button><button class="btn ghost small" id="pf-hr">Pulsómetro y zonas</button></div>
     <h2>Meta semanal</h2>
     <button class="btn ghost small" id="pf-goal">${typeof goalLabel === 'function' ? goalLabel() : 'Meta semanal'}</button>
-    </div>
-    <div class="pane hidden" data-pane="pf:set">
-    <h2>Apariencia</h2>
-    <div class="theme-pick" id="pf-theme">${Object.entries(THEMES).map(([k, t]) => `<button data-t="${k}" aria-pressed="${(THEMES[S.theme] ? S.theme : 'auto') === k}"><span class="sw4">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>${t.n}</button>`).join('')}</div>
-    ${(S.avoid || []).length ? `<h2>Zonas a cuidar</h2><p class="note">Los entrenamientos evitan los ejercicios que cargan: <b>${S.avoid.map(k => AREAS[k].n.toLowerCase()).join(', ')}</b>.</p><button class="btn ghost small" id="pf-avoid">Dejar de cuidarlas</button>` : ''}
-    <h2>Idioma</h2>
-    <div class="seg" id="pf-lang">${Object.entries(LANGS).map(([k, n]) => `<button data-l="${k}" aria-pressed="${LANG === k}" data-noi18n>${n}</button>`).join('')}</div>
-    <p class="note">Cambia el idioma de toda la app. Las voces grabadas (Dora, Alex, Paula, Julio, Ona y Kimetz) son solo en español; en inglés se usa la voz del teléfono.</p>
-    <h2>Pantalla bloqueada</h2>
-    <div class="toggles"><button class="tg" id="pf-bg" role="switch" aria-checked="${bgOn()}"><span>Sonido con la pantalla bloqueada<small>En el timer, los entrenamientos y los retos la voz y los avisos siguen con el teléfono bloqueado, y al desbloquear el audio no se pierde. Pausa la música de otras apps mientras entrenas</small></span><i class="sw"></i></button></div>
     <h2>Pausas</h2>
     <div class="toggles"><div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML('pf-acc')}</div>
     ${gapRowHTML('pf-gap')}</div>
     <p class="note">Valen para todos los entrenamientos. También se cambian en las opciones de cada coach y en el menú de pausa.</p>
+    <h2>Pantalla bloqueada</h2>
+    <div class="toggles"><button class="tg" id="pf-bg" role="switch" aria-checked="${bgOn()}"><span>Sonido con la pantalla bloqueada<small>En el timer, los entrenamientos y los retos la voz y los avisos siguen con el teléfono bloqueado, y al desbloquear el audio no se pierde. Pausa la música de otras apps mientras entrenas</small></span><i class="sw"></i></button></div>
     ${typeof sensCalHTML === 'function' ? sensCalHTML() : ''}
-    <h2>Animaciones</h2>
-    <div class="toggles"><button class="tg" id="pf-animc" role="switch" aria-checked="${!!S.animClassic}"><span>Animaciones clásicas<small>Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor</small></span><i class="sw"></i></button></div>
-    <h2>Diagnóstico</h2>
-    <p class="note">Si algo falla en el teléfono (el audio, la pantalla, la barra de abajo), comparte el registro con quien te ayuda: anota qué hizo la app en esos momentos. No incluye tu historial ni datos personales.</p>
-    <div class="row"><button class="btn ghost small" id="pf-diag">Compartir el registro</button><button class="btn ghost small" id="pf-diag-x">Borrar</button></div>
-    <h2>Voz y pulso</h2>
-    <div class="row"><button class="btn ghost small" id="pf-voice">Voz del entrenador</button><button class="btn ghost small" id="pf-hr">Pulsómetro y zonas</button></div>
+    ${(S.avoid || []).length ? `<h2>Zonas a cuidar</h2><p class="note">Los entrenamientos evitan los ejercicios que cargan: <b>${S.avoid.map(k => AREAS[k].n.toLowerCase()).join(', ')}</b>.</p><button class="btn ghost small" id="pf-avoid">Dejar de cuidarlas</button>` : ''}
     </div>
-    <div class="pane hidden" data-pane="pf:data">
+    <div class="pane hidden" data-pane="pf:app">
+    <h2>Apariencia</h2>
+    <div class="theme-pick" id="pf-theme">${Object.entries(THEMES).map(([k, t]) => `<button data-t="${k}" aria-pressed="${(THEMES[S.theme] ? S.theme : 'auto') === k}"><span class="sw4">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>${t.n}</button>`).join('')}</div>
+    <h2>Idioma</h2>
+    <div class="seg" id="pf-lang">${Object.entries(LANGS).map(([k, n]) => `<button data-l="${k}" aria-pressed="${LANG === k}" data-noi18n>${n}</button>`).join('')}</div>
+    <p class="note">Cambia el idioma de toda la app. Las voces grabadas (Dora, Alex, Paula, Julio, Ona y Kimetz) son solo en español; en inglés se usa la voz del teléfono.</p>
+    <div id="pf-install"></div>
     <h2>Copia en la nube</h2>
     <button class="btn ghost small" id="pf-cloud">☁ Cuenta y guardado automático</button>
     <p class="note" id="pf-cloud-note">${typeof cloudNote === 'function' ? cloudNote() : ''}</p>
     <button class="btn ghost small" id="pf-backup">Copia en archivo (iCloud Drive / Google Drive)</button>
     <p class="note">${LS.get('bkLast', 0) ? 'Última copia en archivo: ' + dateStr(LS.get('bkLast', 0)) + '. ' : ''}Un archivo que guardas tú, por si quieres una copia aparte.</p>
-    <div id="pf-install"></div>
+    <h2 class="pf-adv">Avanzado</h2>
+    <div class="toggles"><button class="tg" id="pf-animc" role="switch" aria-checked="${!!S.animClassic}"><span>Animaciones clásicas<small>Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor</small></span><i class="sw"></i></button></div>
+    <h2>Diagnóstico</h2>
+    <p class="note">Si algo falla en el teléfono (el audio, la pantalla, la barra de abajo), comparte el registro con quien te ayuda: anota qué hizo la app en esos momentos. No incluye tu historial ni datos personales.</p>
+    <div class="row"><button class="btn ghost small" id="pf-diag">Compartir el registro</button><button class="btn ghost small" id="pf-diag-x">Borrar</button></div>
     </div>`, root => {
     bindSubtabs('pf', root);
     $('#pf-goal').onclick = sheetFrom(openProfiles, () => openGoal());
+    $('#pf-groups').onclick = () => openGroups();
     document.querySelectorAll('.prof').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.id !== PROFILE.id) { switchProfile(b.dataset.id); toast('Perfil: ' + PROFILE.name); } });
     $('#pf-add').onclick = sheetFrom(openProfiles, () => profileForm(null));
     $('#pf-edit').onclick = sheetFrom(openProfiles, () => profileForm(PROFILE));
@@ -1400,12 +1404,12 @@ const IC = {
 };
 const SUBTABS = {
   coach: [['smart', 'HIIT', IC.brain], ['db', 'Mancuernas', IC.db], ['abs', 'Abdominales', IC.abs], ['timer', 'Timer', IC.timer], ['custom', 'Rutinas', IC.star]],
-  hist: [['sum', 'Resumen', IC.chart], ['list', 'Sesiones', IC.list], ['aw', 'Logros', IC.medal], ['body', 'Cuerpo', IC.body], ['friends', 'Amigos', IC.people]],
-  pf: [['prof', 'Perfiles', IC.user], ['set', 'Ajustes', IC.gear], ['data', 'Cuenta y datos', IC.cloud]]
+  hist: [['sum', 'Resumen', IC.chart], ['list', 'Sesiones', IC.list], ['aw', 'Logros', IC.medal], ['body', 'Cuerpo', IC.body]],
+  pf: [['prof', 'Perfil', IC.user], ['train', 'Entrenamiento', IC.timer], ['app', 'App y datos', IC.gear]]
 };
 // partes que se muestran juntas (menos subpestañas en iPhone): Rutinas = mis rutinas + armar una a medida; Resumen = resumen + progreso
 const SUBTAB_JOIN = { 'coach:custom': ['coach:mine'], 'hist:sum': ['hist:prog'] };
-const SUBTAB_ALIAS = { coach: { mine: 'custom' }, hist: { prog: 'sum' } };
+const SUBTAB_ALIAS = { coach: { mine: 'custom' }, hist: { prog: 'sum' }, pf: { set: 'train', data: 'app' } };
 const subtabCur = g => { let v = LS.get('tab.' + g, null); if (SUBTAB_ALIAS[g] && SUBTAB_ALIAS[g][v]) v = SUBTAB_ALIAS[g][v]; return SUBTABS[g].some(x => x[0] === v) ? v : SUBTABS[g][0][0]; };
 // partes que no van como opción en la barra (Timer está arriba, junto a Coach · Plan · Retos)
 const SUBTAB_HIDE = { 'coach:timer': 1 };
@@ -1447,7 +1451,7 @@ function bindSubtabs(g, root = document) {
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
 /* pestañas de abajo: Inicio · Entrenar (Coach, Planes, Retos) · Calendario (Calendario, Historial).
    Las secciones de cada pestaña se eligen arriba, con los botones de #grp-sw */
-const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Historial']] };
+const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Progreso']] };
 const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', timer: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
 // «Timer» es la parte coach:timer de la sección Coach, mostrada sola (sin la meta ni la barra de opciones de Coach)
 const coachSec = () => subtabCur('coach') === 'timer' ? 'timer' : 'coach';

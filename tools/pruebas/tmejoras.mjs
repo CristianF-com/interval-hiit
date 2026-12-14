@@ -101,10 +101,10 @@ await p.evaluate(() => { try { document.querySelector('#rplayer').classList.add(
 // --- calibración de sensores (opcional)
 ok(await p.evaluate(() => JSON.stringify([sensPick({ 1: 1, 2: 3, 3: 3, 4: 3, 5: 6 }), sensPick({ 1: 0, 2: 1, 3: 2, 4: 5, 5: 9 })])) === JSON.stringify([{ sens: 3, exact: true }, { sens: 3, exact: false }]), 'elige la sensibilidad del medio entre las que contaron 3');
 await p.evaluate(() => openProfiles()); await p.waitForTimeout(300);
-await p.evaluate(() => setSubtab('pf', 'set', document.getElementById('sheet-root'))); await p.waitForTimeout(200);
+await p.evaluate(() => setSubtab('pf', 'train', document.getElementById('sheet-root'))); await p.waitForTimeout(200);
 ok(await p.evaluate(() => !!document.querySelector('[data-cal="squats:original"]')), 'Ajustes: sección de sensores con «Calibrar»');
 ok(!(await p.$('#pf-cal-x')), 'sin calibraciones no aparece «Volver a lo estándar»');
-await p.evaluate(() => { const c = { 'squats:original': 4 }; PS.set('sensCal', c); const a = getRetos(); a.squats.mode = 'original'; a.squats.sens = 4; setRetos(a); closeSheet(); openProfiles(); setSubtab('pf', 'set', document.getElementById('sheet-root')); });
+await p.evaluate(() => { const c = { 'squats:original': 4 }; PS.set('sensCal', c); const a = getRetos(); a.squats.mode = 'original'; a.squats.sens = 4; setRetos(a); closeSheet(); openProfiles(); setSubtab('pf', 'train', document.getElementById('sheet-root')); });
 await p.waitForTimeout(300);
 ok(/calibrado \(4\)/.test(await p.textContent('[data-cal="squats:original"]').then(() => p.evaluate(() => document.querySelector('[data-cal="squats:original"]').closest('.tg-row').textContent))), 'muestra «calibrado (4)»');
 ok(await p.evaluate(() => sensCalFor('squats', 'original')) === 4, 'la calibración se usa para ese reto');

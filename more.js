@@ -31,7 +31,7 @@ function goalCardHTML() {
     <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`;
 }
 function renderGoal() {
-  ['#goal-card', '#goal-card2'].forEach(id => { const el = $(id); if (el && PROFILE) { el.innerHTML = goalCardHTML(); el.querySelector('[data-goal]').onclick = () => openGoal(); } });
+  ['#hm-goal'].forEach(id => { const el = $(id); if (el && PROFILE) { el.innerHTML = goalCardHTML(); el.querySelector('[data-goal]').onclick = () => openGoal(); } });
   try { renderRecapCard(); const b = $('#recap-btn'); if (b) b.onclick = () => openRecap(); } catch (e) {}
 }
 function openGoal() {
@@ -676,7 +676,7 @@ function openGroupNew() {
         let c = grpCode(); for (let i = 0; i < 4 && await FBA.groupGet(c); i++) c = grpCode();
         await FBA.groupCreate(c, { n, owner: u.uid, at: Date.now() });
         PS.set('groups', [{ c, n }, ...PS.get('groups', [])].slice(0, 10)); frSel = c;
-        await frPublish(c); closeSheet(); goTo('hist', 'hist', 'friends'); toast(t('Grupo creado. Código: {0}', c));
+        await frPublish(c); closeSheet(); openGroups(); toast(t('Grupo creado. Código: {0}', c));
       } catch (e) { authMsg(typeof saveErr === 'function' ? saveErr(e && e.code || 'x') : 'No se pudo crear'); b.disabled = false; b.textContent = t('Crear'); }
     };
   }, false, true);
@@ -693,12 +693,12 @@ function openGroupJoin(code) {
     };
     $('#gj-ok').onclick = async () => {
       const c = $('#gj-c').value.trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(c)) { authMsg('El código tiene 6 letras o números'); return; }
-      if (PS.get('groups', []).some(g => g.c === c)) { closeSheet(); frSel = c; goTo('hist', 'hist', 'friends'); return; }
+      if (PS.get('groups', []).some(g => g.c === c)) { closeSheet(); frSel = c; openGroups(); return; }
       const u = await frUser(); if (!u || !window.FBA || !FBA.groupGet) { authMsg('Sin conexión'); return; }
       try {
         const g = await FBA.groupGet(c); if (!g) { authMsg('No existe un grupo con ese código'); return; }
         PS.set('groups', [{ c, n: g.n }, ...PS.get('groups', [])].slice(0, 10)); frSel = c;
-        await frPublish(c); closeSheet(); goTo('hist', 'hist', 'friends'); toast(t('Te uniste a «{0}»', g.n));
+        await frPublish(c); closeSheet(); openGroups(); toast(t('Te uniste a «{0}»', g.n));
       } catch (e) { authMsg(typeof saveErr === 'function' ? saveErr(e && e.code || 'x') : 'No se pudo unir'); }
     };
   }, false, true);
@@ -714,7 +714,8 @@ function checkGroupLink() {
 SUBTAB_SHOW['coach:mine'] = () => { renderRoutines(); renderFavs(); };
 SUBTAB_SHOW['hist:sum'] = renderGoal;
 SUBTAB_SHOW['hist:body'] = renderBody;
-SUBTAB_SHOW['hist:friends'] = renderFriends;
+// amigos y grupos: una hoja propia (se abre desde Inicio → Tus amigos o desde Perfil)
+function openGroups() { sheet('<h3>Amigos y grupos</h3><div id="friends"></div>', () => renderFriends()); }
 after('renderResume', () => renderGoal());
 // al terminar un entrenamiento: meta cumplida, compartir y ranking
 after('finish', () => {

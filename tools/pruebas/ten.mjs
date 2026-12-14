@@ -55,7 +55,7 @@ await p.evaluate(()=>{ P.running=false; clearInterval(P.timer); document.querySe
 // pantallas nuevas: subpestañas, meta, rutinas, cuerpo, amigos, descarga
 await p.evaluate(()=>{ const now=Date.now(); PS.set('body',[{at:now,kg:74,waist:84},{at:now-14*864e5,kg:75,waist:85}]); PS.set('routines',[{id:'r1',n:'R1',w:30,r:15,R:2,rr:45,ex:['squats','push_ups'],warm:true,cool:true}]); });
 await p.evaluate(() => goSec('coach')); for (const k of ['smart','db','custom','mine']) { await p.evaluate(k=>setSubtab('coach',k),k); await scan('40-coach-'+k); }
-await p.evaluate(() => goSec('hist')); for (const k of ['sum','prog','list','aw','body','friends']) { await p.evaluate(k=>setSubtab('hist',k),k); await scan('41-hist-'+k); }
+await p.evaluate(() => goSec('hist')); for (const k of ['sum','prog','list','aw','body']) { await p.evaluate(k=>setSubtab('hist',k),k); await scan('41-hist-'+k); }
 await p.click('#who'); for (const k of ['prof','set','data']) { await p.evaluate(k=>setSubtab('pf',k),k); await scan('42-pf-'+k); } await p.evaluate(()=>closeSheet());
 for (const [n,f] of [['43-goal','openGoal()'],['44-rt-new','openRoutine(null)'],['45-rt-edit','openRoutine(0)'],['46-pick','pickExercise(()=>{})'],['47-body','openBodyForm()'],['48-body-list','openBodyList()'],['49-grp-new','openGroupNew()'],['50-grp-join','openGroupJoin()']]) { await p.evaluate(f); await scan(n); await p.evaluate(()=>closeSheet()); }
 await p.evaluate(()=>{ const sm={I:6,tests:[],sessions:3,maxDur:1800,nextAt:Date.now(),log:[{at:Date.now()-864e5,I:6,why:'inicio'}],opts:smartOpts(null)}; setSmart(sm); applyFeedback({smart:true},'hard'); applyFeedback({smart:true},'hard'); setSubtab('coach','smart'); show('coach'); setSubtab('coach','smart'); });
@@ -89,7 +89,7 @@ await p.evaluate(()=>closeSheet()); await p.evaluate(()=>{ TP.c=tmPreset(TM_PRES
 await p.evaluate(()=>PS.del('tsession')); await p.evaluate(() => goSec('cal')); await scan('87b-timer-cal'); await p.evaluate(()=>openAgendaItem({type:'timer',id:'zz'})); await scan('87c-timer-item'); await p.evaluate(()=>closeSheet()); await p.evaluate(() => goSec('hist')); await p.evaluate(()=>{ setSubtab('hist','list'); openHistDetail(0); }); await scan('88-timer-hist');
 await p.evaluate(()=>closeSheet());
 await p.evaluate(()=>{ const ws=wkPrev(weekKey(Date.now())); const H=PS.get('history',[]); H.unshift({at:ws+DAY,secs:1200,full:true,w:{kind:'smart',title:'x'},reps:{}}); PS.set('history',H); PS.set('frWeek',{A:{cur:{wk:ws,at:ws,n:'G',rows:[{me:true,s:1,m:20},{me:false,s:0,m:0}]}}}); PS.del('recapSeen'); show('coach'); renderGoal(); }); await scan('90-recap-card'); await p.evaluate(()=>openRecap()); await scan('91-recap'); await p.evaluate(()=>closeSheet());
-await p.evaluate(()=>{ document.querySelector('#goal-card').innerHTML = goalDoneHTML(); }); await scan('52-goal-hit');
+await p.evaluate(()=>{ const gd = document.createElement('div'); gd.id = 'gd-tmp'; gd.innerHTML = goalDoneHTML(); document.querySelector('#v-coach').prepend(gd); }); await scan('52-goal-hit');
 const said = await p.evaluate(()=>__said);
 console.log('voz:'); for (const x of said) console.log('  ', x, ' => ', await p.evaluate(t=>tr(t), x));
 console.log('SIN TRADUCIR:'); for (const [k,v] of found) console.log(v+'\t'+k);

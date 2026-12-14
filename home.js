@@ -104,10 +104,12 @@ const frLastAt = x => Math.max(x.at || 0, ...((x.x && x.x.act) || []).map(a => a
 async function homeFriends() {
   const el = $('#hm-fr'); if (!el) return;
   const G = PS.get('groups', []) || [];
-  if (!G.length) { el.innerHTML = ''; return; }
-  const paint = L => { el.innerHTML = L.length ? `<h2>Tus amigos</h2><div class="hm-frs">${L.map(frCardHTML).join('')}</div>` : ''; };
+  const head = `<div class="hm-frh"><h2>Tus amigos</h2><button class="btn ghost small" id="hm-groups">Grupos</button></div>`;
+  const bind = () => { const b = $('#hm-groups'); if (b) b.onclick = () => openGroups(); const c = $('#hm-fr-new'); if (c) c.onclick = () => openGroups(); };
+  if (!G.length) { el.innerHTML = `<h2>Tus amigos</h2><button class="hm-fr hm-fr-new" id="hm-fr-new"><span class="av">+</span><span class="hm-fr-t"><span class="nm">Entrena con amigos</span><small class="hm-wk">Crea un grupo o únete con un código y mira qué hace cada uno</small></span></button>`; bind(); return; }
+  const paint = L => { el.innerHTML = head + (L.length ? `<div class="hm-frs">${L.map(frCardHTML).join('')}</div>` : '<p class="note">Todavía nadie más en tus grupos. Invita a alguien con el código.</p>'); bind(); };
   const cached = PS.get('homeFr', null); if (cached && cached.L) paint(cached.L);
-  else el.innerHTML = '<h2>Tus amigos</h2><p class="note">Cargando…</p>';
+  else { el.innerHTML = head + '<p class="note">Cargando…</p>'; bind(); }
   if (!navigator.onLine || !window.FBA || !FBA.membersList) { if (!cached) el.innerHTML = ''; return; }
   try {
     const u = await frUser(); if (!u) return;
@@ -126,10 +128,12 @@ function renderHome() {
   const f = fraseHoy();
   el.innerHTML = `<p class="hero vh">Inicio</p>
     <div class="hm-quote"><span class="hm-q-k">${t('Frase del día')}</span><p data-noi18n>${esc(f)}</p></div>
+    <div id="hm-goal"></div>
     <div id="hm-today">${homeTodayHTML()}</div>
     <div id="hm-chart">${homeChartHTML()}</div>
     <div id="hm-fr"></div>`;
   el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const o = JSON.parse(b.dataset.open); o.t = Date.now(); openAgendaItem(o); });
+  if (typeof renderGoal === 'function') renderGoal();   // la meta de la semana (antes arriba de Coach y de Historial)
   homeFriends();
   // publica lo tuyo para los amigos como mucho cada 10 minutos
   if (typeof frPublish === 'function' && Date.now() - (LS.get('hmPub', 0) || 0) > 6e5) { LS.set('hmPub', Date.now()); frPublish().catch(() => {}); }

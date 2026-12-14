@@ -28,7 +28,7 @@ const r = await p.evaluate(async () => {
 ok(!r.nested, 'sin listas anidadas');
 ok(r.saved === 1, 'la fila se publica en el grupo');
 ok(r.x.rt.length === 3 && r.x.rt[0].k === 'pullups' && r.x.rt[0].n === 'Dominadas sueltas', 'retos con nombre de la etapa, el último primero ' + JSON.stringify(r.x.rt[0]));
-await p.evaluate(() => goSec('hist')); await p.waitForTimeout(200); await p.click('.subtabs[data-group=hist] [data-st=friends]');
+await p.evaluate(() => openGroups());
 await p.waitForTimeout(800);
 const txt = await p.evaluate(() => (document.querySelector('#fr-rank') || {}).textContent || '');
 ok(/Dominadas sueltas/.test(txt) && /máximo 17/.test(txt) && /Sentadillas/.test(txt), 'el ranking muestra los retos y sus máximos');
