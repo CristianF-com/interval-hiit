@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 183;
+const APP_V = 184;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1453,6 +1453,8 @@ const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', timer: 'train',
 const coachSec = () => subtabCur('coach') === 'timer' ? 'timer' : 'coach';
 function coachSecSync(k) {
   const tm = k === 'timer'; $('#v-coach').classList.toggle('sec-timer', tm);
+  // el título de arriba: «Timer» en Timer, «Tu coach» en el resto
+  const vh = $('#v-coach .vh'), want = tm ? 'Timer' : 'Tu <em>coach</em>'; if (vh && vh.innerHTML !== want) { vh.innerHTML = want; syncViewTitle(); }
   if (currentView === 'coach') { const sec = tm ? 'timer' : 'coach'; LS.set('last.train', sec); grpSwitch('train', sec, 'coach'); }
 }
 function grpSwitch(grp, sec, view) {
