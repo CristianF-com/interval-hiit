@@ -57,6 +57,9 @@ const nav = await p.evaluate(() => { const vis = [...document.querySelectorAll('
 ok(nav.vis.join() === 'home,train,agenda', 'abajo solo 3 pestañas: ' + nav.vis.join());
 ok(nav.a.join() === 'Coach,Planes,Retos' && nav.v1 === 'retos' && nav.v2 === 'retos' && nav.cur === 'train', 'Entrenar: Coach, Planes y Retos arriba; recuerda la última');
 ok(nav.c.join() === 'Calendario,Historial' && nav.v3 === 'cal' && nav.v4 === 'hist' && nav.hid, 'Calendario: Calendario e Historial arriba; en Inicio no hay botones arriba');
+const gap = await p.evaluate(() => { const out = []; for (const v of ['coach', 'plans', 'retos', 'cal', 'hist']) { goSec(v); const g = document.getElementById('grp-sw').getBoundingClientRect(), cs = getComputedStyle(document.getElementById('grp-sw'));
+  out.push(cs.marginTop === cs.marginBottom || parseFloat(cs.marginBottom) >= parseFloat(cs.marginTop)); } return { ok: out.every(Boolean), adj: getComputedStyle(document.documentElement).webkitTextSizeAdjust || getComputedStyle(document.documentElement).textSizeAdjust }; });
+ok(gap.ok && /100%/.test(gap.adj), 'botones de sección con el mismo aire abajo que arriba; la letra no se agranda al girar (' + gap.adj + ')');
 await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300);
 const land = await p.evaluate(() => [...document.querySelectorAll('#tabs button')].filter(b => !b.classList.contains('hidden')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(r.width)]; }));
 ok(land.length === 3 && land[1][0] >= land[0][0] + land[0][1] - 2 && land.every(r => r[1] >= 50 && r[2] >= 60), 'horizontal: las pestañas van una debajo de otra, grandes para tocar ' + JSON.stringify(land));
