@@ -45,16 +45,26 @@ function agendaRecord(ag) {
   Object.entries(rec).forEach(([k, v]) => { if (k < today && k >= old) out[k] = v; });   // lo pasado queda como estaba
   Object.entries(ag).forEach(([k, its]) => {
     if (k < today || k > last) return;
-    const s = its.filter(x => MISS_TYPES.has(x.type)).map(x => { try { return itemTitle(x); } catch (e) { return ''; } }).filter(Boolean);
-    if (s.length) out[k] = [...new Set(s)];
+    // cada cosa programada con su clave, para saber después cuál se hizo y cuál no (un reto hecho no tapa los otros)
+    const s = its.filter(x => MISS_TYPES.has(x.type)).map(x => { try { return { t: itemTitle(x), m: missKey(x) }; } catch (e) { return null; } }).filter(Boolean);
+    if (s.length) { const seen = new Set(); out[k] = s.filter(x => !seen.has(x.t) && seen.add(x.t)); }
   });
   if (JSON.stringify(out) !== JSON.stringify(rec)) PS.set('agRec', out);
 }
-// lo que estaba programado un día pasado en el que no se entrenó (o null)
+// clave de lo programado y de lo hecho: reto:<reto>, plan, smart, db, abs, absai
+const missKey = x => x.type === 'reto' ? 'reto:' + x.key : x.type;
+const doneKey = w => !w ? '' : w.kind === 'reto' ? 'reto:' + w.reto : w.kind === 'coach' ? (w.smart ? 'smart' : 'coach') : w.kind === 'abs' ? (w.ai ? 'absai' : 'abs') : w.kind;
+// lo que estaba programado un día pasado y no se hizo (títulos, o null)
 function missedOn(k, its) {
   if (k >= dkey(Date.now())) return null;
-  if ((its || []).some(x => x.type === 'done' && !(x.x && x.x.w && x.x.w.kind === 'timer'))) return null;
-  const r = (PS.get('agRec', {}) || {})[k]; return r && r.length ? r : null;
+  const r = (PS.get('agRec', {}) || {})[k]; if (!r || !r.length) return null;
+  const done = (its || []).filter(x => x.type === 'done' && x.x && x.x.w && x.x.w.kind !== 'timer');
+  const keys = new Set(done.map(x => doneKey(x.x.w)));
+  // registros viejos (solo el título): la clave sale del título; si no se reconoce, cualquier entrenamiento ese día cuenta como hecho
+  const legacy = t => { if (/^Plan · /.test(t)) return 'plan'; if (/^Entrenador · /.test(t)) return 'smart';
+    const rk = typeof RETOS !== 'undefined' && Object.keys(RETOS).find(q => t.indexOf('Reto ' + RETOS[q].n.toLowerCase() + ' · ') === 0); return rk ? 'reto:' + rk : null; };
+  const miss = r.filter(e => { const m = typeof e === 'string' ? legacy(e) : e.m; return m ? !keys.has(m) : !done.length; }).map(e => typeof e === 'string' ? e : e.t);
+  return miss.length ? miss : null;
 }
 function agendaCore() {
   const ag = {}, push = (t, it) => { const k = dkey(t); (ag[k] = ag[k] || []).push(it); };
@@ -107,7 +117,7 @@ function renderCal() {
     const t = new Date(y, mo, d).getTime(), k = dkey(t), its = ag[k] || [];
     // un punto por cada actividad del día (hechas y programadas)
     const miss = missedOn(k, its);
-    const cls = its.map(x => x.type === 'done' ? (x.x.full ? 'ok' : 'part') : x.type === 'reto' ? 'rt' : x.type).concat(miss ? ['miss'] : []);
+    const cls = its.map(x => x.type === 'done' ? (x.x.full ? 'ok' : 'part') : x.type === 'reto' ? 'rt' : x.type).concat(miss ? miss.map(() => 'miss') : []);
     // los puntos rodean el número: 3 abajo, 3 arriba y 2 a cada costado (hasta 10)
     const nD = Math.min(cls.length, 10), nB = Math.min(nD, 3), nT = Math.min(nD - nB, 3), slots = [];
     const row = (n, y) => { for (let j = 0; j < n; j++) slots.push([50 + (j - (n - 1) / 2) * 20, y]); };

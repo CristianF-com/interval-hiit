@@ -31,6 +31,11 @@ const rep = await p.evaluate(classic => {
         if (lift > 2.5) r.issues.push({ k: 'pie-despega', sd, v: +lift.toFixed(1) });
         if (slide > 3) r.issues.push({ k: 'pie-desliza', sd, v: +slide.toFixed(1) });
       }
+      // pie plano que queda flotando cerca del suelo sin tocarlo (debería apoyarse)
+      if (a.ground && !a.keys.some(q => (q.air || 0) > 0.5)) {
+        const fl = F.map(J => ({ s: surf(J, sd), flat: Math.abs(J['ankle' + sd][1] + 3.8 - (J['toe' + sd][1] + 3.4)) < 3.5 }));
+        if (fl.every(q => q.flat && q.s < -1.5 && q.s > -12)) r.issues.push({ k: 'pie-flota', sd, v: +Math.max(...fl.map(q => -q.s)).toFixed(1) });
+      }
       if (a.v === 's') {
         let worst = 0; F.forEach((J, fi) => { pose2(a, fi / N); const ch = a._chir || 1; const rel = nrm(ang(J['ankle' + sd], J['toe' + sd]) * ch - ang(J['knee' + sd], J['ankle' + sd]) * ch - 90); if (rel > 50) worst = Math.max(worst, rel - 50); if (rel < -115) worst = Math.max(worst, -115 - rel); });
         if (worst > 3) r.issues.push({ k: 'pie-invertido', sd, v: +worst.toFixed(0) });

@@ -918,7 +918,10 @@ const Anim = (() => {
         const c = KW.map(J => J['ankle' + sd][1] + 3.8 >= J['toe' + sd][1] + 3.4 ? 'ankle' : 'toe');
         const jn = c.every(x => x === c[0]) ? c[0] : 'toe', r = jn === 'toe' ? 3.4 : 3.8;
         const surf = KW.map(J => J[jn + sd][1] + r), xs = KW.map(J => J[jn + sd][0]);
-        if (surf.every(y => y > -3) && Math.max(...xs) - Math.min(...xs) < 6) out.push({ sd, jn, r, x: xs.reduce((a, b) => a + b, 0) / xs.length });
+        // apoyado (o casi: pie plano a menos de 12 del suelo, como en el puente o en cuadrupedia, que quedaba flotando)
+        const flat = KW.every(J => Math.abs(J['ankle' + sd][1] + 3.8 - (J['toe' + sd][1] + 3.4)) < 3.5);
+        const dxs = Math.max(...xs) - Math.min(...xs);
+        if ((surf.every(y => y > -3) && dxs < 6) || (flat && surf.every(y => y > -12) && dxs < 11)) out.push({ sd, jn, r, x: xs.reduce((a, b) => a + b, 0) / xs.length });
       }
     }
     return (anim._plant = out);
@@ -1195,6 +1198,12 @@ const Anim = (() => {
     const crossL = !CLASSIC && a.v === 'f' && !a.armsBack && (() => { const lo = Math.min(J.shL[0], J.shR[0]) + 2, hi = Math.max(J.shL[0], J.shR[0]) - 2, h = J.handL, e = J.elbowL;
       return ((h[0] > lo && h[0] < hi) || (e[0] > lo && e[0] < hi)) && h[1] > J.sh[1] - 4 && h[1] < J.hip[1] + 6; })();
     const armsFront = a.armsFront || crossL;
+    // (v2) de frente y desde arriba, el brazo derecho iba siempre encima: el hombro tapaba la musculosa.
+    // Si no cruza por delante del tronco, se dibuja detrás (la ropa cubre el nacimiento del brazo)
+    const crossR = !side && (() => { const lo = Math.min(J.shL[0], J.shR[0]) + 2, hi = Math.max(J.shL[0], J.shR[0]) - 2, h = J.handR, e = J.elbowR;
+      return ((h[0] > lo && h[0] < hi) || (e[0] > lo && e[0] < hi)) && h[1] > J.sh[1] - 4 && h[1] < J.hip[1] + 6; })();
+    const rBehind = !CLASSIC && !side && !a.armsFront && !a.armsBack && !(top ? false : crossR);
+    if (rBehind) PARTS.filter(x => x[5] === 'near' && arm(x)).forEach(pt => paint(pt, false));
     if (a.armsBack) PARTS.filter(arm).forEach(pt => paint(pt, false));
     const legP = x => /^(leg|foot)/.test(x[0]);
     PARTS.filter(x => x[5] === 'far' && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
@@ -1203,7 +1212,7 @@ const Anim = (() => {
     // cabeza (con el cuello): de perfil, de frente o desde arriba
     html += side ? hHeadSide(J, chir) : top ? hHeadTop(J, a.face) : hHeadFront(J);
     if (a.legsFront) PARTS.filter(x => x[5] === 'far' && legP(x)).forEach(pt => paint(pt, false));
-    PARTS.filter(x => x[5] === 'near' && !(a.armsBack && arm(x))).forEach(pt => paint(pt, false));
+    PARTS.filter(x => x[5] === 'near' && !((a.armsBack || rBehind) && arm(x))).forEach(pt => paint(pt, false));
     inst.g.innerHTML = html;
     if (a.badge && inst.bdg !== null) animBadge(inst, el / ms);
     if (inst.shadow) {

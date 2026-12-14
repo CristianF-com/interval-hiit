@@ -6,6 +6,7 @@ const v2 = audit(false), cl = audit(true), iss = (r, k) => r.out.flatMap(x => (x
 ok(v2.total > 150 && !v2.out.some(x => x.err), `todas las animaciones se arman (${v2.total})`);
 ok(!iss(v2, 'pie-invertido').length, 'ningún pie girado al revés ' + iss(v2, 'pie-invertido').join(' '));
 ok(!iss(v2, 'brazo-detras-del-tronco').length, 'brazos que cruzan por delante no pasan por detrás del tronco');
+ok(!iss(v2, 'pie-flota').length, 'ningún pie plano flotando cerca del suelo (puente, gato-vaca…) ' + iss(v2, 'pie-flota').join(' '));
 const lift = iss(v2, 'pie-despega'), slide = iss(v2, 'pie-desliza');
 ok(lift.length + slide.length <= 4, `pies apoyados casi sin despegarse ni deslizarse (${lift.length + slide.length}): ${[...lift, ...slide].join(' ')}`);
 ok(iss(cl).length > 20, `la versión clásica sigue disponible tal cual (${iss(cl).length} avisos, como antes)`);
