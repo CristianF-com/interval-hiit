@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 178;
+const APP_V = 179;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -809,7 +809,7 @@ onAppReady(() => {
    Coach
    ========================================================= */
 let W = null;          // entrenamiento en vista previa
-let currentView = 'coach';
+let currentView = 'home';   // Inicio si ya empezaste a entrenar (si no, show() pasa a Coach)
 
 function renderSetup() {
   const ca = $('#co-amt'); if (ca) { ca.innerHTML = amtRowHTML('co-amt-seg'); bindAmt('co-amt-seg'); }
@@ -1374,6 +1374,7 @@ function refreshView() {
     const v = currentView;
     if (v === 'cal') renderCal(); else if (v === 'retos' && typeof renderRetos === 'function') renderRetos();
     else if (v === 'plans') renderPlans(); else if (v === 'hist') renderHist(); else if (v === 'coach') renderSmart();
+    else if (v === 'home' && typeof renderHome === 'function') renderHome();
   } catch (e) { console.error(e); }
 }
 /* ---------- Subpestañas (Coach, Historial, Perfil) ----------
@@ -1440,14 +1441,17 @@ function bindSubtabs(g, root = document) {
 // ir directo a una parte (p. ej. desde el anillo de la meta o un aviso)
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
 function show(view) {
+  if (view === 'home' && !(typeof homeOn === 'function' && homeOn())) view = 'coach';
+  if (typeof homeTab === 'function') homeTab();
   currentView = view;
   if (view === 'favs') { LS.set('tab.coach', 'mine'); view = 'coach'; }   // los guardados están en Coach → Mis rutinas
   currentView = view;
   document.documentElement.dataset.view = view;
-  ['coach', 'preview', 'plans', 'retos', 'cal', 'hist', 'lib'].forEach(v => $('#v-' + v).classList.toggle('hidden', v !== view));
+  ['home', 'coach', 'preview', 'plans', 'retos', 'cal', 'hist', 'lib'].forEach(v => { const s = $('#v-' + v); if (s) s.classList.toggle('hidden', v !== view); });
   const tab = view === 'preview' ? previewFrom : view === 'lib' ? 'coach' : view;
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab));
   if (view === 'coach') { renderSmart(); bindSubtabs('coach'); }
+  if (view === 'home' && typeof renderHome === 'function') renderHome();
   if (view === 'plans') renderPlans();
   if (view === 'retos' && typeof renderRetos === 'function') renderRetos();
   if (view === 'hist') { renderHist(); bindSubtabs('hist'); }

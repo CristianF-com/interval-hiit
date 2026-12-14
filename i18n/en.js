@@ -1987,7 +1987,20 @@ I18N = {
 "Arena": "Sand",
 "Animaciones": "Animations",
 "Animaciones clásicas": "Classic animations",
-"Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor": "Goes back to the previous animations (no feet locked to the floor, no front views). Use it only if one looks worse"
+"Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor": "Goes back to the previous animations (no feet locked to the floor, no front views). Use it only if one looks worse",
+"Inicio": "Home",
+"Entrenamientos": "Workouts",
+"Hecho hoy": "Done today",
+"ayer": "yesterday",
+"Tu progreso": "Your progress",
+"Frase del día": "Quote of the day",
+"¡Listo por hoy!": "All done for today!",
+"Ya cumpliste con lo de hoy. A descansar.": "You've done today's training. Time to rest.",
+"Hoy es descanso": "Today is a rest day",
+"No tienes nada programado. Descansar también es parte del plan.": "Nothing scheduled. Rest is part of the plan too.",
+"Últimas 8 semanas · cada línea, en su escala": "Last 8 weeks · each line on its own scale",
+"Tus amigos": "Your friends",
+"Nada esta semana todavía": "Nothing this week yet"
 };
 I18N_PAT = [
 [
@@ -3197,6 +3210,14 @@ I18N_PAT = [
 [
 "{0} en {1} s",
 "{0} in {1} s"
+],
+[
+"hace {0} días",
+"{0} days ago"
+],
+[
+"{0} reps",
+"{0} reps"
 ]
 ];
 // catálogo de ejercicios y planes en inglés (búsqueda, voz y textos armados en el código)

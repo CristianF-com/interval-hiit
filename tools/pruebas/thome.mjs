@@ -1,0 +1,54 @@
+// pantalla de Inicio: frase del día, lo de hoy (o descanso), gráfico de progreso y lo que hicieron los amigos
+import { chromium } from 'playwright';
+const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'es-AR' });
+await c.addInitScript(() => { window.NO_CLOUD = 1; });
+const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m); const D = process.argv[2] || '/tmp/inhiit';
+await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
+await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
+ok(await p.evaluate(() => currentView === 'coach' && document.querySelector('#tabs [data-tab="home"]').classList.contains('hidden')), 'sin entrenar todavía: arranca en Coach y no hay pestaña Inicio');
+// frases: 366, una por día, 29/2 con la suya y el 1/3 igual en bisiestos y no bisiestos
+const fr = await p.evaluate(() => ({ n: FRASES.es.length, en: FRASES.en.length, uniq: new Set(FRASES.es).size, d1: dayOfYear(new Date(2026, 0, 1).getTime()), m1a: dayOfYear(new Date(2026, 2, 1).getTime()), m1b: dayOfYear(new Date(2028, 2, 1).getTime()), f29: dayOfYear(new Date(2028, 1, 29).getTime()), last: dayOfYear(new Date(2026, 11, 31).getTime()) }));
+ok(fr.n === 366 && fr.en === 366 && fr.uniq === 366, `366 frases distintas (y en inglés): ${fr.n}/${fr.en}/${fr.uniq}`);
+ok(fr.d1 === 0 && fr.m1a === fr.m1b && fr.f29 === 59 && fr.last === 365, 'una por día del año (29 de febrero aparte)');
+// historial: reto de sentadillas en 3 semanas, entrenamientos y un reto en curso para hoy
+await p.evaluate(() => {
+  const now = Date.now(), wk = 7 * 864e5, H = [];
+  [3, 2, 1, 0].forEach((w, i) => H.push({ at: now - w * wk - 3600e3 * 30, secs: 300, full: true, w: { kind: 'reto', reto: 'squats', title: 'Sentadillas', sets: [10 + i * 5, 8 + i * 4, 6] }, reps: {} }));
+  [2, 1].forEach(w => H.push({ at: now - w * wk - 3600e3 * 50, secs: 1500, full: true, w: { kind: 'coach', title: 'Sesión', rounds: [], sk: { w: 40 } }, reps: {} }));
+  H.sort((a, b) => b.at - a.at); saveHistory(H);
+  setRetos({ squats: { k: 0, stage: 1, day: 3, mode: 'toque', sens: 3, tempo: 3, v: 2, startedAt: now - 30 * 864e5, nextAt: 0, log: [], best: 25 } });
+  PS.set('groups', [{ c: 'ABC234', n: 'Los del gym' }]);
+  window.FBA = { memberPut: async () => {}, membersList: async () => [
+    { id: 'me_' + PROFILE.id, n: 'Cris', wk: weekKey(Date.now()), s: 1, m: 5, at: Date.now() },
+    { id: 'u2_a', n: 'Ana', wk: weekKey(Date.now()), s: 3, m: 75, at: Date.now() - 3600e3, x: { ph: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', act: [{ t: 'Reto flexiones · día 4', at: Date.now() - 3600e3, s: 300, r: 42 }] } },
+    { id: 'u3_b', n: 'Beto', wk: weekKey(Date.now()) - 7 * 864e5, s: 2, m: 40, at: Date.now() - 4 * 864e5, x: { rt: [{ k: 'squats', n: 'Sentadillas', st: 1, d: 5, D: 28 }] } }] };
+  window.frUser = async () => ({ uid: 'me' });
+});
+await p.reload(); await p.waitForTimeout(1000);
+await p.evaluate(() => { window.FBA = { memberPut: async () => {}, membersList: async () => [
+  { id: 'me_' + PROFILE.id, n: 'Cris', wk: weekKey(Date.now()), s: 1, m: 5, at: Date.now() },
+  { id: 'u2_a', n: 'Ana', wk: weekKey(Date.now()), s: 3, m: 75, at: Date.now() - 3600e3, x: { ph: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', act: [{ t: 'Reto flexiones · día 4', at: Date.now() - 3600e3, s: 300, r: 42 }] } },
+  { id: 'u3_b', n: 'Beto', wk: weekKey(Date.now()) - 7 * 864e5, s: 2, m: 40, at: Date.now() - 4 * 864e5, x: { rt: [{ k: 'squats', n: 'Sentadillas', st: 1, d: 5, D: 28 }] } }] };
+  window.frUser = async () => ({ uid: 'me' }); show('home'); });
+await p.waitForTimeout(600);
+const h = await p.evaluate(() => ({ view: currentView, tab: !document.querySelector('#tabs [data-tab="home"]').classList.contains('hidden'),
+  quote: document.querySelector('.hm-quote p').textContent, today: document.getElementById('hm-today').textContent.replace(/\s+/g, ' '),
+  lines: document.querySelectorAll('.hm-svg path').length, legend: document.querySelector('.hm-legend') && document.querySelector('.hm-legend').textContent.replace(/\s+/g, ' '),
+  cards: [...document.querySelectorAll('.hm-fr')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), photo: !!document.querySelector('.hm-fr .av.ph img'), group: /Los del gym/.test(document.getElementById('v-home').textContent) }));
+ok(h.view === 'home' && h.tab, 'con historial: pestaña Inicio visible y se puede abrir');
+ok(h.quote === await p.evaluate(() => fraseHoy()) && h.quote.length > 10, 'arriba, la frase del día: ' + h.quote);
+ok(/Reto sentadillas/i.test(h.today), 'hoy: lo que toca (el reto en curso) ' + h.today.slice(0, 80));
+ok(h.lines === 2 && /Sentadillas/.test(h.legend) && /Entrenamientos/.test(h.legend) && /▲/.test(h.legend), 'gráfico: una línea por reto y otra por los entrenamientos, con la tendencia: ' + h.legend);
+ok(h.cards.length === 2 && /^Ana/.test(h.cards[0]) && /42 reps/.test(h.cards[0]) && !h.cards.some(x => /^Cris/.test(x)), 'amigos: tarjetas sin mí, la más reciente primero, con lo que hicieron: ' + h.cards.join(' | '));
+ok(h.photo && !h.group, 'con la foto si la tienen y sin el nombre del grupo');
+ok(/Sentadillas/.test(h.cards[1]), 'versión vieja (sin «lo último»): muestra el reto en curso');
+await p.screenshot({ path: D + '/inicio.png', fullPage: false });
+// día sin nada: «Hoy es descanso»
+const rest = await p.evaluate(() => { setRetos({}); renderHome(); return document.getElementById('hm-today').textContent; });
+ok(/Hoy es descanso/.test(rest), 'sin nada para hoy: «Hoy es descanso»');
+// lo que publico para los amigos incluye lo último que hice
+const ex = await p.evaluate(() => frExtra());
+ok(Array.isArray(ex.act) && ex.act.length === 3 && ex.act[0].t && ex.act[0].at, 'publico lo último que hice para mis amigos');
+ok(!errs.length, 'sin errores ' + errs.join(' | ')); await b.close();

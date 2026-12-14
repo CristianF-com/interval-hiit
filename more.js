@@ -577,7 +577,12 @@ function frExtra() {
     rt.push({ k, n, st: on ? st.stage : 0, pre: on && st.k < 0 ? 1 : 0, d: on ? (st.day || 0) + 1 : 0, D, b: best, g: st.goalsDone || 0, at: (st.log && st.log.length ? st.log[st.log.length - 1].at : 0) });
   });
   rt.sort((a, b) => b.at - a.at);
-  return { v: APP_V, st: weekStreak(H), aw: Object.keys(PS.get('awards', {}) || {}).length, rp, rt: rt.slice(0, 6).map(({ at, ...r }) => r) };
+  // lo último que hizo (para la pantalla de Inicio de los amigos) y la foto chiquita del perfil
+  const act = H.filter(x => x.w && x.w.kind !== 'timer').slice(0, 3).map(x => { let r = 0; try { const q = repsNow(x); r = (q.sq || 0) + (q.pu || 0) + (q.ab || 0) + (q.bu || 0) + (q.dm || 0); } catch (e) {}
+    if (x.w.kind === 'reto' && Array.isArray(x.w.sets)) r = x.w.sets.reduce((a, b) => a + (+b || 0), 0);
+    let tt = ''; try { tt = title(x.w); } catch (e) { tt = x.w.title || ''; } return { t: String(tt).slice(0, 60), at: x.at, s: x.secs || 0, r }; });
+  const th = frThumbNow();
+  return { v: APP_V, st: weekStreak(H), aw: Object.keys(PS.get('awards', {}) || {}).length, rp, rt: rt.slice(0, 6).map(({ at, ...r }) => r), act, ...(th ? { ph: th } : {}) };
 }
 // quien usa una versión más vieja que la más nueva del grupo lleva una marca (los de antes de v156 no mandan versión)
 function frOld(x, maxV, me) {
@@ -599,8 +604,18 @@ function frInfo(x) {
   });
   return a.length || rt.length ? `<small class="fr-fx">${a.join(' · ')}</small>${rt.join('')}` : '';
 }
+// foto del perfil en miniatura (56 px) para que los amigos la vean; se calcula una vez por foto
+function frThumbNow() { const c = PS.get('thumb', null), ph = PROFILE && PROFILE.photo; return ph && c && c.k === ph.length + ':' + ph.slice(-24) ? c.d : null; }
+function frThumb() {
+  const ph = PROFILE && PROFILE.photo; if (!ph) return Promise.resolve(null);
+  if (frThumbNow()) return Promise.resolve(frThumbNow());
+  return new Promise(res => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 56; const s = Math.min(im.width, im.height);
+    c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 56, 56); const d = c.toDataURL('image/jpeg', 0.72); PS.set('thumb', { k: ph.length + ':' + ph.slice(-24), d }); res(d); } catch (e) { res(null); } };
+    im.onerror = () => res(null); im.src = ph; });
+}
 async function frPublish(only) {
   const G = PS.get('groups', []); if (!G.length || !navigator.onLine) return;
+  await frThumb();
   const u = await frUser(); if (!u || !FBA.memberPut) return;
   const w = weekProgress(), d = { n: PROFILE.name, wk: weekKey(Date.now()), s: w.n, m: w.m, at: Date.now(), x: frExtra() };
   for (const g of G) { if (only && g.c !== only) continue; try { await FBA.memberPut(g.c, memberId(u), d); } catch (e) { console.warn('grupo: no se pudo publicar', e && (e.code || e.message)); } }

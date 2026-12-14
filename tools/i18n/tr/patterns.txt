@@ -301,3 +301,5 @@ serie {0}	set {0}
 Listo: con la sensibilidad {0} contó tus 3 repeticiones.	Done: with sensitivity {0} it counted your 3 reps.
 No contó justo 3 con ninguna sensibilidad (la más cercana: {0}). Puedes guardarla o repetir.	It didn't count exactly 3 with any sensitivity (closest: {0}). You can save it or repeat.
 {0} en {1} s	{0} in {1} s
+hace {0} días	{0} days ago
+{0} reps	{0} reps
