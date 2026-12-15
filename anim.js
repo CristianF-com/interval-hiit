@@ -349,6 +349,8 @@ const Anim = (() => {
     backward_lunges: { combo: ['backward_lunges__a', 'backward_lunges__b'], labels: ['De lado', 'De frente'] }, backward_lunges__a: 'lunge', backward_lunges__b: 'lunge_front',
     forward_lunges: { combo: ['forward_lunges__a', 'forward_lunges__b'], labels: ['De lado', 'De frente'] }, forward_lunges__a: 'lunge_fwd', forward_lunges__b: 'lunge_front',
     high_knees: { combo: ['high_knees__a', 'high_knees__b'], labels: ['De lado', 'De frente'] }, high_knees__a: 'high_knees', high_knees__b: 'high_knees_front',
+    // ejercicios que compartían animación con otro: cada uno con la suya
+    ab_knee_touch: 'crunch_knee', ab_scissor_legs: 'scissor_cross', ab_table_twist: 'table_twist', ab_adductor_crunch: 'crunch_butterfly', db_hammer_curl: 'db_hammer',
   };
   const T2 = {};
   const mapOf = id => (!CLASSIC && MAP2[id]) || MAP[id];
@@ -608,6 +610,8 @@ const Anim = (() => {
     const [name, opts] = Array.isArray(spec) ? spec : [spec, {}];
     const tpl = ((!CLASSIC && T2[name]) || T[name] || T.stand)(opts || {});
     const keys = tpl.keys.map(p => ({ ...p }));
+    // (v2) «…_l» sin animación propia: la misma figura en espejo, así derecha e izquierda no se ven iguales
+    if (!CLASSIC && /_l$/.test(id) && !mapOf(id)) keys.forEach(p => { p.mx = -(p.mx == null ? 1 : p.mx); });
     // piernas "a medida": de frente, desde la cadera hasta el suelo (o hasta las rodillas apoyadas)
     keys.forEach(p => {
       if (!p.fit) return;
@@ -650,7 +654,7 @@ const Anim = (() => {
       if (p.ancPrev && ki > 0) { const q = keys[ki - 1], Jq = fk(q); p.ox = Jq[p.ancPrev][0] + q.ox - J[p.ancPrev][0]; }
       p.oy = tpl.anchorY ? ay0 - J[tpl.anchorY][1] : -lowest(J) - (p.air || 0);
     });
-    const anim = { id, v: keys[0].v, face: !!tpl.face, keys, ms: tpl.ms, props: tpl.props || [], open: !!tpl.open, ground: tpl.ground !== false, anchorY: tpl.anchorY, badge: tpl.badge, hands: tpl.hands != null ? !!tpl.hands : !!keys[0].sup && /^(hand|elbow)/.test(anchor), armsBack: !!tpl.armsBack, db: tpl.db || null, legsFront: !!tpl.legsFront, armsFront: !!tpl.armsFront, farShade: !!tpl.farShade, noFix: !!tpl.noFix };
+    const anim = { id, v: keys[0].v, face: !!tpl.face, keys, ms: tpl.ms, props: tpl.props || [], open: !!tpl.open, ground: tpl.ground !== false, anchorY: tpl.anchorY, badge: tpl.badge, hands: tpl.hands != null ? !!tpl.hands : !!keys[0].sup && /^(hand|elbow)/.test(anchor), armsBack: !!tpl.armsBack, db: tpl.db, dbGrip: tpl.dbGrip || null, legsFront: !!tpl.legsFront, armsFront: !!tpl.armsFront, farShade: !!tpl.farShade, noFix: !!tpl.noFix };
     // encuadre: recorre el ciclo y calcula la caja que ocupa
     let x0 = 1e9, x1 = -1e9, y0 = 1e9;
     for (let i = 0; i < 48; i++) {
@@ -1234,7 +1238,13 @@ const Anim = (() => {
           html += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="4.7" ry="3.4" transform="rotate(${f1(Math.atan2(dir[1], dir[0]) * 180 / Math.PI)} ${f1(c[0])} ${f1(c[1])})" fill="${sk}"/>`;
         }
         // mancuerna: de lado y de frente se ve el disco (el eje apunta hacia la cámara)
-        if (a.db && q.startsWith('hand') && (a.db === 'two' || g === 'armR')) {
+        if (a.db && q.startsWith('hand') && (a.db === 'two' || g === 'armR') && a.dbGrip === 'neutral') {
+          // agarre neutro (martillo): la mancuerna se ve de canto, perpendicular al antebrazo
+          const d = [Q[0] - P[0], Q[1] - P[1]], L = Math.hypot(d[0], d[1]) || 1, ax = [-d[1] / L, d[0] / L], E = (s2, l) => [Q[0] + ax[0] * l * s2, Q[1] + ax[1] * l * s2];
+          const col = far ? '#3d424c' : '#555c69', [a1, a2] = [E(1, 8.5), E(-1, 8.5)], ang = Math.atan2(ax[1], ax[0]) * 180 / Math.PI;
+          html += `<line x1="${f1(a1[0])}" y1="${f1(a1[1])}" x2="${f1(a2[0])}" y2="${f1(a2[1])}" stroke="#262a31" stroke-width="2.4" stroke-linecap="round"/>`;
+          [a1, a2].forEach(c => { html += `<rect x="${f1(c[0] - 2.6)}" y="${f1(c[1] - 6.5)}" width="5.2" height="13" rx="1.6" fill="${col}" stroke="#262a31" stroke-width="1.3" transform="rotate(${f1(ang + 90)} ${f1(c[0])} ${f1(c[1])})"/>`; });
+        } else if (a.db && q.startsWith('hand') && (a.db === 'two' || g === 'armR')) {
           const r = a.db === 'one' ? 7.2 : 6.2, c = a.db === 'one' ? mixPt(J.handL, J.handR, 0.5) : Q;
           html += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r}" fill="${far ? '#3d424c' : '#555c69'}" stroke="#262a31" stroke-width="1.6"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${(r * 0.38).toFixed(1)}" fill="#262a31"/>`;
         }
@@ -1478,6 +1488,20 @@ const Anim = (() => {
   const fileNames = (id, name) => candidates(id, name).filter(f => f.endsWith('.mp4')).map(f => f.replace('.mp4', ''));
   // para pruebas: figura fija en una fase del ciclo (0–1)
   function still(id, phase, zone) { const inst = svgFor(id, zone || ''); inst.t0 = 0; inst.speed = 1; draw(inst, phase * inst.a.ms); return inst.svg; }
-  return { _dev: { get, pose, pose2, timing, fk, LEN, SEGS, HI, MAP, keyWorlds }, still, keysOf: id => get(id).keys.length, mount, setPaused, findMedia, fileNames, has: id => !!(mapOf(id) || mapOf(id.replace(/_(l|r)$/, ''))), templateOf: id => mapOf(id) || mapOf(id.replace(/_(l|r)$/, '')),
+  /* plantillas propias para los que antes repetían la de otro ejercicio */
+  // crunch con toque de rodillas: las manos suben por los muslos hasta las rodillas
+  T2.crunch_knee = () => k([m(LIE_K, { uL: 88, fL: 88, uR: 91, fR: 91 }), m(LIE_K, { t: -126, uL: 98, fL: 98, uR: 101, fR: 101 })], 1800, { anchor: 'ankleL' });
+  // crunch de aductores: plantas juntas y rodillas abiertas (muslos en escorzo), manos hacia los pies
+  T2.crunch_butterfly = () => { const B = m(SUP, { uL: 12, fL: 12, uR: 168, fR: 168, kAL: 0.9, kAR: 0.9, tL: -40, sL: -142, tR: -140, sR: -38, pL: -150, pR: -30, kLL: 0.85, kLR: 0.85, kSL: 0.9, kSR: 0.9 });
+    return k([B, m(B, { kT: 0.8, uL: -58, fL: -62, uR: 238, fR: 242, kAL: 0.92, kAR: 0.92 })], 1900, { anchor: 'hip', anchorY: 'hip', ground: false, face: true }); };
+  // tijeras cruzadas vistas desde arriba: piernas apenas levantadas que se abren y se cruzan, una por encima de la otra
+  T2.scissor_cross = () => { const B = m(SUP, { kLL: 0.92, kLR: 0.92 });
+    const open = m(B, { tL: -70, sL: -70, tR: -110, sR: -110 }), xL = m(B, { tL: -104, sL: -104, tR: -80, sR: -80, legsFront: 'L' }), xR = m(B, { tL: -100, sL: -100, tR: -76, sR: -76, legsFront: 'R' });
+    return k([open, xL, open, xR], 1600, { anchor: 'sh', anchorY: 'sh', ground: false, face: true }); };
+  // crunch en mesa con giro: piernas en mesa; un codo va hacia la rodilla contraria y después el otro
+  T2.table_twist = () => k([TABLE, m(TABLE, { t: -128, uR: 46, fR: 46, uL: 122, fL: 122 }), TABLE, m(TABLE, { t: -128, uL: 46, fL: 46, uR: 124, fR: 124 })], 2600, { anchor: 'hip' });
+  // curl martillo: el mismo gesto, con la mancuerna de canto (agarre neutro: se ve la barra y los dos discos)
+  T2.db_hammer = () => { const a = T.db_curl(); a.dbGrip = 'neutral'; return a; };
+  return { _dev: { get, pose, pose2, timing, fk, LEN, SEGS, HI, MAP, MAP2, keyWorlds }, still, keysOf: id => get(id).keys.length, mount, setPaused, findMedia, fileNames, has: id => !!(mapOf(id) || mapOf(id.replace(/_(l|r)$/, ''))), templateOf: id => mapOf(id) || mapOf(id.replace(/_(l|r)$/, '')),
     setClassic: v => { if (CLASSIC !== !!v) { CLASSIC = !!v; cache.clear(); } }, isClassic: () => CLASSIC, slug };
 })();

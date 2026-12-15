@@ -36,6 +36,15 @@ const rel = await p.evaluate(() => { const { get, pose2 } = Anim._dev; const a =
   let up = 0; for (let i = 0; i <= 600; i++) { const J = pose2(a, i / 600); if (J.hip[1] > -14) up = Math.max(up, -(J.handR[1] - J.sh[1])); }
   return { worst: +(worst * 180 / Math.PI).toFixed(1), up: +up.toFixed(1) }; });
 ok(rel.up < 30, `burpee tumbado: la mano no pasa por arriba de la espalda (sube ${rel.up} sobre el hombro)`);
+// ningún ejercicio repite la animación de otro; izquierda y derecha no se ven iguales
+const dup = await p.evaluate(() => { const { MAP, MAP2, get } = Anim._dev; const by = {};
+  Object.keys(CATALOG).filter(k => k !== 'pause' && !/_l$/.test(k)).forEach(id => { const b = id.replace(/_r$/, ''); const sp = MAP2[id] || MAP[id] || MAP2[b] || MAP[b]; const k = JSON.stringify(sp === undefined ? '∅' + id : sp); (by[k] = by[k] || []).push(id); });
+  // el entrenador de abdominales usa otro nombre para el mismo ejercicio: ahí la animación igual es correcta
+  const SAME = ['low_side_plank+ab_side_bridge_r', 'low_side_plank_leg_lifts+ab_side_plank_lift_r', 'low_side_plank_twists+ab_thread_needle_r', 'quadruped_knee_to_elbow+ab_double_knee_r'];
+  const d = Object.values(by).filter(L => L.length > 1).map(L => L.join('+')).filter(x => !SAME.includes(x));
+  const lr = Object.keys(CATALOG).filter(k => /_l$/.test(k)).filter(l => { const r = l.replace(/_l$/, '_r'); if (!CATALOG[r]) return false; const a = Anim._dev.pose2(get(l), 0.3), b2 = Anim._dev.pose2(get(r), 0.3); return Math.abs(a.head[0] - b2.head[0]) < 1 && Math.abs(a.handR[0] - b2.handR[0]) < 1; });
+  return { d, lr }; });
+ok(!dup.d.length && !dup.lr.length, 'cada ejercicio con su animación (sin repetidas) y lado izquierdo distinto del derecho ' + JSON.stringify(dup));
 await p.evaluate(() => openProfiles()); await p.waitForTimeout(300);
 await p.evaluate(() => document.querySelector('[data-pane="pf:app"]').classList.remove('hidden'));
 ok(await p.$('#pf-animc[aria-checked="false"]'), 'en Ajustes: «Animaciones clásicas» apagado');
