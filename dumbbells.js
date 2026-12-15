@@ -115,11 +115,10 @@ function dbWorkout(st, kgs) {
 
 /* ---------- Tarjeta en el Coach ---------- */
 // opciones que se despliegan en la tarjeta (las mismas que se eligen al empezar cada sesión)
-const dbOptsHTML = () => optFold('db-opts', `<div class="toggles">
+const dbTogglesHTML = () => `<div class="toggles">
       <button class="tg" data-dbo="dbWarm" role="switch" aria-checked="${S.dbWarm !== false}"><span>Calentamiento<small>4 movimientos suaves de 30 s antes</small></span><i class="sw"></i></button>
       <button class="tg" data-dbo="dbCool" role="switch" aria-checked="${!!S.dbCool}"><span>Estiramientos al final<small>4 estiramientos de 30 s</small></span><i class="sw"></i></button>
-      <div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML('db-acc')}</div>${gapRowHTML('db-gap')}</div>
-    <p class="note">También se pueden cambiar antes de cada sesión. El nivel y los pesos están en Ajustes.</p>`);
+      <div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML('db-acc')}</div>${gapRowHTML('db-gap')}</div>`;
 function bindDbOpts(el) {
   bindFolds(el); bindAcc('db-acc'); bindGap('db-gap');
   el.querySelectorAll('[data-dbo]').forEach(b => b.onclick = () => { const k = b.dataset.dbo, on = b.getAttribute('aria-checked') !== 'true'; S[k] = on; save(); b.setAttribute('aria-checked', on); });
@@ -162,8 +161,9 @@ function openDbSetup(edit) {
     <p class="note">La prueba de fuerza son 4 ejercicios: con tus resultados calculo tu nivel real y las repeticiones.</p>
     <div style="height:14px"></div><button class="btn" id="dbs-ok">Medir mi nivel y empezar</button>
     <h2 class="or-h">O sin prueba</h2><p class="note">Elige tu nivel: parto de una estimación por tu peso corporal y la ajusto con tus respuestas.</p>${lvSeg}
-    <div style="height:12px"></div><button class="btn ghost" id="dbs-skip">Empezar sin prueba</button>`, () => {
-    bindSeg('dbs-lv', 'v', v => { lv = +v; });
+    <div style="height:12px"></div><button class="btn ghost" id="dbs-skip">Empezar sin prueba</button>
+    <h2>Opciones</h2>${dbTogglesHTML()}<p class="note">También se pueden cambiar antes de cada sesión.</p>`, () => {
+    bindSeg('dbs-lv', 'v', v => { lv = +v; }); if (!edit) bindDbOpts($('#sheet-root'));
     const create = test => {
       const ws = [...new Set($('#dbs-w').value.split(/[;,\s]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0 && x <= 60))].sort((a, b) => a - b);
       if (!ws.length) { toast('Escribe al menos un peso'); return; }
@@ -187,12 +187,12 @@ function openDbStart() {
     return `<div class="dbr"><div class="t"><b>${esc(DB_EX[id].n)}</b><small>${DB_SETS[(st.level || 1) - 1]} × ${r.reps} rep${r.warn === 'heavy' ? ' · <em class="warn">pesada para ti</em>' : r.warn === 'light' ? ' · <em class="warn">liviana: hazlas lentas</em>' : ''}${DB_EX[id].one ? ' · una mancuerna' : ''}</small></div>
       <div class="ask"><button data-k="${id}" data-a="-1" aria-label="Menos peso">−</button><span class="kg">${fmtKg(kgs[id])}<small>kg</small></span><button data-k="${id}" data-a="1" aria-label="Más peso">+</button></div></div>`; }).join('');
   sheet(`<h3>${s.n}</h3><p class="sub">Elige el peso de mancuerna. Las repeticiones se ajustan para mantener el nivel.</p>
-    <h2>Mismo peso para todo</h2><div class="chips" id="dbw-all">${ws.map(w => `<button class="chip" data-w="${w}" aria-pressed="false">${fmtKg(w)} kg</button>`).join('')}</div>
-    <h2>Por ejercicio</h2><div class="block" id="dbw-rows">${rows()}</div>
     <h2>Para esta sesión</h2><div class="toggles">
       <button class="tg" data-dbo="dbWarm" role="switch" aria-checked="${S.dbWarm !== false}"><span>Calentamiento<small>4 movimientos suaves de 30 s antes</small></span><i class="sw"></i></button>
       <button class="tg" data-dbo="dbCool" role="switch" aria-checked="${!!S.dbCool}"><span>Estiramientos<small>4 estiramientos de 30 s al final</small></span><i class="sw"></i></button>
       <div class="tg-row"><span>Pausa para acomodarte<small>Antes de empezar y entre calentamiento o estiramientos</small></span>${accSegHTML('dbw-acc')}</div>${gapRowHTML('dbw-gap')}</div>
+    <h2>Mismo peso para todo</h2><div class="chips" id="dbw-all">${ws.map(w => `<button class="chip" data-w="${w}" aria-pressed="false">${fmtKg(w)} kg</button>`).join('')}</div>
+    <h2>Por ejercicio</h2><div class="block" id="dbw-rows">${rows()}</div>
     <div class="gap"></div><button class="btn" id="dbw-go">Empezar</button>`, () => {
     $('#sheet-root').querySelectorAll('[data-dbo]').forEach(b => b.onclick = () => { const k = b.dataset.dbo, on = b.getAttribute('aria-checked') !== 'true'; S[k] = on; save(); b.setAttribute('aria-checked', on); });
     bindAcc('dbw-acc'); bindGap('dbw-gap');

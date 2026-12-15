@@ -336,8 +336,9 @@ function openAbAiSetup() {
     <h2 class="or-h">${t('O sin prueba')}</h2><p class="note">${t('Elige tu nivel: parto de ahí y lo ajusto con tus respuestas.')}</p>
     <div class="seg" id="abis-lv">${AB_LV.map((n, i) => `<button data-v="${i + 1}" aria-pressed="${lv === i + 1}">${t(n)}</button>`).join('')}</div>
     <div style="height:12px"></div><button class="btn ghost" id="abis-skip">${t('Empezar sin prueba')}</button>
+    <h2>${t('Opciones')}</h2>${abTogglesHTML()}
     <p class="note">${t('¿Prefieres un plan cerrado de 10, 15 o 25 días? Están en Planes.')}</p>`, () => {
-    bindSeg('abis-lv', 'v', v => { lv = +v; });
+    bindSeg('abis-lv', 'v', v => { lv = +v; }); bindAbOpts($('#sheet-root'));
     $('#abis-test').onclick = () => { closeSheet(); openAbAiTest(); };
     $('#abis-skip').onclick = () => {
       const I = [2, 4.5, 7][lv - 1], cr = [15, 30, 50][lv - 1];

@@ -18,6 +18,16 @@ await p.click('#sm-start'); await p.waitForTimeout(300);
 ok(await p.isVisible('#sheet-root [data-so=noJump]') && await p.isVisible('#sms-amt'), 'HIIT, primera vez: las opciones del entrenador en la pantalla de inicio');
 await p.click('#sms-skip'); await p.waitForTimeout(300); await p.click('#sm-go'); await p.waitForTimeout(400);
 ok(await p.isVisible('#pv-sess [data-so=noJump]') && await p.isVisible('#pv-gap') && await p.isVisible('#pv-acc'), 'HIIT: al tocar Empezar se ven las opciones y las pausas');
+// primera vez en Mancuernas y Abdominales: las opciones también en la hoja de inicio
+await p.evaluate(() => goSec('coach')); await p.waitForTimeout(200); await p.click('#db-setup'); await p.waitForTimeout(300);
+ok(await p.isVisible('#sheet-root [data-dbo=dbWarm]') && await p.isVisible('#db-gap'), 'Mancuernas, primera vez: opciones a la vista');
+await p.evaluate(() => closeSheet()); await p.waitForTimeout(200); await p.click('#abi-start'); await p.waitForTimeout(300);
+ok(await p.isVisible('#sheet-root [data-abo=abWarm]') && await p.isVisible('#ab-gap'), 'Abdominales, primera vez: opciones a la vista');
+await p.evaluate(() => closeSheet());
+await p.evaluate(() => { setDumb({ level: 1, weights: [2, 4, 6], e1: dbInitE1(1), type: 'A', sessions: 0, nextAt: Date.now(), created: Date.now() }); goSec('coach'); }); await p.waitForTimeout(300);
+await p.click('#db-go'); await p.waitForTimeout(300);
+ok(await p.evaluate(() => { const r = document.querySelector('#sheet-root [data-dbo=dbWarm]').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), 'Mancuernas: al tocar Empezar, las opciones arriba (sin bajar)');
+await p.evaluate(() => closeSheet());
 await p.evaluate(() => { setAbAi({ I: 3, test: { at: 0, cr: 15, pl: 0, est: 1 }, sessions: 0, streak: 0, nextAt: Date.now(), created: Date.now(), log: [] }); goSec('coach'); }); await p.waitForTimeout(300);
 await p.click('#abi-go'); await p.waitForTimeout(300);
 ok(await p.isVisible('#ab-acc') && await p.isVisible('#ab-gap'), 'Abdominales: al tocar Empezar, opciones con las pausas');
