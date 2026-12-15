@@ -62,6 +62,10 @@ ok(nav.v3 === 'cal' && nav.calHid && nav.v4 === 'hist' && nav.progCur === 'prog'
 const gap = await p.evaluate(() => { const out = []; for (const v of ['coach', 'plans', 'retos', 'cal', 'hist']) { goSec(v); const g = document.getElementById('grp-sw').getBoundingClientRect(), cs = getComputedStyle(document.getElementById('grp-sw'));
   out.push(cs.marginTop === cs.marginBottom || parseFloat(cs.marginBottom) >= parseFloat(cs.marginTop)); } return { ok: out.every(Boolean), adj: getComputedStyle(document.documentElement).webkitTextSizeAdjust || getComputedStyle(document.documentElement).textSizeAdjust }; });
 ok(gap.ok && /100%/.test(gap.adj), 'botones de sección con el mismo aire abajo que arriba; la letra no se agranda al girar (' + gap.adj + ')');
+// al bajar, los botones de sección (Entrenar) y los de Progreso quedan flotando arriba, con aire sobre ellos
+const fl = await p.evaluate(async () => { const r = {}; for (const [v, id] of [['plans', 'grp-sw'], ['hist', 'hist-tabs']]) { goSec(v); const sc = pageScroller(); sc.scrollTo(0, 1200); await new Promise(z => setTimeout(z, 150));
+  const top = document.getElementById(id).getBoundingClientRect().top, app = sc.getBoundingClientRect().top; r[v] = Math.round(top - app); sc.scrollTo(0, 0); } return r; });
+ok(fl.plans >= 6 && fl.plans <= 16 && fl.hist >= 6 && fl.hist <= 16, 'al bajar, los botones de arriba quedan flotando con aire arriba ' + JSON.stringify(fl));
 await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300);
 const land = await p.evaluate(() => [...document.querySelectorAll('#tabs button')].filter(b => !b.classList.contains('hidden')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(r.width)]; }));
 ok(land.length === 4 && land[1][0] >= land[0][0] + land[0][1] - 2 && land.every(r => r[1] >= 50 && r[2] >= 60), 'horizontal: las pestañas van una debajo de otra, grandes para tocar ' + JSON.stringify(land));
