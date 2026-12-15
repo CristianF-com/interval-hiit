@@ -65,7 +65,7 @@ header.top h1{font-family:var(--display);font-size:min(1.6471rem,9.0vw);letter-s
 :root{--av0:#ff5a36;--av1:#35d0bf;--av2:#ffc23d;--av3:#9d8cff;--av4:#7bd88f;--av5:#ff7eb6;--av6:#5fb3ff;--avt0:#111;--avt1:#111;--avt2:#111;--avt3:#111;--avt4:#111;--avt5:#111;--avt6:#111}
 :is([data-theme=naranja],[data-theme=arena]){--av0:#ff9500;--av1:#2b2c31;--av2:#ffb347;--av3:#14a39a;--av4:#c96a00;--av5:#5d636d;--av6:#ffd08a;--avt0:#1c1d21;--avt1:#fff;--avt2:#1c1d21;--avt3:#fff;--avt4:#fff;--avt5:#fff;--avt6:#1c1d21}
 .av.lg{width:40px;height:40px;font-size:1.0588rem}
-.av.ph{background:var(--surface2);overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.av.ph{background:var(--surface2);overflow:hidden;border-radius:50%;border:0;aspect-ratio:auto}.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 /* botón de perfil de la cabecera: la inicial siempre con el acento del tema */
 .who .av:not(.ph){background:var(--work);color:#111}
 .ph-row{display:flex;align-items:center;gap:10px;margin-top:12px}.ph-row .btn{width:auto;flex:none}
@@ -811,12 +811,13 @@ input,textarea,select{font-size:0.9412rem}
 .hm-lg b{font-weight:700}.hm-lg small{font-size:0.7059rem;font-weight:700}.hm-lg small.up{color:#3ccf7a}.hm-lg small.dn{color:#ff6b6b}
 #hm-fr{margin-top:6px}
 #hm-goal{margin:0 0 6px}
-.hm-frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-frh .btn{margin:0}
+.hm-frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-frh{margin:24px 0 10px}.hm-frh h2{white-space:nowrap;flex:1;min-width:0;margin:0;hyphens:none}
+.hm-frh .btn{margin:0;width:auto;flex:none;padding:7px 16px;font-size:0.8235rem;border-radius:999px}
 .hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
 .pf-adv{margin-top:30px}
 .hm-frs{display:flex;flex-direction:column;gap:8px}
 .hm-fr{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.hm-fr .av{width:44px;height:44px;flex:none;font-size:1.1rem}
+.hm-fr .av,.hm-fr .av.ph{width:44px;height:44px;flex:none;font-size:1.1rem;border-radius:50%;border:0;padding:0}   /* .ph (fotos de progreso) le ponía borde cuadrado */
 .hm-fr-t{display:flex;flex-direction:column;min-width:0;gap:2px}
 .hm-fr-t .nm{font-weight:700}
 .hm-act{font-size:0.8235rem;line-height:1.3}.hm-act small{color:var(--muted)}
