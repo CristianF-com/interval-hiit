@@ -2013,7 +2013,8 @@ I18N = {
 "Historial de sesiones": "Session history",
 "‹ Resumen": "‹ Summary",
 "Opciones del entrenador": "Coach options",
-"La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. El calentamiento, los estiramientos y la pausa se eligen antes de cada sesión.": "I work out the length, areas, level and timings from your results. Warm-up, stretches and the pause are chosen before each session."
+"La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. El calentamiento, los estiramientos y la pausa se eligen antes de cada sesión.": "I work out the length, areas, level and timings from your results. Warm-up, stretches and the pause are chosen before each session.",
+"También se pueden cambiar antes de cada sesión.": "They can also be changed before each session."
 };
 I18N_PAT = [
 [
