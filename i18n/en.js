@@ -2291,7 +2291,14 @@ I18N = {
 "Tu evaluación de 4 semanas está lista": "Your 4-week review is ready",
 "Qué mejoraste y qué ajustar el mes que viene": "What improved and what to adjust next month",
 "Lo que hiciste cada semana y tus récords": "What you did each week and your records",
-"Cada entrenamiento, del más nuevo al más viejo": "Every workout, newest first"
+"Cada entrenamiento, del más nuevo al más viejo": "Every workout, newest first",
+"Terminar: lo completé": "Finish: I completed it",
+"Sin estirar, cuenta como entrenamiento completo": "No stretching, counts as a complete workout",
+"Terminar y pasar al siguiente": "Finish and move to the next one",
+"No cuenta como completo, pasa al siguiente día del plan": "Doesn't count as complete, moves to the next plan day",
+"No cuenta como completo, pasa a la siguiente sesión": "Doesn't count as complete, moves to the next session",
+"Terminar y repetirlo otro día": "Finish and repeat it another day",
+"Guarda lo que hiciste y queda pendiente": "Saves what you did and stays pending"
 };
 I18N_PAT = [
 [

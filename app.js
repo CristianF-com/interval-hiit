@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 198;
+const APP_V = 199;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -2477,11 +2477,10 @@ function openMenu() {
     <div style="height:18px"></div>
     <button class="btn" data-m="go">▶ Continuar</button>
     ${pt.hasWarm && pt.mainAt > P.i ? `<button class="btn ghost" data-m="skipwarm">Saltar el calentamiento<small>Pasa directo a la primera ronda</small></button>` : ''}
-    ${pt.coolAt >= 0 && P.i >= pt.coolAt ? `<button class="btn ghost" data-m="done">Terminar sin estirar<small>Cuenta como entrenamiento completo</small></button>`
-      : pt.coolAt >= 0 && P.i >= pt.mainAt && P.i < pt.coolAt ? `<button class="btn ghost" data-m="skipcool">Saltar el estiramiento al final<small>Cuando termine la última ronda, termina la sesión</small></button>` : ''}
-    <button class="btn ghost" data-m="end">Terminar<small>${prog ? 'Queda pendiente para repetirlo otro día' : 'Se guarda en el historial'}</small></button>
-    ${!(pt.coolAt >= 0 && P.i >= pt.coolAt) ? `<button class="btn ghost" data-m="done">Marcar como hecho<small>Termina ahora y cuenta como entrenamiento completo</small></button>` : ''}
-    ${prog ? `<button class="btn ghost" data-m="skip">Terminar y saltar<small>${w.kind === 'plan' ? 'Marca este día y pasa al siguiente del plan' : 'Pasa a la siguiente sesión del entrenador'}</small></button>` : ''}
+    ${pt.coolAt >= 0 && P.i >= pt.mainAt && P.i < pt.coolAt ? `<button class="btn ghost" data-m="skipcool">Saltar el estiramiento al final<small>Cuando termine la última ronda, termina la sesión</small></button>` : ''}
+    <button class="btn ghost" data-m="done">Terminar: lo completé<small>${pt.coolAt >= 0 && P.i >= pt.coolAt ? 'Sin estirar, cuenta como entrenamiento completo' : 'Cuenta como entrenamiento completo'}</small></button>
+    ${prog ? `<button class="btn ghost" data-m="skip">Terminar y pasar al siguiente<small>${w.kind === 'plan' ? 'No cuenta como completo, pasa al siguiente día del plan' : 'No cuenta como completo, pasa a la siguiente sesión'}</small></button>` : ''}
+    <button class="btn ghost" data-m="end">${prog ? 'Terminar y repetirlo otro día' : 'Terminar'}<small>${prog ? 'Guarda lo que hiciste y queda pendiente' : 'Se guarda en el historial'}</small></button>
     ${P.tl.slice(P.i).some(x => x.k === 'work' && x.ex && ex(x.ex).s && !x.reps) ? `<div class="acc-row pm-acc"><span>Pausa para cambiar de lado<small>En los ejercicios por lado que quedan</small></span>${gapSegHTML('pm-gap')}</div>` : ''}
     ${P.tl.slice(P.i).some(x => x.acc) ? `<div class="acc-row pm-acc"><span>Pausa para acomodarte<small>Las que quedan en esta sesión</small></span>${accSegHTML('pm-acc')}</div>` : ''}
     ${canChange ? `<button class="btn ghost" data-m="chg">Cambiar entrenamiento<small>Elige otro más fácil, igual o más difícil</small></button>
@@ -2556,7 +2555,7 @@ function finish(full, reason) {
   if (P.log && P.log.length) entry.log = P.log;
   if (P.skips && P.skips.length) entry.skips = P.skips;
   if (P.tc && Object.keys(P.tc).length) entry.tc = P.tc;
-  if (P.w.kind !== 'test') { entry.reps = repsOf(entry, full ? undefined : P.i); entry.rv = 2; }
+  if (P.w.kind !== 'test') { entry.reps = repsOf(entry, full && reason !== 'done' ? undefined : P.i); entry.rv = 2; }
   const hrs = P.hr && P.hr.length ? hrSummary(P.hr) : null; if (hrs) { hrs.src = 'banda'; entry.hr = hrs; }
   const h = PS.get('history', []); h.unshift(entry); saveHistory(h);
   let planMsg = '';
@@ -2571,7 +2570,7 @@ function finish(full, reason) {
     planMsg = `<div class="now"><div class="wk">${esc(FAM[p.fam].n)}</div><div class="gap"></div><div class="pbar"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></div><div class="pmeta"><span>${pr.done} de ${pr.total} entrenamientos</span><span>${weekDone(p, p.week) ? '¡Semana completada!' : 'Semana ' + p.week}</span></div></div>`;
   }
   if (full) { beep(784, 150, .25); setTimeout(() => beep(1046, 350, .3), 170); say((reason === 'auto' || reason === 'done' ? '¡Terminaste! ' : '') + '¡Entrenamiento completado! Buen trabajo.'); }
-  lastDone = { w: P.w, secs, at: Date.now(), tl: P.tl, upto: full ? P.tl.length : P.i };
+  lastDone = { w: P.w, secs, at: Date.now(), tl: P.tl, upto: full && reason !== 'done' ? P.tl.length : P.i };
   $('#d-title').textContent = full ? '¡Hecho!' : mode === 'skip' ? 'Saltado' : 'Sesión guardada';
   $('#d-sub').textContent = title(P.w) + ' · ' + (isPlan ? FAM[P.w.fam].n : LEVELS[P.w.level - 1]);
   const work = P.tl.filter(s => s.k === 'work' && !s.soft).length;
@@ -2642,7 +2641,7 @@ function openTcTable(at, after) {
       const out = {};
       rows.forEach(({ s, i }) => { const v = $('#tc-' + i).value; if (v !== '') out[i] = { ex: s.ex, n: Math.max(0, Math.min(999, +v | 0)), dur: s.dur }; });
       if (Object.keys(out).length) x.tc = out; else delete x.tc;
-      x.reps = repsOf(x, x.full || at != null || !lastDone ? undefined : lastDone.upto);
+      x.reps = repsOf(x, at != null || !lastDone ? (x.full ? undefined : null) : lastDone.upto);
       saveHistory(H); closeSheet(); toast(t('Repeticiones guardadas'));
       const tb = $('#d-tc'); if (tb && at == null) tb.textContent = tcBtnLbl();
       checkAwards(true);
