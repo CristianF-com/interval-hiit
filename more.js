@@ -33,6 +33,12 @@ function goalCardHTML() {
 function renderGoal() {
   ['#hm-goal'].forEach(id => { const el = $(id); if (el && PROFILE) { el.innerHTML = goalCardHTML(); el.querySelector('[data-goal]').onclick = () => openGoal(); } });
   try { renderRecapCard(); const b = $('#recap-btn'); if (b) b.onclick = () => openRecap(); } catch (e) {}
+  // Historial de sesiones: dentro de Resumen; vuelve con «‹ Resumen»
+  // (como al cambiar de opción: si la página estaba más abajo, la parte nueva empieza justo debajo de la barra)
+  const go = k => { setSubtab('hist', k); const bar = $('#hist-tabs'), pane = document.querySelector(`[data-pane="hist:${k}"]`), sc = pageScroller();
+    if (bar && pane) { const y = pane.getBoundingClientRect().top + sc.scrollTop - bar.offsetHeight - 6; if (sc.scrollTop > y) sc.scrollTo(0, Math.max(0, y)); } };
+  const sb = $('#sess-btn'); if (sb) sb.onclick = () => go('list');
+  const bk = $('#sess-back'); if (bk) bk.onclick = () => go('sum');
 }
 function openGoal() {
   const g = goalOf(); let k = g.k, v = g.v;

@@ -2009,7 +2009,9 @@ I18N = {
 "Entrena con amigos": "Train with friends",
 "Crea un grupo o únete con un código y mira qué hace cada uno": "Create a group or join with a code and see what everyone is doing",
 "Entrena con amigos: crea un grupo o únete con un código y mira qué hace cada uno.": "Train with friends: create a group or join with a code and see what everyone is doing.",
-"Todavía nadie más en tus grupos. Invita a alguien con el código.": "No one else in your groups yet. Invite someone with the code."
+"Todavía nadie más en tus grupos. Invita a alguien con el código.": "No one else in your groups yet. Invite someone with the code.",
+"Historial de sesiones": "Session history",
+"‹ Resumen": "‹ Summary"
 };
 I18N_PAT = [
 [

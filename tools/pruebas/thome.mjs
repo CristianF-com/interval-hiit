@@ -89,7 +89,12 @@ const ro = await p.evaluate(async () => {
     theme: inPane('app', 'pf-theme'), lang: inPane('app', 'pf-lang'), install: inPane('app', 'pf-install'), cloud: inPane('app', 'pf-cloud'), animc: inPane('app', 'pf-animc'), diag: inPane('app', 'pf-diag'), groups: inPane('prof', 'pf-groups') };
   closeSheet(); return r; });
 ok(ro.goal && !ro.inCoach && !ro.inHist, 'la meta de la semana está en Inicio (ya no arriba de Coach ni de Progreso)');
-ok(ro.histChips === 'Resumen,Sesiones,Logros,Cuerpo', 'Progreso: Resumen, Sesiones, Logros y Cuerpo (sin Amigos): ' + ro.histChips);
+ok(ro.histChips === 'Resumen,Cuerpo,Logros', 'Progreso: Resumen, Cuerpo y Logros: ' + ro.histChips);
+const ss = await p.evaluate(() => { goSec('hist'); const sum = document.querySelector('[data-pane="hist:sum"]'), btns = [...sum.querySelectorAll('.recap-btn')].map(b => b.textContent);
+  document.getElementById('sess-btn').click(); const vis = id => !document.querySelector(`[data-pane="${id}"]`).classList.contains('hidden');
+  const r = { btns, list: vis('hist:list'), sum: vis('hist:sum'), mark: document.querySelector('#hist-tabs [aria-selected=true]').dataset.st, rows: document.getElementById('hist-list').children.length };
+  document.getElementById('sess-back').click(); r.back = vis('hist:sum') && !vis('hist:list'); return r; });
+ok(ss.btns.join() === 'Resumen por semana,Historial de sesiones' && ss.list && !ss.sum && ss.mark === 'sum' && ss.rows > 0 && ss.back, 'Resumen: «Historial de sesiones» debajo de «Resumen por semana», abre la lista y «‹ Resumen» vuelve ' + JSON.stringify(ss));
 ok(ro.groups, 'Inicio → Tus amigos → «Grupos» abre amigos y grupos');
 ok(ro.pfTabs === 'Perfil,Entrenamiento,App y datos' && Object.values(ro.where).every(Boolean), 'Perfil en 3 pestañas y cada opción en su lugar: ' + ro.pfTabs + ' ' + JSON.stringify(ro.where));
 // día sin nada: «Hoy es descanso»

@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 186;
+const APP_V = 187;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1404,7 +1404,7 @@ const IC = {
 };
 const SUBTABS = {
   coach: [['smart', 'HIIT', IC.brain], ['db', 'Mancuernas', IC.db], ['abs', 'Abdominales', IC.abs], ['timer', 'Timer', IC.timer], ['custom', 'Rutinas', IC.star]],
-  hist: [['sum', 'Resumen', IC.chart], ['list', 'Sesiones', IC.list], ['aw', 'Logros', IC.medal], ['body', 'Cuerpo', IC.body]],
+  hist: [['sum', 'Resumen', IC.chart], ['body', 'Cuerpo', IC.body], ['aw', 'Logros', IC.medal], ['list', 'Historial de sesiones', IC.list]],
   pf: [['prof', 'Perfil', IC.user], ['train', 'Entrenamiento', IC.timer], ['app', 'App y datos', IC.gear]]
 };
 // partes que se muestran juntas (menos subpestañas en iPhone): Rutinas = mis rutinas + armar una a medida; Resumen = resumen + progreso
@@ -1412,14 +1412,17 @@ const SUBTAB_JOIN = { 'coach:custom': ['coach:mine'], 'hist:sum': ['hist:prog'] 
 const SUBTAB_ALIAS = { coach: { mine: 'custom' }, hist: { prog: 'sum' }, pf: { set: 'train', data: 'app' } };
 const subtabCur = g => { let v = LS.get('tab.' + g, null); if (SUBTAB_ALIAS[g] && SUBTAB_ALIAS[g][v]) v = SUBTAB_ALIAS[g][v]; return SUBTABS[g].some(x => x[0] === v) ? v : SUBTABS[g][0][0]; };
 // partes que no van como opción en la barra (Timer está arriba, junto a Coach · Plan · Retos)
-const SUBTAB_HIDE = { 'coach:timer': 1 };
+// «Historial de sesiones» se abre desde un botón en Resumen (debajo de «Resumen por semana»)
+const SUBTAB_HIDE = { 'coach:timer': 1, 'hist:list': 1 };
+const SUBTAB_PARENT = { 'hist:list': 'sum' };   // qué opción queda marcada en la barra
 const subtabsHTML = g => SUBTABS[g].filter(([k]) => !SUBTAB_HIDE[g + ':' + k]).map(([k, n, ic]) => `<button role="tab" data-st="${k}" aria-selected="${k === subtabCur(g)}">${ic}<span>${n}</span></button>`).join('');
 const SUBTAB_SHOW = {};                 // qué dibujar al mostrar cada parte
 function setSubtab(g, k, root = document) {
   const alias = SUBTAB_ALIAS[g] && SUBTAB_ALIAS[g][k]; if (alias) k = alias;
   LS.set('tab.' + g, k);
   const bar = root.querySelector(`.subtabs[data-group="${g}"]`);
-  if (bar) bar.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-selected', b.dataset.st === k));
+  const mk = SUBTAB_PARENT[g + ':' + k] || k;
+  if (bar) bar.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-selected', b.dataset.st === mk));
   const on = [g + ':' + k, ...(SUBTAB_JOIN[g + ':' + k] || [])];
   root.querySelectorAll(`[data-pane^="${g}:"]`).forEach(p => p.classList.toggle('hidden', !on.includes(p.dataset.pane)));
   on.forEach(id => { const f = SUBTAB_SHOW[id]; if (f) try { f(); } catch (e) { console.error(e); } });
@@ -1794,7 +1797,7 @@ function renderHist() {
   $('#hist-stats').innerHTML = h.length ? `<div class="stat"><b>${thisWeek.length}</b><span>esta semana</span></div><div class="stat"><b>${Math.round(thisWeek.reduce((a, x) => a + x.secs, 0) / 60)}</b><span>min semana</span></div><div class="stat"><b>${Math.round(h.reduce((a, x) => a + x.secs, 0) / 60)}</b><span>min totales</span></div>` : '';
   $('#hist-awards').innerHTML = awardsHTML();
   renderFavs();
-  $('#hist-list').innerHTML = h.length ? `<h2>Sesiones</h2><div class="block">${h.map((x, i) => `<div class="hist"><div class="t" data-det="${i}"><b>${esc(title(x.w))}</b><small>${x.w.kind === 'plan' ? esc(FAM[x.w.fam]?.n || '') + ' · ' : ''}${dateStr(x.at)} · ${fmt(x.secs)} min${x.full ? '' : ' · incompleto'}${x.fb ? ' · ' + FB[x.fb].n.toLowerCase() : ''}${x.w.kind === 'test' && x.w.results && x.w.results.sq != null ? ` · ${x.w.results.sq}/${x.w.results.pu}/${x.w.results.ab}` : ''}${x.hr ? ` · <span class="hrs">♥ ${x.hr.avg}</span>` : ''}</small></div>
+  $('#hist-list').innerHTML = h.length ? `<h2>Historial de sesiones</h2><div class="block">${h.map((x, i) => `<div class="hist"><div class="t" data-det="${i}"><b>${esc(title(x.w))}</b><small>${x.w.kind === 'plan' ? esc(FAM[x.w.fam]?.n || '') + ' · ' : ''}${dateStr(x.at)} · ${fmt(x.secs)} min${x.full ? '' : ' · incompleto'}${x.fb ? ' · ' + FB[x.fb].n.toLowerCase() : ''}${x.w.kind === 'test' && x.w.results && x.w.results.sq != null ? ` · ${x.w.results.sq}/${x.w.results.pu}/${x.w.results.ab}` : ''}${x.hr ? ` · <span class="hrs">♥ ${x.hr.avg}</span>` : ''}</small></div>
     <button class="icon-btn" data-rep="${i}" aria-label="Repetir"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button></div>`).join('')}</div>`
     : `<div class="empty">Completa tu primer entrenamiento.</div>`;
 }

@@ -57,7 +57,7 @@ const h = await p.evaluate(() => PS.get('history')[0]);
 ok(h.w.kind === 'timer' && h.tlog.length >= 2 && h.secs > 700, 'historial ' + JSON.stringify(h.tlog));
 await p.evaluate(() => closeSheet());
 for (const v of ['hist', 'cal', 'plans', 'retos', 'coach']) { await p.evaluate(x => goSec(x), v); await p.waitForTimeout(300); }
-await p.evaluate(() => goSec('hist')); for (const st of ['sum', 'aw', 'list']) { await p.click(`.subtabs[data-group=hist] [data-st=${st}]`); await p.waitForTimeout(300); }
+await p.evaluate(() => goSec('hist')); for (const st of ['sum', 'aw', 'body']) { await p.click(`.subtabs[data-group=hist] [data-st=${st}]`); await p.waitForTimeout(300); } await p.click('.subtabs[data-group=hist] [data-st=sum]'); await p.click('#sess-btn'); await p.waitForTimeout(300);
 ok(/Mi carrera/.test(await p.textContent('#hist-list')), 'en la lista de sesiones');
 await p.click('#hist-list [data-det="0"]'); await p.waitForTimeout(300);
 ok(/Lento/.test(await p.textContent('#sheet-root')), 'detalle con cuenta por bloque');

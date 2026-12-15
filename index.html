@@ -815,6 +815,8 @@ input,textarea,select{font-size:0.9412rem}
 .hm-frh .btn{margin:0;width:auto;flex:none;padding:7px 16px;font-size:0.8235rem;border-radius:999px}
 .hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
 .pf-adv{margin-top:30px}
+#sess-btn{margin-top:8px}
+.back-sum{display:inline-flex;align-items:center;gap:4px;padding:8px 2px;margin:4px 0 2px;font-weight:700;color:var(--work-ink,var(--work));font-size:0.9412rem}
 .hm-frs{display:flex;flex-direction:column;gap:8px}
 .hm-fr{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .hm-fr .av,.hm-fr .av.ph{width:44px;height:44px;flex:none;font-size:1.1rem;border-radius:50%;border:0;padding:0}   /* .ph (fotos de progreso) le ponía borde cuadrado */
@@ -1041,9 +1043,9 @@ input,textarea,select{font-size:0.9412rem}
     <p class="sub" id="hist-sub"></p>
     <div class="stats hidden" id="hist-stats"></div>
     <div class="subtabs" id="hist-tabs" data-group="hist"></div>
-    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><div id="hist-kpi"></div></div>
+    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><button class="btn ghost small recap-btn" id="sess-btn">Historial de sesiones</button><div id="hist-kpi"></div></div>
     <div class="pane hidden" data-pane="hist:prog"><div id="hist-prog"></div></div>
-    <div class="pane hidden" data-pane="hist:list"><div id="hist-list"></div></div>
+    <div class="pane hidden" data-pane="hist:list"><button class="back-sum" id="sess-back">‹ Resumen</button><div id="hist-list"></div></div>
     <div class="pane hidden" data-pane="hist:aw"><div id="hist-awards"></div></div>
     <div class="pane hidden" data-pane="hist:body"><div id="body"></div></div>
   </section>

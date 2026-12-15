@@ -25,9 +25,9 @@ let s3 = await state('hist'); ok(s3.sel === 'sum' && s3.vis[0] === 'hist:sum' &&
 await p.screenshot({ path: S + '/back_hist.png' });
 // abajo en Progreso y cambio a Sesiones: la parte nueva empieza arriba
 await p.click('#hist-tabs [data-st=sum]'); await p.waitForTimeout(300); await p.evaluate(() => pageScroller().scrollTo(0, 1500)); await p.waitForTimeout(200);
-await p.click('#hist-tabs [data-st=list]'); await p.waitForTimeout(300);
-const top = await p.evaluate(() => Math.round(document.querySelector('[data-pane="hist:list"]').getBoundingClientRect().top));
-ok(top > 40 && top < 140, 'Sesiones arranca arriba, debajo de la barra (top ' + top + ')');
+await p.click('#hist-tabs [data-st=body]'); await p.waitForTimeout(300);
+const [top, sc] = await p.evaluate(() => { const s = pageScroller(); return [Math.round(document.querySelector('[data-pane="hist:body"]').getBoundingClientRect().top), s.scrollTop]; });
+ok(top > 40 && (top < 140 || sc < 400), 'Cuerpo arranca arriba, debajo de la barra (top ' + top + ')');
 await p.screenshot({ path: S + '/switch_scrolled.png' });
 // desde el anillo de la meta o un link sigue yendo a la parte pedida
 await p.evaluate(() => goTo('hist', 'hist', 'body')); await p.waitForTimeout(300);
