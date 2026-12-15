@@ -480,6 +480,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 [data-theme=sol]{--av0:#ffd60a;--av1:#4de1ff;--av2:#ff9f0a;--av3:#bf9bff;--av4:#30d158;--av5:#ff6b8b;--av6:#ffffff}
 [data-theme=sol] .btn{color:#000;font-weight:800}
 [data-theme=sol] .btn.ghost{color:var(--text);border-color:#5a5a5a}
+[data-theme=sol] .btn.danger{color:#ff6b5b;border-color:#ff6b5b;background:transparent}   /* «.btn» negro no debe pisar el texto rojo (botones de borrar/cancelar) */
 [data-theme=sol] .num,[data-theme=sol] #p-num,[data-theme=sol] #rp-num{font-weight:900;letter-spacing:.01em}
 [data-theme=sol] .player .exname,[data-theme=sol] .player .phase{font-weight:800}
 [data-theme=sol] .block,[data-theme=sol] .toggles,[data-theme=sol] .now{border-color:#3a3a3a}
@@ -505,7 +506,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 [data-theme=arena]{--av0:#c8553d;--av1:#3b302a;--av2:#d4962a;--av3:#5f8a66;--av4:#9a3b27;--av5:#7d6e62;--av6:#e0a98f}
 /* sobre la terracota el texto va claro (el oscuro no contrasta bien) */
 /* (con :root delante para ganarle a las reglas compartidas con «Naranja clásico», que van más abajo) */
-:root[data-theme=arena] .btn:not(.ghost){color:#fff}
+:root[data-theme=arena] .btn:not(.ghost):not(.danger){color:#fff}
 :root[data-theme=arena] .player.work{color:#fff;--c:#fff}
 :root[data-theme=arena] .player.work .phase{color:#fff;opacity:.85}
 :root[data-theme=arena] .player.work .ctrl .main{background:#fff;color:var(--work-ink)}

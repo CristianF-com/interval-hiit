@@ -97,6 +97,17 @@ const ss = await p.evaluate(() => { goSec('hist'); const sum = document.querySel
 ok(ss.btns.join() === 'Resumen por semana,Historial de sesiones' && ss.list && !ss.sum && ss.mark === 'sum' && ss.rows > 0 && ss.back, 'Resumen: «Historial de sesiones» debajo de «Resumen por semana», abre la lista y «‹ Resumen» vuelve ' + JSON.stringify(ss));
 ok(ro.groups, 'Inicio → Tus amigos → «Grupos» abre amigos y grupos');
 ok(ro.pfTabs === 'Perfil,Entrenamiento,App y datos' && Object.values(ro.where).every(Boolean), 'Perfil en 3 pestañas y cada opción en su lugar: ' + ro.pfTabs + ' ' + JSON.stringify(ro.where));
+// en todos los temas, el texto de cada tipo de botón se lee (contraste ≥ 3 con su fondo); antes «Cancelar» quedaba negro sobre negro en Alto contraste
+const ctr = await p.evaluate(() => { const out = [];
+  const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const [r, g, b] = m.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; const a = (c.match(/[\d.]+/g) || []).map(Number); if (a.length && (a.length < 4 || a[3] > 0.5)) return c; } return 'rgb(0,0,0)'; };
+  const old = S.theme;
+  for (const th of Object.keys(THEMES)) { S.theme = th; applyTheme();
+    sheet('<button class="btn" id="cx1">Empezar</button><button class="btn ghost" id="cx2">Volver</button><button class="btn danger" id="cx3">Cancelar</button><button class="btn ghost small" id="cx4">Ajustes</button>', () => {});
+    for (const id of ['cx1', 'cx2', 'cx3', 'cx4']) { const e = document.getElementById(id); const a = lum(getComputedStyle(e).color), b = lum(bgOf(e)); const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (r < 3) out.push(th + ':' + id + '=' + r.toFixed(2) + ' ' + getComputedStyle(e).color + ' on ' + bgOf(e)); }
+    closeSheet(); }
+  S.theme = old; applyTheme(); return out; });
+ok(!ctr.length, 'botones legibles en todos los temas ' + ctr.join(' '));
 // día sin nada: «Hoy es descanso»
 const rest = await p.evaluate(() => { setRetos({}); renderHome(); return document.getElementById('hm-today').textContent; });
 ok(/Hoy es descanso/.test(rest), 'sin nada para hoy: «Hoy es descanso»');
