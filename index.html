@@ -433,7 +433,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
   /* sin barra de estado en horizontal: la franja de arriba no hace falta y cortaba el menú lateral */
   #topcap{display:none}
   /* subpestañas fijas pegadas al menú lateral y al borde derecho, sin hueco a los costados */
-  .subtabs{margin-left:-20px;margin-right:calc(-20px - var(--sar));padding-left:20px;padding-right:calc(20px + var(--sar))}
+  .subtabs:not(#hist-tabs){margin-left:-20px;margin-right:calc(-20px - var(--sar));padding-left:20px;padding-right:calc(20px + var(--sar))}
   nav.tabs{top:0;bottom:0;right:auto;width:calc(88px + var(--sal));padding:calc(10px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom)) calc(6px + var(--sal));border-top:0;border-right:1px solid var(--line);display:flex;align-items:center}
   nav.tabs .in{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;grid-auto-rows:minmax(54px,auto);gap:2px;width:100%;max-width:none}
   nav.tabs button{font-size:11.5px;border-radius:12px}
@@ -839,7 +839,14 @@ input,textarea,select{font-size:0.9412rem}
 .hm-frh .btn{margin:0;width:auto;flex:none;padding:7px 16px;font-size:0.8235rem;border-radius:999px}
 .hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
 .pf-adv{margin-top:30px}
-#sess-btn,#eval-btn{margin-top:8px}
+/* Progreso: Resumen · Cuerpo · Logros con el mismo formato que los botones de sección de arriba (Coach · Plan · Retos…) */
+#hist-tabs{gap:3px;padding:4px;margin:12px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden}
+#hist-tabs button{flex:1;min-width:0;justify-content:center;border:0;border-radius:999px;background:transparent;padding:9px 2px;font-weight:700;color:var(--muted);min-height:0}
+#hist-tabs button[aria-selected=true]{background:var(--work);border-color:var(--work);color:#111}
+/* accesos de Resumen: filas con ícono, explicación y flecha */
+.hs-links{margin-bottom:6px}.hs-links .ag{gap:12px}
+.hs-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface2);color:var(--work-ink,var(--work))}
+.hs-links .chev{flex:none;color:var(--muted);font-size:1.3rem;margin-left:auto}
 .hm-eval{margin:4px 0 8px}
 .ev-h{display:grid;grid-template-columns:1fr 72px 72px 64px;gap:6px;padding:0 15px 4px;color:var(--muted);font-size:0.6765rem;text-transform:uppercase;letter-spacing:.04em}
 .ev-r{display:grid;grid-template-columns:1fr 72px 72px 64px;gap:6px;align-items:center;padding:10px 14px;font-size:0.8235rem}.ev-r+.ev-r{border-top:1px solid var(--line)}
@@ -1079,7 +1086,7 @@ input,textarea,select{font-size:0.9412rem}
     <p class="sub" id="hist-sub"></p>
     <div class="stats hidden" id="hist-stats"></div>
     <div class="subtabs" id="hist-tabs" data-group="hist"></div>
-    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><button class="btn ghost small recap-btn" id="sess-btn">Historial de sesiones</button><button class="btn ghost small recap-btn" id="eval-btn">Evaluación de 4 semanas</button><div id="hist-kpi"></div></div>
+    <div class="pane" data-pane="hist:sum"><div class="block hs-links"><button class="ag" id="recap-btn"><span class="hs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="t"><b>Resumen por semana</b><small>Lo que hiciste cada semana y tus récords</small></span><span class="chev">›</span></button><button class="ag" id="sess-btn"><span class="hs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="t"><b>Historial de sesiones</b><small>Cada entrenamiento, del más nuevo al más viejo</small></span><span class="chev">›</span></button><button class="ag" id="eval-btn"><span class="hs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg></span><span class="t"><b>Evaluación de 4 semanas</b><small>Qué mejoraste y qué ajustar el mes que viene</small></span><span class="chev">›</span></button></div><div id="hist-kpi"></div></div>
     <div class="pane hidden" data-pane="hist:prog"><div id="hist-prog"></div></div>
     <div class="pane hidden" data-pane="hist:list"><button class="back-sum" id="sess-back">‹ Resumen</button><div id="hist-list"></div></div>
     <div class="pane hidden" data-pane="hist:aw"><div id="hist-awards"></div></div>
@@ -1091,6 +1098,7 @@ input,textarea,select{font-size:0.9412rem}
   <button data-tab="home" class="hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Inicio</button>
   <button data-tab="train" aria-current="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Entrenar</button>
   <button data-tab="agenda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>Calendario</button>
+  <button data-tab="prog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
 </div></nav>
 
 <!-- PLAYER -->

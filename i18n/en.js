@@ -2289,7 +2289,9 @@ I18N = {
 "Para las próximas 4 semanas": "For the next 4 weeks",
 "Evaluación de 4 semanas": "4-week review",
 "Tu evaluación de 4 semanas está lista": "Your 4-week review is ready",
-"Qué mejoraste y qué ajustar el mes que viene": "What improved and what to adjust next month"
+"Qué mejoraste y qué ajustar el mes que viene": "What improved and what to adjust next month",
+"Lo que hiciste cada semana y tus récords": "What you did each week and your records",
+"Cada entrenamiento, del más nuevo al más viejo": "Every workout, newest first"
 };
 I18N_PAT = [
 [

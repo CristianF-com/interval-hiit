@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 194;
+const APP_V = 196;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1459,8 +1459,8 @@ function bindSubtabs(g, root = document) {
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
 /* pestañas de abajo: Inicio · Entrenar (Coach, Planes, Retos) · Calendario (Calendario, Historial).
    Las secciones de cada pestaña se eligen arriba, con los botones de #grp-sw */
-const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['rutinas', 'Rutinas'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Progreso']] };
-const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', rutinas: 'train', timer: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
+const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['rutinas', 'Rutinas'], ['timer', 'Timer']] };   // Calendario y Progreso son pestañas solas (sin botones arriba)
+const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', rutinas: 'train', timer: 'train', cal: 'agenda', hist: 'prog', home: 'home' };
 /* La sección Coach muestra los tres entrenadores uno debajo del otro (HIIT, Mancuernas, Abdominales).
    «Rutinas» (coach:custom) y «Timer» (coach:timer) son partes de la misma sección, mostradas solas y elegidas arriba */
 const SEC_OF_SUB = { timer: 'timer', custom: 'rutinas', mine: 'rutinas' };
@@ -1550,6 +1550,8 @@ $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) re
 // tocar una pestaña: Inicio, o la última sección que se usó de «Entrenar» o de «Calendario»
 function goTab(tab) {
   if (tab === 'home') return show('home');
+  if (tab === 'agenda') return goSec('cal');
+  if (tab === 'prog') return goSec('hist');
   const G = GROUPS[tab]; if (!G) return goSec(tab);
   const last = LS.get('last.' + tab, null); goSec(G.some(x => x[0] === last) ? last : G[0][0]);
 }

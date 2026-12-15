@@ -27,6 +27,8 @@ const h1 = await p.evaluate(() => ({ next: document.querySelector('.hm-next b') 
 ok(h1.next && /1 de 5/.test(h1.k) && h1.rows === 5 && h1.mo === 5, 'Inicio: «Siguiente» arriba y la lista del día con su momento ' + JSON.stringify({ next: h1.next, k: h1.k, rows: h1.rows }));
 ok(h1.warn && /pecho y brazos/.test(h1.warn) && h1.split, 'carga: avisa que flexiones y tren superior trabajan lo mismo, y ofrece repartir: ' + (h1.warn || '').slice(0, 140));
 await p.screenshot({ path: D + '/guia-inicio.png' });
+// (la prueba hace de cuenta que es de mañana: de noche ya no queda día para repartir)
+await p.evaluate(() => { window.momentNow = () => 'm'; renderHome(); }); await p.waitForTimeout(200);
 await p.click('#hm-split'); await p.waitForTimeout(400);
 const h2 = await p.evaluate(() => { const M = PS.get('moments', {}); const ag = buildAgenda()[dkey(Date.now())].filter(x => x.type !== 'done');
   const byMo = {}; ag.forEach(x => { const m = M[moKey(x)]; (byMo[m] = byMo[m] || []).push(groupsOf(x)); });
