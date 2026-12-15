@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 const S = process.argv[2], ROOT = process.argv[3] || '26px';
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-AR' });
-await c.addInitScript(r => { window.NO_CLOUD = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = r; }); }, ROOT);
+await c.addInitScript(r => { window.NO_CLOUD = 1; window.NO_READY = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = r; }); }, ROOT);
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(700);
 await p.screenshot({ path: `${S}/big_00-onb.png` });

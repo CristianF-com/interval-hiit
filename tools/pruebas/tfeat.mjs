@@ -14,7 +14,7 @@ const ok = (v, m) => { console.log(v ? 'OK ' : 'FALLA ', m); if (!v) process.exi
 async function phone(name, uidv, theme = 'lima') {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'es-AR' });
   await c.exposeFunction('be', (op, a) => { try { return be(op, a); } catch (e) { return { __err: 'x' }; } });
-  await c.addInitScript(u => { window.NO_CLOUD = 1; const call = async (op, a) => { const r = await window.be(op, a); if (r && r.__err) throw { code: 'not-found' }; return r; };
+  await c.addInitScript(u => { window.NO_CLOUD = 1; window.NO_READY = 1; const call = async (op, a) => { const r = await window.be(op, a); if (r && r.__err) throw { code: 'not-found' }; return r; };
     const me = { uid: u, anon: true };
     window.FBA = { init(c, cb) { setTimeout(() => cb(me), 5); }, user: () => me, signInAnon: async () => me, getMeta: async () => null, putAll: async () => true,
       groupGet: c => call('groupGet', { c }), groupCreate: (c, d) => call('groupCreate', { c, d }), memberPut: (c, id, d) => call('memberPut', { c, id, d }), memberDel: (c, id) => call('memberDel', { c, id }), membersList: c => call('membersList', { c }) }; }, uidv);

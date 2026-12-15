@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 const S = process.argv[2] || process.env.OUT || '/tmp/inhiit';
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'es-AR', hasTouch: true, isMobile: true });
-await c.addInitScript(() => { window.NO_CLOUD = 1; });
+await c.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack));
 const ok = (v, m) => { console.log(v ? 'OK ' : 'FALLA ', m); if (!v) process.exitCode = 1; };
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);

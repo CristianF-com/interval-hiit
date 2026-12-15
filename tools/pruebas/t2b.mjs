@@ -4,7 +4,7 @@ const b = await chromium.launch({executablePath: process.env.PW_CHROME || undefi
 const ctx = await b.newContext({locale:'es-ES',viewport:{width:390,height:844}});
 const p = await ctx.newPage();
 const errs=[]; p.on('pageerror',e=>errs.push('PAGEERR '+e.message)); p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_TUNNEL|Failed to load resource/.test(m.text()))errs.push(m.text())});
-p.on('dialog', d=>d.accept()); await p.addInitScript(()=>setInterval(()=>{const b=document.querySelector('#aw-ok'); if(b) b.click()},80));
+p.on('dialog', d=>d.accept()); await p.addInitScript(() => { window.NO_READY = 1; }); await p.addInitScript(()=>setInterval(()=>{const b=document.querySelector('#aw-ok'); if(b) b.click()},80));
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(600);
 await p.screenshot({path:SP+'01-onboard.png'});
 await p.fill('#ob-name','Cris'); await p.click('#ob-go'); await p.waitForTimeout(300);

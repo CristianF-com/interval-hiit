@@ -41,7 +41,7 @@ const errs = [];
 async function phone() {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'es-AR' });
   await c.exposeFunction('be', (op, a) => { try { return be(op, a); } catch (e) { return { __err: e.code || String(e) }; } });
-  await c.addInitScript(MOCK);
+  await c.addInitScript(MOCK); await c.addInitScript(() => { window.NO_READY = 1; });
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8776/'); await p.waitForTimeout(600);
   return p;

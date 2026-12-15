@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'es-AR', colorScheme: 'dark' });
-await c.addInitScript(() => { window.NO_CLOUD = 1; });
+await c.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m);
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(700);

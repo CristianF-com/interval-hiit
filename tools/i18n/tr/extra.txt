@@ -926,3 +926,85 @@ Opciones del entrenador	Coach options
 La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. El calentamiento, los estiramientos y la pausa se eligen antes de cada sesión.	I work out the length, areas, level and timings from your results. Warm-up, stretches and the pause are chosen before each session.
 Opciones	Options
 También se pueden cambiar antes de cada sesión.	They can also be changed before each session.
+1 o 2 por semana: el músculo ayuda a gastar más en reposo	1 or 2 a week: muscle helps you burn more at rest
+cortas, los días que no hay HIIT	short ones, on days without HIIT
+progresión diaria corta con tu propio peso	short daily progression with your own bodyweight
+1 por semana, para el corazón	1 a week, for your heart
+para sumar volumen los días libres	to add volume on free days
+cortas, para la espalda y la postura	short ones, for your back and posture
+Tu camino recomendado	Your recommended path
+Activo	Active
+Activar	Turn on
+Caminar o moverte suave los días sin entrenamiento también suma: la idea es llegar a unos 150 minutos de actividad por semana.	Walking or easy movement on rest days counts too: aim for about 150 minutes of activity a week.
+Tu objetivo	Your goal
+Con esto te recomiendo qué hacer y te aviso si una semana se carga de más. Lo puedes cambiar cuando quieras en Perfil → Entrenamiento.	With this I recommend what to do and warn you if a week gets overloaded. You can change it anytime in Profile → Training.
+¿Qué buscas?	What are you after?
+¿Cuántos días por semana?	How many days a week?
+¿Cuántos minutos por día?	How many minutes a day?
+Objetivo guardado	Goal saved
+¿Cuál es tu objetivo?	What's your goal?
+3 preguntas y te recomiendo qué hacer	3 questions and I'll recommend what to do
+Objetivo	Goal
+¿Cómo llegas hoy?	How are you feeling today?
+Si llegas cansado, la sesión se suaviza. Se pregunta una vez por día.	If you're tired, the session gets easier. Asked once a day.
+Saltar y entrenar normal	Skip and train as usual
+Abre INHIIT: en Inicio está lo que te toca.	Open INHIIT: Home shows what's next.
+Hora de entrenar	Time to train
+Recordatorios	Reminders
+Se agregan como eventos repetidos en el calendario de tu teléfono, con aviso a la hora elegida: te llegan aunque la app esté cerrada. A esa hora, Inicio te muestra lo de ese momento.	They're added as repeating events in your phone's calendar, with an alert at the chosen time: they arrive even when the app is closed. At that time, Home shows what's due.
+¿Cuándo?	When?
+Días	Days
+Agregar al calendario	Add to calendar
+Si cambias las horas, vuelve a agregarlos y borra los anteriores del calendario.	If you change the times, add them again and delete the old ones from the calendar.
+Elige al menos un momento y un día	Choose at least one time of day and one day
+Abre el archivo y toca «Agregar todo»	Open the file and tap "Add All"
+Bajar grasa	Lose fat
+Quemar calorías y mejorar la composición corporal	Burn calories and improve body composition
+Ganar fuerza	Get stronger
+Más fuerza y músculo	More strength and muscle
+Resistencia	Endurance
+Aguantar más y cansarte menos	Last longer and tire less
+Salud y energía	Health and energy
+Moverte seguido, sin exigirte de más	Move often without overdoing it
+Sesión un poco más liviana	Slightly lighter session
+Sesión suavizada: menos trabajo y más descanso	Easier session: less work and more rest
+Sesión normal	Normal session
+Mejor en momentos distintos del día, o pasa uno a mañana.	Better at different times of day, or move one to tomorrow.
+Repártelos en el día o deja algo para mañana.	Spread them through the day or leave something for tomorrow.
+Si te cuesta, deja algún reto o entrenador en pausa.	If it's too much, pause a challenge or a coach.
+Momento del día	Time of day
+Momento	Time
+Siguiente	Next
+Ojo con la carga	Watch the load
+Repartir en el día	Spread through the day
+Cuando quieras	Anytime
+ahora	now
+Para hoy	For today
+¿Cuándo lo haces?	When will you do it?
+Se recuerda para los próximos días. En Inicio verás primero lo del momento en que estás.	It's remembered for the next days. Home shows what's due right now first.
+Sin momento fijo	No set time
+Repartido: puedes cambiar el momento de cada uno	Spread out: you can change each one's time
+Mañana	Morning
+Tarde	Afternoon
+Noche	Evening
+Energía	Energy
+Cómo dormiste	How you slept
+Dolor muscular	Muscle soreness
+Sin pilas	Drained
+Baja	Low
+Buena	Good
+A tope	Full
+Muy mal	Very badly
+Mal	Badly
+Muy bien	Very well
+Poco	A little
+Algo	Some
+Bastante	Quite a lot
+Mucho	A lot
+Elegir objetivo	Choose goal
+Preguntar cómo llego	Ask how I feel
+Antes de entrenar (una vez por día): si llegas cansado, la sesión se suaviza	Before training (once a day): if you're tired, the session gets easier
+Avisos en el calendario del teléfono a la hora de entrenar	Alerts in your phone's calendar at training time
+Entrenador HIIT	HIIT coach
+Retos de flexiones y dominadas	Push-up and pull-up challenges
+Un reto (sentadillas o abdominales)	A challenge (squats or sit-ups)

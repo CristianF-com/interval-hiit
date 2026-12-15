@@ -76,17 +76,124 @@ function homeChartHTML() {
     <div class="hm-legend">${legend}</div></div>`;
 }
 
-/* hoy: lo programado (agenda del calendario) y lo ya hecho */
+/* ---------- Hoy: lo siguiente, la lista del día y los momentos ----------
+   Arriba va «Siguiente»: lo próximo que te queda (primero lo del momento del día en que estás). Al terminarlo,
+   vuelves a Inicio y el botón pasa al siguiente: el día se puede repartir. Debajo, la lista completa, para hacerlo
+   en el orden que quieras. Cada cosa se puede asignar a mañana, tarde o noche (se recuerda para los días siguientes).
+   Se sigue pudiendo empezar todo desde los entrenadores, Plan, Retos y el calendario, como siempre. */
+const MOMENTS = { m: { n: 'Mañana', ic: '☀︎' }, t: { n: 'Tarde', ic: '◐' }, n: { n: 'Noche', ic: '☾' } };
+const MO_ORDER = ['m', 't', 'n'];
+const MO_DEF = { m: '08:00', t: '14:00', n: '20:00' };
+const moTimes = () => ({ ...MO_DEF, ...(S.moT || {}) });
+const hm = x => { const [h, m] = String(x).split(':').map(Number); return h * 60 + (m || 0); };
+// momento del día en que estás (según las horas de los recordatorios: a partir de la tarde es «tarde», etc.)
+function momentNow(t = Date.now()) { const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(), T = moTimes(); return m >= hm(T.n) ? 'n' : m >= hm(T.t) ? 't' : 'm'; }
+const moKey = x => { try { return missKey(x); } catch (e) { return x.type; } };
+const momentOf = x => (PS.get('moments', {}) || {})[moKey(x)] || null;
+function setMoment(key, v) { const M = PS.get('moments', {}) || {}; if (v) M[key] = v; else delete M[key]; PS.set('moments', M); }
+// orden: lo del momento actual y lo atrasado primero, luego lo que no tiene momento, al final lo de más tarde
+function todayOrder(todo, now = momentNow()) {
+  const r = x => { const m = momentOf(x); if (!m) return 1; const d = MO_ORDER.indexOf(m) - MO_ORDER.indexOf(now); return d <= 0 ? 0 : 2; };
+  return todo.map((x, i) => ({ x, i, r: r(x) })).sort((a, b) => a.r - b.r || (MO_ORDER.indexOf(momentOf(a.x) || now) - MO_ORDER.indexOf(momentOf(b.x) || now)) || a.i - b.i).map(o => o.x);
+}
+
+/* grupos musculares de cada cosa (para la carga): l piernas · push empuje (pecho, hombros, tríceps) · pull tirón (espalda, bíceps) · c core */
+const GRP_N = { l: 'piernas', push: 'pecho y brazos', pull: 'espalda', c: 'abdomen' };
+function groupsOf(x) {
+  const w = x.type === 'done' && x.x && x.x.w ? x.x.w : null;
+  const ty = w ? (w.kind === 'reto' ? 'reto' : w.kind === 'coach' && w.smart ? 'smart' : w.kind === 'abs' ? 'abs' : w.kind) : x.type;
+  const key = w ? w.reto : x.key;
+  if (ty === 'reto') return { situps: ['c'], squats: ['l'], pushups: ['push'], pullups: ['pull'] }[key] || [];
+  if (ty === 'smart') { const f = w ? w.focus : x.focus; return f === 1 ? ['l', 'c'] : f === 2 ? ['push', 'c'] : ['l', 'push', 'c']; }
+  if (ty === 'db') return ['l', 'push', 'pull'];
+  if (ty === 'abs' || ty === 'absai') return ['c'];
+  if (ty === 'plan' || ty === 'coach' || ty === 'custom') return ['l', 'push', 'c'];
+  return [];
+}
+// minutos aproximados de cada cosa (para comparar con el tiempo que tienes por día)
+function minsOf(x) {
+  try {
+    if (x.type === 'smart') return Math.round(total(buildTimeline(getSmart().next)) / 60);
+    if (x.type === 'plan') { const p = getPlan(); return Math.round(dayEstimate(planWeek(p.file, p.level, x.week)[x.day]).secs / 60); }
+    if (x.type === 'reto') return 8;
+    if (x.type === 'db') return 30;
+    if (x.type === 'abs' || x.type === 'absai') return 12;
+  } catch (e) {}
+  return 15;
+}
+/* gestor de carga: avisos para hoy y la semana (nada se bloquea: solo sugiere) */
+function loadWarnings(ag = buildAgenda()) {
+  const out = [], k = dkey(Date.now()), its = (ag[k] || []).filter(x => x.type !== 'done' || (x.x && x.x.w && x.x.w.kind !== 'timer'));
+  const todo = its.filter(x => x.type !== 'done');
+  // 1) los mismos músculos dos veces hoy, en el mismo momento (o sin momento)
+  const by = {};
+  // el abdomen solo cuenta en lo que es de abdomen (el core del HIIT es secundario y daría avisos de más)
+  its.forEach(x => { const gs = groupsOf(x); gs.forEach(g => { if (g === 'c' && gs.length > 1) return; (by[g] = by[g] || []).push(x); }); });
+  Object.entries(by).forEach(([g, L]) => {
+    if (L.length < 2 || !L.some(x => x.type !== 'done')) return;
+    const pend = L.filter(x => x.type !== 'done'), mos = new Set(pend.map(x => momentOf(x) || '-'));
+    if (pend.length >= 2 && mos.size === pend.length && !mos.has('-')) return;    // ya repartidos en momentos distintos
+    const names = L.map(x => { try { return itemTitle(x).split(' · ')[0]; } catch (e) { return ''; } }).filter(Boolean);
+    out.push({ k: 'grp', g, txt: t('Hoy {0} y {1} trabajan {2}.', names[0], names[1], t(GRP_N[g])) + ' ' + t('Mejor en momentos distintos del día, o pasa uno a mañana.') });
+  });
+  // 2) más minutos de los que tienes
+  const ob = S.obj; const mins = todo.reduce((a, x) => a + minsOf(x), 0);
+  if (ob && ob.m && mins > ob.m * 1.5 && todo.length > 1) out.push({ k: 'min', txt: t('Hoy suman unos {0} min y elegiste {1} por día.', mins, ob.m) + ' ' + t('Repártelos en el día o deja algo para mañana.') });
+  // 3) más días de entrenamiento en la semana que los que elegiste
+  if (ob && ob.d) {
+    let days = 0; for (let i = 0; i < 7; i++) { const L = (ag[dkey(addDays(Date.now(), i))] || []).filter(x => x.type !== 'done' || i === 0); if (L.length) days++; }
+    if (days > ob.d) out.push({ k: 'week', txt: t('En los próximos 7 días tienes entrenamientos {0} días y elegiste {1}.', days, ob.d) + ' ' + t('Si te cuesta, deja algún reto o entrenador en pausa.') });
+  }
+  return out;
+}
+// repartir lo pendiente de hoy en mañana/tarde/noche separando los mismos músculos
+function autoMoments(todo) {
+  const now = momentNow(), avail = MO_ORDER.slice(MO_ORDER.indexOf(now)), used = { m: new Set(), t: new Set(), n: new Set() }, cnt = { m: 0, t: 0, n: 0 };
+  todo.forEach(x => { const gs = groupsOf(x); let best = avail[0], sc = 1e9;
+    avail.forEach(m => { const s2 = gs.filter(g => used[m].has(g)).length * 10 + cnt[m]; if (s2 < sc) { sc = s2; best = m; } });
+    gs.forEach(g => used[best].add(g)); cnt[best]++; setMoment(moKey(x), best); });
+}
+
+/* hoy: lo siguiente, avisos de carga, la lista (por momento si hay) y lo ya hecho */
 function homeTodayHTML() {
   const ag = typeof buildAgenda === 'function' ? buildAgenda() : {}, k = dkey(Date.now()), its = ag[k] || [];
   const row = x => { try { return agendaRow(x, null); } catch (e) { return ''; } };   // una sesión rara no rompe la pantalla
   const todo = its.filter(x => x.type !== 'done'), done = its.filter(x => x.type === 'done' && x.x && x.x.w && x.x.w.kind !== 'timer');
+  const now = momentNow(), ord = todayOrder(todo, now);
+  const moBtn = x => { const m = momentOf(x); return `<button class="hm-mo${m ? ' on' : ''}" data-mk="${esc(moKey(x))}" aria-label="${t('Momento del día')}">${m ? `<span>${MOMENTS[m].ic}</span><small>${t(MOMENTS[m].n)}</small>` : `<span>＋</span><small>${t('Momento')}</small>`}</button>`; };
+  const mrow = x => `<div class="hm-row">${row(x)}${moBtn(x)}</div>`;
   let body = '';
-  if (todo.length) body = `<div class="block">${todo.map(row).join('')}</div>`;
+  if (todo.length) {
+    const nx = ord[0], m = momentOf(nx);
+    let open = ''; try { open = JSON.stringify({ ...nx, x: undefined, t: null }); } catch (e) {}
+    body += `<div class="hm-next"><small class="hm-next-k">${t('Siguiente')}${m ? ' · ' + t(MOMENTS[m].n) : ''}${todo.length > 1 ? ' · ' + t('{0} de {1} pendientes', 1, todo.length) : ''}</small>
+      <b data-noi18n>${esc(itemTitle(nx))}</b><span class="hm-next-s">${(() => { try { return itemSub(nx); } catch (e) { return ''; } })()}</span>
+      <button class="btn" id="hm-go" data-open='${open}'>${t('Empezar')}</button></div>`;
+    const W = loadWarnings(ag);
+    if (W.length) body += `<div class="hm-warn"><b>${t('Ojo con la carga')}</b>${W.slice(0, 3).map(w => `<p>${esc(w.txt)}</p>`).join('')}${todo.length > 1 ? `<button class="btn ghost small" id="hm-split">${t('Repartir en el día')}</button>` : ''}</div>`;
+    else if (todo.length >= 3 && !todo.some(momentOf)) body += `<div class="hm-warn soft"><p>${t('Tienes {0} cosas para hoy. ¿Las repartimos en mañana, tarde y noche?', todo.length)}</p><button class="btn ghost small" id="hm-split">${t('Repartir en el día')}</button></div>`;
+    const anyMo = todo.some(momentOf);
+    if (anyMo) {
+      const grp = { m: [], t: [], n: [], '-': [] }; ord.forEach(x => grp[momentOf(x) || '-'].push(x));
+      body += ['m', 't', 'n', '-'].filter(g => grp[g].length).map(g => `<h3 class="hm-sub">${g === '-' ? t('Cuando quieras') : MOMENTS[g].ic + ' ' + t(MOMENTS[g].n)}${g === now ? ' · ' + t('ahora') : ''}</h3><div class="block">${grp[g].map(mrow).join('')}</div>`).join('');
+    } else body += `<h3 class="hm-sub">${t('Para hoy')}</h3><div class="block">${ord.map(mrow).join('')}</div>`;
+  }
   else if (done.length) body = `<div class="hm-rest ok"><b>¡Listo por hoy!</b><small>Ya cumpliste con lo de hoy. A descansar.</small></div>`;
   else body = `<div class="hm-rest"><b>Hoy es descanso</b><small>No tienes nada programado. Descansar también es parte del plan.</small></div>`;
   if (done.length) body += `<h3 class="hm-sub">Hecho hoy</h3><div class="block">${done.map(row).join('')}</div>`;
   return `<h2>Hoy</h2>${body}`;
+}
+function openMoment(key) {
+  const cur = (PS.get('moments', {}) || {})[key] || '', T = moTimes();
+  sheet(`<h3>${t('¿Cuándo lo haces?')}</h3><p class="sub">${t('Se recuerda para los próximos días. En Inicio verás primero lo del momento en que estás.')}</p>
+    <div class="block">${[...MO_ORDER, ''].map(m => `<button class="ag hm-mo-opt" data-v="${m}" aria-pressed="${m === cur}"><span class="t"><b>${m ? MOMENTS[m].ic + ' ' + t(MOMENTS[m].n) : t('Cuando quieras')}</b><small>${m ? t('desde las {0}', T[m]) : t('Sin momento fijo')}</small></span>${m === cur ? '<b class="ok-mark">✓</b>' : ''}</button>`).join('')}</div>`, () => {
+    document.querySelectorAll('.hm-mo-opt').forEach(b => b.onclick = () => { setMoment(key, b.dataset.v || null); closeSheet(); renderHome(); });
+  });
+}
+function bindToday(el) {
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const o = JSON.parse(b.dataset.open); o.t = Date.now(); openAgendaItem(o); });
+  el.querySelectorAll('[data-mk]').forEach(b => b.onclick = e => { e.stopPropagation(); openMoment(b.dataset.mk); });
+  const sp = el.querySelector('#hm-split'); if (sp) sp.onclick = () => { const ag = buildAgenda(), todo = (ag[dkey(Date.now())] || []).filter(x => x.type !== 'done'); autoMoments(todo); renderHome(); toast(t('Repartido: puedes cambiar el momento de cada uno')); };
 }
 
 /* amigos: lo que hizo cada uno (de todos tus grupos, sin repetir y sin ti) */
@@ -128,11 +235,12 @@ function renderHome() {
   const f = fraseHoy();
   el.innerHTML = `<p class="hero vh">Inicio</p>
     <div class="hm-quote"><span class="hm-q-k">${t('Frase del día')}</span><p data-noi18n>${esc(f)}</p></div>
-    <div id="hm-goal"></div>
+    <div class="hm-top"><div id="hm-goal"></div>${typeof objCardHTML === 'function' ? objCardHTML() : ''}</div>
     <div id="hm-today">${homeTodayHTML()}</div>
     <div id="hm-chart">${homeChartHTML()}</div>
     <div id="hm-fr"></div>`;
-  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const o = JSON.parse(b.dataset.open); o.t = Date.now(); openAgendaItem(o); });
+  bindToday(el);
+  const ob = el.querySelector('#hm-obj'); if (ob) ob.onclick = () => openObjective();
   if (typeof renderGoal === 'function') renderGoal();   // la meta de la semana (antes arriba de Coach y de Historial)
   homeFriends();
   // publica lo tuyo para los amigos como mucho cada 10 minutos

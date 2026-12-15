@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 const SP=(process.env.OUT || '/tmp/inhiit') + '/shots/';
 const b = await chromium.launch({executablePath: process.env.PW_CHROME || undefined});
 const p = await (await b.newContext({locale:'es-ES',viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>{errs.push('DIALOG '+d.message()); d.accept();});
-await p.addInitScript(()=>setInterval(()=>{const b=document.querySelector('#aw-ok'); if(b) b.click()},80));
+await p.addInitScript(() => { window.NO_READY = 1; }); await p.addInitScript(()=>setInterval(()=>{const b=document.querySelector('#aw-ok'); if(b) b.click()},80));
 for (let i=0;i<20;i++){ try{ await p.goto('http://localhost:8776/'); break; }catch(e){ await p.waitForTimeout(300);} }
 await p.waitForTimeout(400); await p.fill('#ob-name','K'); await p.click('#ob-go'); await p.waitForTimeout(200);
 await p.click('#sm-start'); await p.waitForTimeout(250); await p.click('#sms-skip'); await p.waitForTimeout(200);

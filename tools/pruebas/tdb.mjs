@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 const SP=(process.env.OUT || '/tmp/inhiit') + '/shots/';
 const b = await chromium.launch({executablePath: process.env.PW_CHROME || undefined});
 const p = await (await b.newContext({locale:'es-ES',viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.addInitScript(()=>setInterval(()=>{const x=document.querySelector('#aw-ok');if(x)x.click();},200));
+await p.addInitScript(() => { window.NO_READY = 1; }); await p.addInitScript(()=>setInterval(()=>{const x=document.querySelector('#aw-ok');if(x)x.click();},200));
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(400); await p.fill('#ob-name','Cris'); await p.click('#ob-go'); await p.waitForTimeout(200);
 await p.evaluate(()=>{ S.weight=80; show('coach'); });
 await p.evaluate(()=>document.querySelector('#dumb').scrollIntoView()); await p.waitForTimeout(300);

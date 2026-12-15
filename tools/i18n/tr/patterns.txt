@@ -303,3 +303,14 @@ No contó justo 3 con ninguna sensibilidad (la más cercana: {0}). Puedes guarda
 {0} en {1} s	{0} in {1} s
 hace {0} días	{0} days ago
 {0} reps	{0} reps
+{0} sesiones por semana: es lo que más quema en poco tiempo	{0} sessions a week: it burns the most in little time
+{0} sesiones por semana, con los pesos que van subiendo	{0} sessions a week, with weights that keep going up
+{0} sesiones por semana, sube la intensidad sola	{0} sessions a week, intensity goes up on its own
+{0} sesiones suaves por semana (empieza en nivel bajo)	{0} gentle sessions a week (start at a low level)
+{0} días · {1} min	{0} days · {1} min
+Hoy {0} y {1} trabajan {2}.	Today {0} and {1} both work {2}.
+Hoy suman unos {0} min y elegiste {1} por día.	Today adds up to about {0} min and you chose {1} per day.
+En los próximos 7 días tienes entrenamientos {0} días y elegiste {1}.	In the next 7 days you have workouts on {0} days and you chose {1}.
+{0} de {1} pendientes	{0} of {1} left
+Tienes {0} cosas para hoy. ¿Las repartimos en mañana, tarde y noche?	You have {0} things today. Shall we spread them across morning, afternoon and evening?
+desde las {0}	from {0}

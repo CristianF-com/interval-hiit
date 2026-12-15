@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 192;
+const APP_V = 193;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -496,6 +496,10 @@ function openProfiles() {
     <p class="note">Entrena con amigos: crea un grupo o únete con un código y mira qué hace cada uno.</p>
     </div>
     <div class="pane hidden" data-pane="pf:train">
+    <h2>Tu objetivo</h2>
+    <button class="btn ghost small" id="pf-obj">${S.obj ? esc(t(OBJ_G[S.obj.g].n)) + ' · ' + t('{0} días · {1} min', S.obj.d, S.obj.m) : 'Elegir objetivo'}</button>
+    <div class="toggles" style="margin-top:12px"><button class="tg" id="pf-ready" role="switch" aria-checked="${S.askReady !== false}"><span>Preguntar cómo llego<small>Antes de entrenar (una vez por día): si llegas cansado, la sesión se suaviza</small></span><i class="sw"></i></button>
+      <button class="tg" id="pf-remind"><span>Recordatorios<small>${S.remind ? S.remind.mo.map(m => t(MOMENTS[m].n)).join(' · ') : 'Avisos en el calendario del teléfono a la hora de entrenar'}</small></span><span class="chev">›</span></button></div>
     <h2>Voz y pulso</h2>
     <div class="row"><button class="btn ghost small" id="pf-voice">Voz del entrenador</button><button class="btn ghost small" id="pf-hr">Pulsómetro y zonas</button></div>
     <h2>Meta semanal</h2>
@@ -530,6 +534,9 @@ function openProfiles() {
     bindSubtabs('pf', root);
     $('#pf-goal').onclick = sheetFrom(openProfiles, () => openGoal());
     $('#pf-groups').onclick = () => openGroups();
+    $('#pf-obj').onclick = () => openObjective();
+    $('#pf-remind').onclick = () => openReminders();
+    $('#pf-ready').onclick = () => { S.askReady = S.askReady === false; save(); $('#pf-ready').setAttribute('aria-checked', S.askReady !== false); };
     document.querySelectorAll('.prof').forEach(b => b.onclick = () => { closeSheet(); if (b.dataset.id !== PROFILE.id) { switchProfile(b.dataset.id); toast('Perfil: ' + PROFILE.name); } });
     $('#pf-add').onclick = sheetFrom(openProfiles, () => profileForm(null));
     $('#pf-edit').onclick = sheetFrom(openProfiles, () => profileForm(PROFILE));
@@ -1464,6 +1471,7 @@ function coachSecSync(k) {
   v.classList.toggle('sec-timer', sec === 'timer'); v.classList.toggle('sec-rut', sec === 'rutinas'); v.classList.toggle('sec-stack', sec === 'coach');
   // el título de arriba según la parte
   const vh = $('#v-coach .vh'), want = SEC_TITLE[sec]; if (vh && vh.innerHTML !== want) { vh.innerHTML = want; syncViewTitle(); }
+  const co = $('#coach-obj'); if (co) { co.innerHTML = sec === 'coach' && !S.obj && typeof objCardHTML === 'function' ? objCardHTML() : ''; const b = co.querySelector('#hm-obj'); if (b) b.onclick = () => openObjective(); }
   if (sec === 'coach') { try { renderSmart(); } catch (e) {} try { if (typeof renderDumb === 'function') renderDumb(); } catch (e) {} try { if (typeof renderAbAi === 'function') renderAbAi(); } catch (e) {} }
   if (currentView === 'coach') { LS.set('last.train', sec); grpSwitch('train', sec, 'coach'); }
 }

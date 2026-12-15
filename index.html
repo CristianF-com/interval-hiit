@@ -641,6 +641,7 @@ input,textarea,select{font-size:0.9412rem}
 .goal .gr b,.goal-hit .gr b{position:absolute;font-size:0.9412rem;font-weight:800}
 .goal .t{flex:1;min-width:0}.goal .t b{display:block;font-size:0.8824rem;line-height:1.25}.goal .t small{color:var(--muted);font-size:0.7353rem}
 .goal .chev{color:var(--muted);flex:none}
+.tg .chev{color:var(--muted);font-size:1.3rem;flex:none;margin-left:8px}
 .goal.met{border-color:color-mix(in srgb,var(--work) 55%,var(--line))}
 .goal-hit{background:color-mix(in srgb,var(--work) 16%,var(--surface));border-color:color-mix(in srgb,var(--work) 50%,var(--line))}
 .goal-hit .gr b{font-size:0.9412rem;color:var(--work-ink)}
@@ -812,6 +813,23 @@ input,textarea,select{font-size:0.9412rem}
 .hm-lg b{font-weight:700}.hm-lg small{font-size:0.7059rem;font-weight:700}.hm-lg small.up{color:#3ccf7a}.hm-lg small.dn{color:#ff6b6b}
 #hm-fr{margin-top:6px}
 #hm-goal{margin:0 0 6px}
+.hm-next{background:var(--surface);border:1.5px solid var(--work);border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.hm-next-k{font-size:0.7059rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--work-ink,var(--work))}
+.hm-next b{font-size:1.1765rem;line-height:1.2}.hm-next-s{color:var(--muted);font-size:0.8235rem}.hm-next .btn{margin-top:10px}
+.hm-warn{background:var(--surface);border:1px solid var(--line);border-left:4px solid #ffb020;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.hm-warn.soft{border-left-color:var(--work)}.hm-warn b{display:block;margin-bottom:4px}.hm-warn p{margin:0 0 6px;font-size:0.8235rem;line-height:1.35;color:var(--text)}.hm-warn .btn{margin:4px 0 0;width:auto;padding:7px 14px}
+.hm-row{display:flex;align-items:stretch}.hm-row+.hm-row{border-top:1px solid var(--line)}.hm-row .ag{flex:1;min-width:0;border-top:0!important}
+.hm-mo{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-left:1px solid var(--line);color:var(--muted);font:inherit}
+.hm-mo span{font-size:1rem;line-height:1}.hm-mo small{font-size:0.6176rem;font-weight:600}.hm-mo.on{color:var(--work-ink,var(--work))}
+.hm-top{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.hm-top #hm-goal{margin:0}.hm-top #hm-goal:empty{display:none}
+.hm-obj{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;color:inherit;width:100%}
+.hm-obj.ask{flex-direction:column;align-items:flex-start}
+.hm-obj small{color:var(--muted);font-size:0.7059rem}.hm-obj b{font-size:0.9412rem}.hm-obj.ask{flex:1;border-color:var(--work)}.hm-obj.ask b{color:var(--work-ink,var(--work))}
+#coach-obj .hm-obj{width:100%;margin:12px 0 4px}
+.ob-on,.ob-go{flex:none;font-size:0.7647rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.ob-go{color:var(--work-ink,var(--work));border-color:var(--work)}
+.rm-time{flex:none;width:118px;margin-left:8px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit}
+.rd-seg button{font-size:0.7353rem;padding-left:2px;padding-right:2px}
+.hm-mo-opt[aria-pressed=true] b{color:var(--work-ink,var(--work))}.ok-mark{margin-left:auto;color:var(--work-ink,var(--work))}
 .hm-frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-frh{margin:24px 0 10px}.hm-frh h2{white-space:nowrap;flex:1;min-width:0;margin:0;hyphens:none}
 .hm-frh .btn{margin:0;width:auto;flex:none;padding:7px 16px;font-size:0.8235rem;border-radius:999px}
 .hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
@@ -969,7 +987,7 @@ input,textarea,select{font-size:0.9412rem}
   <!-- COACH -->
   <section id="v-coach" class="hidden">
     <p class="hero vh">Tu <em>coach</em></p>
-    <div id="recap-card"></div>
+    <div id="recap-card"></div><div id="coach-obj"></div>
     <div class="subtabs" id="coach-tabs" data-group="coach"></div>
     <div class="pane" data-pane="coach:smart"><div id="smart"></div></div>
     <div class="pane hidden" data-pane="coach:db"><div id="dumb"></div></div>
@@ -1179,7 +1197,7 @@ input,textarea,select{font-size:0.9412rem}
 /* Arranque: primero se lee la base local (historial y fotos de respaldo, que no entran en el almacenamiento chico)
    y recién después se cargan los scripts, en orden. Si la base no responde en 4 s se arranca igual con lo de siempre. */
 (function () {
-  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
+  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'guia.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
   function go(ok) {
     if (done) return; done = true; window.BIG_OK = !!ok;
     // al terminar el último script: «app-ready» (hace las veces del DOMContentLoaded/load de antes)

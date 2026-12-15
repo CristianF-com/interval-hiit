@@ -5,7 +5,7 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undef
 const errs = [];
 async function phone(theme, opts = {}) {
   const c = await b.newContext({ viewport: opts.vp || { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-AR', colorScheme: 'dark' });
-  await c.addInitScript(t => { window.NO_CLOUD = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); try { if (t) localStorage.setItem('intervalo.theme', t); } catch (e) {} }, theme);
+  await c.addInitScript(t => { window.NO_CLOUD = 1; window.NO_READY = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); try { if (t) localStorage.setItem('intervalo.theme', t); } catch (e) {} }, theme);
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack));
   await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
   return [c, p];

@@ -30,7 +30,7 @@ const MEASURE = () => {
 };
 for (const th of ['oscuro', 'naranja', 'lima']) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-AR' });
-  await c.addInitScript(() => { window.NO_CLOUD = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); });
+  await c.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; setInterval(() => { const a = document.querySelector('#aw-ok'); if (a) a.click(); }, 120); });
   const p = await c.newPage(); await p.goto('http://localhost:8776/'); await p.waitForTimeout(700);
   if (th === 'oscuro') out['oscuro:onboarding'] = await p.evaluate(MEASURE);
   await p.fill('#ob-name', 'C'); await p.click('#ob-go'); await p.waitForTimeout(300);

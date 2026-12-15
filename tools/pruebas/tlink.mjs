@@ -3,7 +3,7 @@ const S = process.argv[2] || process.env.OUT || '/tmp/inhiit';
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const ok = (v, m) => { console.log(v ? 'OK ' : 'FALLA ', m); if (!v) process.exitCode = 1; };
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-AR', permissions: ['clipboard-read', 'clipboard-write'] });
-await c.addInitScript(() => { window.NO_CLOUD = 1; });
+await c.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 // navegador del teléfono, sin perfil
 await p.goto('http://localhost:8776/#grp=ABC234'); await p.waitForTimeout(1200);
@@ -26,7 +26,7 @@ ok(await p.$('#sr-save'), 'pegar link de rutina abre la rutina compartida');
 await p.evaluate(() => closeSheet()); await p.screenshot({ path: S + '/rt_paste.png' });
 // en la app instalada no aparece el aviso
 const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-await c2.addInitScript(() => { window.NO_CLOUD = 1; Object.defineProperty(navigator, 'standalone', { get: () => true }); });
+await c2.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; Object.defineProperty(navigator, 'standalone', { get: () => true }); });
 const q = await c2.newPage(); await q.goto('http://localhost:8776/'); await q.waitForTimeout(600); await q.fill('#ob-name', 'B'); await q.click('#ob-go'); await q.waitForTimeout(400);
 await q.evaluate(() => { location.hash = 'grp=ZXC234'; }); await q.waitForTimeout(600);
 ok(!(await q.$('#lk-here')) && await q.$('#gj-c'), 'en la app instalada va directo a unirse');

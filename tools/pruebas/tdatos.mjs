@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'es-AR' });
-await c.addInitScript(() => { window.NO_CLOUD = 1; });
+await c.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m);
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
@@ -47,7 +47,7 @@ await p.evaluate(async () => {
 const bk = await p.evaluate(() => { const ph = backupAll().profiles[0].data.photos || []; return [ph.length, ph[0] && ph[0].d.slice(0, 23), ph[0] && ph[0].d.length]; });
 ok(bk[0] === 1 && bk[1] === 'data:image/jpeg;base64,' && bk[2] < 150000, 'la copia lleva la foto reducida ' + JSON.stringify(bk));
 const copia = await p.evaluate(() => JSON.stringify(backupAll()));
-const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'es-AR' }); await c2.addInitScript(() => { window.NO_CLOUD = 1; });
+const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'es-AR' }); await c2.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
 await q.goto('http://localhost:8776/'); await q.waitForTimeout(800);
 await q.evaluate(j => importBackup(JSON.parse(j), true), copia); await q.waitForTimeout(3500); await q.evaluate(() => KV.flush());

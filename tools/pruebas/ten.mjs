@@ -3,7 +3,7 @@ import { fonts } from './fontroute.mjs';
 const SP=(process.env.OUT || '/tmp/inhiit') + '/en/';
 const b = await chromium.launch({executablePath: process.env.PW_CHROME || undefined});
 const ctx = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2, locale:'en-US'}); await fonts(ctx); const p = await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{ window.__said=[]; setInterval(()=>{const x=document.querySelector('#aw-ok');if(x)x.click();},200); });
+await p.addInitScript(() => { window.NO_READY = 1; }); await p.addInitScript(()=>{ window.__said=[]; setInterval(()=>{const x=document.querySelector('#aw-ok');if(x)x.click();},200); });
 const found = new Map();
 const scan = async (name) => { await p.waitForTimeout(350); const r = await p.evaluate(()=>{ const out=[]; const sp=/[áéíóúñ¿¡]|\b(de|la|el|los|las|que|con|para|por|una|un|en|tu|tus|del|al|se|sin|más|es|cada|hoy|días?|semana|minutos?|segundos?|serie|reto|ejercicios?|Toca|Empezar|Guardar|Nivel|Prueba|Sesión|Descanso|Siguiente|Ronda|Entrenamiento|entrenamiento|Calentamiento|Estiramiento|Pausa|Semana|Día|Mañana|Retos?|Historial|Planes|Calendario|mancuernas?)\b/;
   const vis = el => { const r=el.getBoundingClientRect(); const s=getComputedStyle(el); return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0; };
