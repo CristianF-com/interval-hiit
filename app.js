@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 193;
+const APP_V = 194;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -1289,7 +1289,7 @@ function exRow(id, i, where, tgt, lvl) {
     const ez = easierOf(id), hd = harderOf(id, W && W.noJump);
     if (ez || hd) lv = `<span class="lvsw"><button data-lvsw="-1" data-id="${esc(id)}" ${ez ? '' : 'disabled'} aria-label="${ez ? 'Más fácil: ' + esc(ex(ez).n) : 'No hay versión más fácil'}">${LV_DOWN}</button><button data-lvsw="1" data-id="${esc(id)}" ${hd ? '' : 'disabled'} aria-label="${hd ? 'Más difícil: ' + esc(ex(hd).n) : 'No hay versión más difícil'}">${LV_UP}</button></span>`;
   }
-  return `<div class="ex" data-id="${esc(id)}"><span class="n">${i + 1}</span><div class="t" data-toggle><b>${esc(e.n)}</b><small>${meta}</small><div class="cue">${esc(e.d)}</div></div>${tgt ? `<span class="tgt">${tgt}</span>` : ''}${lv}${swap}</div>`;
+  return `<div class="ex" data-id="${esc(id)}"><span class="n">${i + 1}</span><div class="t" data-toggle><b>${esc(e.n)}</b><small>${meta}</small><div class="cue">${esc(e.d)}${typeof tecHTML === 'function' ? tecHTML(id) : ''}</div></div>${tgt ? `<span class="tgt">${tgt}</span>` : ''}${lv}${swap}</div>`;
 }
 const LV_DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const LV_UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
@@ -1790,7 +1790,7 @@ function mountLibCard(card) {
   Anim.findMedia(id, ex(id).n).then(url => { if (url) card.querySelector('.fn').innerHTML = `<span class="own">✓ Usando tu archivo</span> ${esc(url)}`; });
 }
 $('#lib-q').oninput = () => renderLib();
-$('#lib-list').onclick = e => { const c = e.target.closest('.lib-card'); if (c) toast(ex(c.dataset.id).d); };
+$('#lib-list').onclick = e => { const c = e.target.closest('.lib-card'); if (c) { if (typeof openTec === 'function') openTec(c.dataset.id); else toast(ex(c.dataset.id).d); } };
 $('#open-lib').onclick = () => show('lib');
 $('#lib-back').onclick = () => show('coach');
 
@@ -2229,6 +2229,8 @@ function render() {
   let phase, name, cue = '', meta;
   if (s.k === 'work') { const e = ex(s.ex); phase = s.kg ? `${fmtKg(s.kg)} kg · serie ${s.set + 1} de ${s.S}` : s.sec === 'Ronda' ? '¡Dale!' : s.sec; name = e.n; cue = e.d; }
   else { phase = (s.k === 'prep' ? 'Prepárate' : s.label) + (s.next ? ' · siguiente' : ''); name = s.next ? ex(s.next).n : ''; cue = s.next ? ex(s.next).d : ''; }
+  // técnica: en el trabajo, la clave principal; en el descanso, las claves y el error a evitar del que viene
+  try { const T = typeof tecOf === 'function' && tecOf(s.k === 'work' ? s.ex : s.next); if (T && cue) cue += s.k === 'work' ? '\n✓ ' + t(T.k[0]) : '\n' + T.k.slice(0, 2).map(k => '✓ ' + t(k)).join('\n') + '\n✗ ' + t('Evita:') + ' ' + t(T.e); } catch (e) {}
   $('#p-phase').textContent = phase; $('#p-name').textContent = name; $('#p-cue').textContent = cue; fitName($('#p-name'));
   const eid = s.k === 'work' ? s.ex : s.next, easy = !s.ask && easierOf(eid);
   $('#p-easy').classList.toggle('hidden', !easy);

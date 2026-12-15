@@ -94,7 +94,7 @@ const ss = await p.evaluate(() => { goSec('hist'); const sum = document.querySel
   document.getElementById('sess-btn').click(); const vis = id => !document.querySelector(`[data-pane="${id}"]`).classList.contains('hidden');
   const r = { btns, list: vis('hist:list'), sum: vis('hist:sum'), mark: document.querySelector('#hist-tabs [aria-selected=true]').dataset.st, rows: document.getElementById('hist-list').children.length };
   document.getElementById('sess-back').click(); r.back = vis('hist:sum') && !vis('hist:list'); return r; });
-ok(ss.btns.join() === 'Resumen por semana,Historial de sesiones' && ss.list && !ss.sum && ss.mark === 'sum' && ss.rows > 0 && ss.back, 'Resumen: «Historial de sesiones» debajo de «Resumen por semana», abre la lista y «‹ Resumen» vuelve ' + JSON.stringify(ss));
+ok(ss.btns.join() === 'Resumen por semana,Historial de sesiones,Evaluación de 4 semanas' && ss.list && !ss.sum && ss.mark === 'sum' && ss.rows > 0 && ss.back, 'Resumen: «Historial de sesiones» debajo de «Resumen por semana», abre la lista y «‹ Resumen» vuelve ' + JSON.stringify(ss));
 ok(ro.groups, 'Inicio → Tus amigos → «Grupos» abre amigos y grupos');
 ok(ro.pfTabs === 'Perfil,Entrenamiento,App y datos' && Object.values(ro.where).every(Boolean), 'Perfil en 3 pestañas y cada opción en su lugar: ' + ro.pfTabs + ' ' + JSON.stringify(ro.where));
 // en todos los temas, el texto de cada tipo de botón se lee (contraste ≥ 3 con su fondo); antes «Cancelar» quedaba negro sobre negro en Alto contraste

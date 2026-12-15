@@ -829,12 +829,22 @@ input,textarea,select{font-size:0.9412rem}
 .ob-on,.ob-go{flex:none;font-size:0.7647rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.ob-go{color:var(--work-ink,var(--work));border-color:var(--work)}
 .rm-time{flex:none;width:118px;margin-left:8px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit}
 .rd-seg button{font-size:0.7353rem;padding-left:2px;padding-right:2px}
+.tec{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:0.8235rem;line-height:1.35;color:var(--text)}
+.tec-h{font-size:0.6765rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.tec-k{color:var(--text)}.tec-e{color:#ff8a7a}
+:is([data-theme=naranja],[data-theme=arena]) .tec-e{color:#c0392b}
+.tec-anim{width:180px;height:180px;margin:0 auto 6px}.tec-anim svg{width:100%;height:100%}
+#p-cue{white-space:pre-line}
 .hm-mo-opt[aria-pressed=true] b{color:var(--work-ink,var(--work))}.ok-mark{margin-left:auto;color:var(--work-ink,var(--work))}
 .hm-frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-frh{margin:24px 0 10px}.hm-frh h2{white-space:nowrap;flex:1;min-width:0;margin:0;hyphens:none}
 .hm-frh .btn{margin:0;width:auto;flex:none;padding:7px 16px;font-size:0.8235rem;border-radius:999px}
 .hm-fr-new{width:100%;text-align:left;font:inherit;color:inherit}.hm-fr-new .av{background:var(--surface2);color:var(--work-ink,var(--work));font-weight:800}
 .pf-adv{margin-top:30px}
-#sess-btn{margin-top:8px}
+#sess-btn,#eval-btn{margin-top:8px}
+.hm-eval{margin:4px 0 8px}
+.ev-h{display:grid;grid-template-columns:1fr 72px 72px 64px;gap:6px;padding:0 15px 4px;color:var(--muted);font-size:0.6765rem;text-transform:uppercase;letter-spacing:.04em}
+.ev-r{display:grid;grid-template-columns:1fr 72px 72px 64px;gap:6px;align-items:center;padding:10px 14px;font-size:0.8235rem}.ev-r+.ev-r{border-top:1px solid var(--line)}
+.ev-r b{font-size:0.9412rem}.ev-was{color:var(--muted)}.ev-r small{font-weight:700;font-size:0.7059rem}.ev-r small.up{color:#3ccf7a}.ev-r small.dn{color:#ff6b6b}.ev-eq{color:var(--muted)}
+.ev-tips p{margin:0 0 8px;font-size:0.8824rem;line-height:1.4}
 .back-sum{display:inline-flex;align-items:center;gap:4px;padding:8px 2px;margin:4px 0 2px;font-weight:700;color:var(--work-ink,var(--work));font-size:0.9412rem}
 .hm-frs{display:flex;flex-direction:column;gap:8px}
 .hm-fr{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
@@ -1069,7 +1079,7 @@ input,textarea,select{font-size:0.9412rem}
     <p class="sub" id="hist-sub"></p>
     <div class="stats hidden" id="hist-stats"></div>
     <div class="subtabs" id="hist-tabs" data-group="hist"></div>
-    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><button class="btn ghost small recap-btn" id="sess-btn">Historial de sesiones</button><div id="hist-kpi"></div></div>
+    <div class="pane" data-pane="hist:sum"><button class="btn ghost small recap-btn" id="recap-btn">Resumen por semana</button><button class="btn ghost small recap-btn" id="sess-btn">Historial de sesiones</button><button class="btn ghost small recap-btn" id="eval-btn">Evaluación de 4 semanas</button><div id="hist-kpi"></div></div>
     <div class="pane hidden" data-pane="hist:prog"><div id="hist-prog"></div></div>
     <div class="pane hidden" data-pane="hist:list"><button class="back-sum" id="sess-back">‹ Resumen</button><div id="hist-list"></div></div>
     <div class="pane hidden" data-pane="hist:aw"><div id="hist-awards"></div></div>
@@ -1197,7 +1207,7 @@ input,textarea,select{font-size:0.9412rem}
 /* Arranque: primero se lee la base local (historial y fotos de respaldo, que no entran en el almacenamiento chico)
    y recién después se cargan los scripts, en orden. Si la base no responde en 4 s se arranca igual con lo de siempre. */
 (function () {
-  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'guia.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
+  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
   function go(ok) {
     if (done) return; done = true; window.BIG_OK = !!ok;
     // al terminar el último script: «app-ready» (hace las veces del DOMContentLoaded/load de antes)

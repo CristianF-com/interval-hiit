@@ -71,4 +71,35 @@ ok(await p.isVisible('#pf-obj') && await p.isVisible('#pf-ready') && await p.isV
 await p.click('#pf-remind'); await p.waitForTimeout(300);
 ok(await p.isVisible('[data-rm=m]') && await p.isVisible('[data-rt=t]') && await p.isVisible('#rm-go'), 'recordatorios: momentos, horas, días y «Agregar al calendario»');
 await p.screenshot({ path: D + '/guia-record.png' });
+// técnica: todos los ejercicios tienen claves y un error común; se ve en la lista, la Biblioteca y el reproductor
+const tc = await p.evaluate(() => { const ids = Object.keys(CATALOG).filter(k => k !== 'pause'); const sin = ids.filter(k => { const T = tecOf(k); return !T || T.k.length < 2 || !T.e; }); return { n: ids.length, sin, l: tecOf('squats_l') && tecOf('squats_l').k[0], db: tecOf('db_row') && tecOf('db_row').e }; });
+ok(tc.n > 180 && !tc.sin.length && tc.l && tc.db, `técnica en los ${tc.n} ejercicios (también por lado y con mancuernas) ${tc.sin.join(' ')}`);
+await p.evaluate(() => { closeSheet(); goSec('coach'); }); await p.waitForTimeout(200); await p.click('#sm-go'); await p.waitForTimeout(300);
+await p.click('#pv-list .ex [data-toggle]'); await p.waitForTimeout(200);
+ok(await p.evaluate(() => { const t2 = document.querySelector('#pv-list .ex.open .tec, #pv-list .ex .tec'); return !!t2 && t2.getClientRects().length > 0 && /Evita/.test(t2.textContent); }), 'en la sesión, al tocar un ejercicio: técnica con claves y error a evitar');
+await p.evaluate(() => { goSec('coach'); openLib && openLib(); }).catch(() => {});
+await p.evaluate(() => openTec('push_ups')); await p.waitForTimeout(400);
+ok(await p.evaluate(() => !!document.querySelector('#sheet-root #tec-anim svg') && /Codos/.test(document.querySelector('#sheet-root .tec').textContent)), 'Biblioteca: hoja con la animación y la técnica');
+await p.evaluate(() => closeSheet());
+const cue = await p.evaluate(() => { const w = clone(getSmart().next); w.ready = 'ok'; startWorkout(w); const c1 = document.getElementById('p-cue').textContent; const r = { prep: c1 }; P.running = false; document.getElementById('player').classList.add('hidden'); return r; });
+ok(/✓/.test(cue.prep) && /✗/.test(cue.prep), 'reproductor: en la preparación, las claves y el error del ejercicio que viene');
+// evaluación de 4 semanas
+const ev = await p.evaluate(() => { const now = Date.now(), D = 864e5, H = [];
+  for (let i = 0; i < 12; i++) H.push({ at: now - i * 2.3 * D, secs: 1500, full: true, w: { kind: 'coach', title: 'x', parts: ['all'], rounds: [], sk: { w: 40, r: 20 } }, reps: {} });
+  for (let i = 0; i < 5; i++) H.push({ at: now - 30 * D - i * 4 * D, secs: 1200, full: true, w: { kind: 'coach', title: 'x', parts: ['all'], rounds: [], sk: { w: 40, r: 20 } }, reps: {} });
+  H.sort((a, b) => b.at - a.at); saveHistory(H);
+  const sm = getSmart(); sm.log = [{ at: now - 50 * D, I: 3 }, { at: now - 2 * D, I: 4.5 }]; sm.I = 4.5; setSmart(sm);
+  PS.set('body', [{ at: now - D, kg: 78.4, waist: 88 }, { at: now - 35 * D, kg: 80.1, waist: 91 }]); PS.set('evalSeen', 0);
+  const E = evalData(); return { a: E.A.n, b: E.B.n, lv: E.lv[0] && [E.lv[0].was, E.lv[0].now], body: E.body.map(x => [x.k, x.was, x.now]), due: evalDue(), tips: evalTips(E) }; });
+ok(ev.a >= 11 && ev.a <= 12 && ev.b === 5 && ev.lv && ev.lv[0] === 3 && ev.lv[1] === 4.5 && ev.body.length === 2 && ev.due && ev.tips.length, 'evaluación: compara 4 semanas con las anteriores (sesiones, nivel, cuerpo) y da consejos ' + JSON.stringify(ev));
+await p.evaluate(() => { closeSheet(); goTab('home'); }); await p.waitForTimeout(400);
+ok(await p.isVisible('#hm-eval'), 'Inicio avisa que hay una evaluación nueva');
+await p.click('#hm-eval'); await p.waitForTimeout(400);
+const evs = await p.evaluate(() => ({ rows: document.querySelectorAll('#sheet-root .ev-r').length, up: document.querySelectorAll('#sheet-root .ev-r small.up').length, tips: document.querySelectorAll('#sheet-root .ev-tips p').length, seen: PS.get('evalSeen', 0) > 0 }));
+ok(evs.rows >= 6 && evs.up >= 3 && evs.tips >= 1 && evs.seen, 'la evaluación muestra la comparación, las mejoras en verde y qué ajustar ' + JSON.stringify(evs));
+await p.screenshot({ path: D + '/evaluacion.png' });
+await p.evaluate(() => { closeSheet(); renderHome(); }); await p.waitForTimeout(300);
+ok(!(await p.isVisible('#hm-eval')), 'vista la evaluación, el aviso desaparece hasta dentro de 4 semanas');
+await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
+ok(await p.isVisible('#eval-btn'), 'Progreso → Resumen: «Evaluación de 4 semanas» siempre a mano');
 ok(!errs.length, 'sin errores ' + errs.join(' | ')); await b.close();

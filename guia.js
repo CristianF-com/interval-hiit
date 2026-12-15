@@ -152,3 +152,69 @@ function openReminders() {
   });
 }
 const WD_SHORT = () => (LANG === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do']);
+
+/* ---------- Evaluación de 4 semanas ----------
+   Compara las últimas 4 semanas con las 4 anteriores (sesiones, minutos, días, repeticiones), cómo cambió el nivel de
+   cada entrenador, los pesos de mancuernas, los máximos de los retos y el cuerpo; y sugiere qué ajustar el mes siguiente.
+   Se abre desde Progreso → Resumen y, cada 4 semanas, Inicio avisa que hay una nueva (PS 'evalSeen'). */
+const EVAL_D = 28 * DAY;
+const sumReps = x => { try { const q = repsNow(x); return Object.values(q).reduce((a, b) => a + (+b || 0), 0); } catch (e) { return 0; } };
+// valor de un registro de nivel ({ at, I }) en una fecha: el último anterior a esa fecha
+const lvAt = (log, at) => { const L = (log || []).filter(l => l && l.at <= at && l.I != null).sort((a, b) => b.at - a.at); return L.length ? L[0].I : null; };
+function evalData(end = Date.now()) {
+  const H = (PS.get('history', []) || []).filter(x => x.w && !['test', 'timer'].includes(x.w.kind));
+  const A0 = end - EVAL_D, B0 = end - 2 * EVAL_D;
+  const per = (a, b) => { const L = H.filter(x => x.at >= a && x.at < b); return { n: L.length, min: Math.round(L.reduce((s, x) => s + (x.secs || 0), 0) / 60), days: new Set(L.map(x => dayStart(x.at))).size, reps: L.reduce((s, x) => s + sumReps(x), 0) }; };
+  const A = per(A0, end), B = per(B0, A0), first = H.length ? Math.min(...H.map(x => x.at)) : end;
+  const lv = [];
+  const sm = getSmart(); if (sm && sm.log) { const now = sm.I, was = lvAt(sm.log, A0); if (now != null) lv.push({ n: 'Entrenador HIIT', now, was }); }
+  const ab = typeof getAbAi === 'function' && getAbAi(); if (ab && ab.log) { const now = ab.I, was = lvAt(ab.log, A0); if (now != null) lv.push({ n: 'Abdominales', now, was }); }
+  const kg = []; try { const D = progData(); Object.entries(D.kg).forEach(([k, a]) => { let now = 0, was = 0; a.forEach(p => { if (p.at < A0) was = Math.max(was, p.v); else if (p.at < end) now = Math.max(now, p.v); }); if (now) kg.push({ n: ex(k.replace(/^kg:/, '')).n, now, was }); }); } catch (e) {}
+  const rt = []; Object.entries(PS.get('retos', {}) || {}).forEach(([k, st]) => { if (!RETOS[k] || !st || !Array.isArray(st.log)) return; let now = 0, was = 0;
+    st.log.forEach(l => { const m = Math.max(0, ...((l && l.sets) || []).map(Number).filter(isFinite)); if (l.at < A0) was = Math.max(was, m); else if (l.at < end) now = Math.max(now, m); });
+    if (now || was) rt.push({ n: RETOS[k].n, now, was, stage: st.stage }); });
+  const Bd = PS.get('body', []) || [], bAt = (k, at) => { const L = Bd.filter(e => e[k] != null && e.at <= at); return L.length ? L[0][k] : null; };
+  const body = ['kg', 'waist'].map(k => ({ k, now: bAt(k, end), was: bAt(k, A0) })).filter(x => x.now != null);
+  const g = goalOf(), weeksMet = [0, 1, 2, 3].filter(i => { const a = end - (i + 1) * 7 * DAY, b = end - i * 7 * DAY, L = H.filter(x => x.at >= a && x.at < b); return (g.k === 'm' ? L.reduce((s, x) => s + (x.secs || 0), 0) / 60 : L.length) >= g.v; }).length;
+  return { end, A, B, first, lv, kg, rt, body, goal: g, weeksMet, weeks: Math.min(4, Math.max(1, Math.floor((end - first) / (7 * DAY)))) };
+}
+// qué ajustar las próximas 4 semanas (consejos simples, según los datos y el objetivo)
+function evalTips(E) {
+  const T = [], o = S.obj, g = E.goal;
+  if (E.weeksMet <= 1 && E.A.n > 0) T.push(t('Te costó la constancia: mejor poco y seguido. Prueba sesiones más cortas o un día menos por semana.'));
+  else if (E.weeksMet >= 4) T.push(t('Cumpliste la meta las 4 semanas: si te sientes bien, suma un día o sube un nivel.'));
+  if (E.B.n && E.A.n < E.B.n * 0.7) T.push(t('Entrenaste menos que el mes anterior. Usa los momentos del día y los recordatorios para retomar el ritmo.'));
+  const stuck = E.lv.filter(l => l.was != null && Math.abs(l.now - l.was) < 0.3);
+  if (stuck.length && E.A.n >= 6) T.push(t('{0} casi no cambió de nivel: responde con sinceridad «¿Cómo te fue?» al terminar, así se ajusta mejor.', t(stuck[0].n)));
+  if (o && o.g === 'fuerza' && E.kg.length && !E.kg.some(k => k.now > k.was)) T.push(t('Para ganar fuerza, sube el peso cuando la última serie te resulte fácil.'));
+  if (o && o.g === 'grasa') { const w = E.body.find(b => b.k === 'kg'); if (w && w.was != null && Math.abs(w.now - w.was) < 0.3 && E.weeksMet >= 2) T.push(t('El peso no cambió: además de entrenar, lo que comes pesa mucho. Prioriza verduras, proteína y agua.')); }
+  if (!E.body.length) T.push(t('Anota tu peso y tu cintura en Progreso → Cuerpo: el mes que viene vas a ver el cambio.'));
+  if (!T.length) T.push(t('Vas muy bien: sigue igual y vuelve a mirar esto en 4 semanas.'));
+  return T.slice(0, 4);
+}
+function evalHTML(E) {
+  // inv: bajar es bueno (peso, cintura) → verde al bajar
+  const d = (a, b, u = '', inv) => { a = parseFloat(String(a).replace(',', '.')); b = b == null ? null : parseFloat(String(b).replace(',', '.')); if (b == null || !isFinite(b)) return ''; const x = Math.round((a - b) * 10) / 10; return x === 0 ? '<small class="ev-eq">=</small>' : `<small class="${(x > 0) !== !!inv ? 'up' : 'dn'}">${x > 0 ? '▲' : '▼'} ${nf1(Math.abs(x))}${u}</small>`; };
+  const row = (n, a, b, u, inv) => `<div class="ev-r"><span>${n}</span><b>${a}</b><span class="ev-was">${b != null ? b : '—'}</span>${d(a, b, u, inv)}</div>`;
+  const hasB = E.B.n > 0;
+  return `<div class="ev-h"><span></span><small>${t('Últimas 4 sem.')}</small><small>${t('Anteriores')}</small><span></span></div>
+    <div class="block ev">${row(t('Sesiones'), E.A.n, hasB ? E.B.n : null)}${row(t('Minutos'), E.A.min, hasB ? E.B.min : null)}${row(t('Días activos'), E.A.days, hasB ? E.B.days : null)}${E.A.reps || E.B.reps ? row(t('Repeticiones'), E.A.reps, hasB ? E.B.reps : null) : ''}</div>
+    <p class="note">${t('Semanas con la meta cumplida: {0} de 4', E.weeksMet)}</p>
+    ${E.lv.length || E.kg.length || E.rt.length ? `<h2>${t('Nivel y fuerza')}</h2><div class="block ev">${E.lv.map(l => row(esc(t(l.n)) + ' · ' + t('nivel'), d1(l.now), l.was != null ? d1(l.was) : null)).join('')}
+      ${E.kg.slice(0, 6).map(k => row(esc(t(k.n)), nf1(k.now) + ' kg', k.was ? nf1(k.was) + ' kg' : null, ' kg')).join('')}
+      ${E.rt.map(r => row(t('Reto {0}', t(r.n).toLowerCase()) + ' · ' + t('mejor serie'), r.now, r.was || null)).join('')}</div>` : ''}
+    ${E.body.length ? `<h2>${t('Cuerpo')}</h2><div class="block ev">${E.body.map(b => row(b.k === 'kg' ? t('Peso') : t('Cintura'), nf1(b.now) + (b.k === 'kg' ? ' kg' : ' cm'), b.was != null ? nf1(b.was) + (b.k === 'kg' ? ' kg' : ' cm') : null, b.k === 'kg' ? ' kg' : ' cm', true)).join('')}</div>` : ''}
+    <h2>${t('Para las próximas 4 semanas')}</h2><div class="ev-tips">${evalTips(E).map(x => `<p>→ ${esc(x)}</p>`).join('')}</div>`;
+}
+function openEval() {
+  PS.set('evalSeen', Date.now());
+  const E = evalData(), a = new Date(E.end - EVAL_D), b = new Date(E.end), o = { day: 'numeric', month: 'short' };
+  sheet(`<h3>${t('Evaluación de 4 semanas')}</h3><p class="sub">${a.toLocaleDateString(LOC, o)} – ${b.toLocaleDateString(LOC, o)}${S.obj ? ' · ' + t('Objetivo') + ': ' + t(OBJ_G[S.obj.g].n) : ''}</p>${evalHTML(E)}`, () => {});
+  if (typeof renderHome === 'function' && currentView === 'home') setTimeout(() => { try { renderHome(); } catch (e) {} }, 400);
+}
+// ¿hay una evaluación nueva? (con al menos 4 semanas entrenando y 4 semanas desde la última vista)
+function evalDue() {
+  const H = (PS.get('history', []) || []).filter(x => x.w && !['test', 'timer'].includes(x.w.kind)); if (H.length < 4) return false;
+  const first = Math.min(...H.map(x => x.at)); if (Date.now() - first < EVAL_D) return false;
+  return Date.now() - (PS.get('evalSeen', 0) || 0) >= EVAL_D;
+}

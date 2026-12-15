@@ -38,6 +38,7 @@ function renderGoal() {
   const go = k => { setSubtab('hist', k); const bar = $('#hist-tabs'), pane = document.querySelector(`[data-pane="hist:${k}"]`), sc = pageScroller();
     if (bar && pane) { const y = pane.getBoundingClientRect().top + sc.scrollTop - bar.offsetHeight - 6; if (sc.scrollTop > y) sc.scrollTo(0, Math.max(0, y)); } };
   const sb = $('#sess-btn'); if (sb) sb.onclick = () => go('list');
+  const eb = $('#eval-btn'); if (eb) eb.onclick = () => openEval();
   const bk = $('#sess-back'); if (bk) bk.onclick = () => go('sum');
 }
 function openGoal() {

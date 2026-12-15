@@ -314,3 +314,5 @@ En los próximos 7 días tienes entrenamientos {0} días y elegiste {1}.	In the 
 {0} de {1} pendientes	{0} of {1} left
 Tienes {0} cosas para hoy. ¿Las repartimos en mañana, tarde y noche?	You have {0} things today. Shall we spread them across morning, afternoon and evening?
 desde las {0}	from {0}
+{0} casi no cambió de nivel: responde con sinceridad «¿Cómo te fue?» al terminar, así se ajusta mejor.	{0} barely changed level: answer "How did it go?" honestly at the end so it adjusts better.
+Semanas con la meta cumplida: {0} de 4	Weeks with the goal met: {0} of 4

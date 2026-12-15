@@ -236,11 +236,13 @@ function renderHome() {
   el.innerHTML = `<p class="hero vh">Inicio</p>
     <div class="hm-quote"><span class="hm-q-k">${t('Frase del día')}</span><p data-noi18n>${esc(f)}</p></div>
     <div class="hm-top"><div id="hm-goal"></div>${typeof objCardHTML === 'function' ? objCardHTML() : ''}</div>
+    ${typeof evalDue === 'function' && evalDue() ? `<button class="hm-obj ask hm-eval" id="hm-eval"><b>${t('Tu evaluación de 4 semanas está lista')}</b><small>${t('Qué mejoraste y qué ajustar el mes que viene')}</small></button>` : ''}
     <div id="hm-today">${homeTodayHTML()}</div>
     <div id="hm-chart">${homeChartHTML()}</div>
     <div id="hm-fr"></div>`;
   bindToday(el);
   const ob = el.querySelector('#hm-obj'); if (ob) ob.onclick = () => openObjective();
+  const ev = el.querySelector('#hm-eval'); if (ev) ev.onclick = () => openEval();
   if (typeof renderGoal === 'function') renderGoal();   // la meta de la semana (antes arriba de Coach y de Historial)
   homeFriends();
   // publica lo tuyo para los amigos como mucho cada 10 minutos
