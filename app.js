@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 187;
+const APP_V = 188;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -956,7 +956,7 @@ const optFold = (id, inner, title = 'Opciones') => `<button class="opt-tgl" data
 function bindFolds(root) {
   (root || document).querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); const x = document.getElementById(b.dataset.fold); if (x) x.classList.toggle('hidden', !open); });
 }
-const smartOptsHTML = o => `<div class="toggles">${SMART_OPTS.map(([k, t, d]) => `<button class="tg" data-so="${k}" role="switch" aria-checked="${!!o[k]}"><span>${t}<small>${d}</small></span><i class="sw"></i></button>`).join('')}</div>`;
+const smartOptsHTML = (o, skip = []) => `<div class="toggles">${SMART_OPTS.filter(([k]) => !skip.includes(k)).map(([k, t, d]) => `<button class="tg" data-so="${k}" role="switch" aria-checked="${!!o[k]}"><span>${t}<small>${d}</small></span><i class="sw"></i></button>`).join('')}</div>`;
 function bindSmartOpts(root, o, onChange) {
   root.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { const k = b.dataset.so; o[k] = !o[k]; b.setAttribute('aria-checked', o[k]); onChange && onChange(o); });
 }
@@ -1017,8 +1017,11 @@ function openSmartSetup() {
     <div style="height:14px"></div><button class="btn" id="sms-test">Medir mi nivel y empezar</button>
     <h2 class="or-h">O sin prueba</h2><p class="note">Elige tu nivel: parto de ahí y lo ajusto con tus respuestas.</p>
     <div class="seg" id="sms-lv">${LEVELS.map((n, i) => `<button data-v="${i + 1}" aria-pressed="${lv === i + 1}">${n}</button>`).join('')}</div>
-    <div style="height:12px"></div><button class="btn ghost" id="sms-skip">Empezar sin prueba</button>`, () => {
+    <div style="height:12px"></div><button class="btn ghost" id="sms-skip">Empezar sin prueba</button>
+    <h2>Opciones</h2>${smartOptsHTML(smartOpts(null))}<div class="toggles">${amtRowHTML('sms-amt')}</div>
+    <p class="note">La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. El calentamiento, los estiramientos y la pausa se eligen antes de cada sesión.</p>`, () => {
     bindSeg('sms-lv', 'v', v => { lv = +v; });
+    bindSmartOpts($('#sheet-root'), smartOpts(null), o => PS.set('smartOpts', o)); bindAmt('sms-amt');
     $('#sms-test').onclick = () => { closeSheet(); openTestSetup(); };
     $('#sms-skip').onclick = () => {
       S.level = lv; save();
@@ -1036,10 +1039,7 @@ function renderSmart() {
       <div class="wk">Entrenador inteligente · HIIT</div>
       <b class="name">HIIT a tu medida</b>
       <p class="sub">Sesiones progresivas, una cada dos días. Después de cada una me dices si fue fácil, bien o difícil y ajusto la siguiente. Puedes medir tu nivel con una prueba de 3 minutos o empezar directamente.</p>
-      ${optFold('sm-opts', `${smartOptsHTML(smartOpts(null))}<div class="toggles">${amtRowHTML('sm0-amt')}</div>${pauseRowsHTML('sm0')}
-      <p class="note">La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. Estas opciones se pueden cambiar después en Ajustes, y el calentamiento y los estiramientos también antes de cada sesión.</p>`)}
       <div class="gap"></div><button class="btn" id="sm-start">¡Empezar!</button></div>`;
-    bindSmartOpts(el, smartOpts(null), o => PS.set('smartOpts', o)); bindFolds(el); bindPauses('sm0'); bindAmt('sm0-amt');
     $('#sm-start').onclick = openSmartSetup;
     return;
   }
@@ -1058,10 +1058,7 @@ function renderSmart() {
     <div class="gap"></div>
     <button class="btn ${due ? '' : 'ghost'}" id="sm-go">${due ? 'Empezar' : 'Entrenar igual'}</button>
     ${t ? `<p class="note">Prueba del ${dateStr(t.at)}: ${t.sq} sentadillas · ${t.pu} flexiones${t.puKnee ? ' (rodillas)' : ''} · ${t.ab} abdominales${old ? ' · <b>conviene repetirla</b>' : ''}</p>` : '<p class="note">Sin prueba de capacidad: empiezo por tu nivel y me guío por tus respuestas.</p>'}
-    ${optFold('sm-opts', smartOptsHTML(smartOpts(sm)) + `<div class="toggles">${amtRowHTML('sm-amt')}</div>` + pauseRowsHTML('sm') + '<p class="note">Al cambiarlas se vuelve a armar la próxima sesión. La duración máxima y la intensidad están en Ajustes.</p>')}
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="sm-retest">${t ? 'Repetir prueba' : 'Hacer la prueba'}</button><button class="btn ghost small" id="sm-set">Ajustes</button></div></div>`;
-    bindFolds(el); bindPauses('sm'); bindAmt('sm-amt', () => { const s2 = getSmart(); if (s2) { s2.next = genSmart(s2); setSmart(s2); } });
-    bindSmartOpts(el, smartOpts(sm), o => { const s2 = getSmart(); s2.opts = { ...o }; delete s2.db; s2.next = genSmart(s2); setSmart(s2); const sub = el.querySelector('.now .sub'); if (sub) { const w2 = s2.next; sub.innerHTML = `${Date.now() >= (s2.nextAt || 0) ? '' : `Próxima sesión: <b>${whenStr(s2.nextAt)}</b>. `}${esc(FOCUS[w2.focus].n)} · ~${Math.round(total(buildTimeline(w2)) / 60)} min · ${LEVELS[w2.level - 1]} · ${w2.sk.w}s / ${w2.sk.r}s`; } });
   // antes de empezar se ve la sesión y se elige calentamiento, estiramientos y pausa de ese día
   $('#sm-go').onclick = () => openPreview(clone(getSmart().next), 'coach');
   $('#sm-retest').onclick = openTestSetup;
@@ -1310,7 +1307,8 @@ function renderPreview() {
   const w = W, tl = buildTimeline(w), isPlan = w.kind === 'plan';
   $('#pv-title').textContent = title(w);
   $('#pv-plan-opts').classList.add('hidden');
-  const ps = $('#pv-sess'); ps.innerHTML = w.kind === 'test' ? '' : sessHTML(w); bindSess(ps, w, renderPreview);
+  const ps = $('#pv-sess'); ps.innerHTML = w.kind === 'test' ? '' : (w.smartN && getSmart() ? smartPvHTML() : '') + sessHTML(w); bindSess(ps, w, renderPreview);
+  if (w.smartN && getSmart()) bindSmartPv(ps);
   $('#pv-coach-btns').classList.toggle('hidden', isPlan || !!w.rt);   // las rutinas propias no se regeneran ni se guardan aparte
   let h = '';
   if (w.warm && w.warm.length) h += `<div class="block"><div class="block-h"><b>Calentamiento</b><span>${w.warm.length} × 30s</span></div>${w.warm.map((id, i) => exRow(id, i, '')).join('')}</div>`;
@@ -1454,15 +1452,20 @@ function bindSubtabs(g, root = document) {
 function goTo(view, g, k) { if (g) LS.set('tab.' + g, k); show(view); if (g) setSubtab(g, k); }
 /* pestañas de abajo: Inicio · Entrenar (Coach, Planes, Retos) · Calendario (Calendario, Historial).
    Las secciones de cada pestaña se eligen arriba, con los botones de #grp-sw */
-const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Progreso']] };
-const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', timer: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
-// «Timer» es la parte coach:timer de la sección Coach, mostrada sola (sin la meta ni la barra de opciones de Coach)
-const coachSec = () => subtabCur('coach') === 'timer' ? 'timer' : 'coach';
+const GROUPS = { train: [['coach', 'Coach'], ['plans', 'Plan'], ['retos', 'Retos'], ['rutinas', 'Rutinas'], ['timer', 'Timer']], agenda: [['cal', 'Calendario'], ['hist', 'Progreso']] };
+const TAB_OF = { coach: 'train', plans: 'train', retos: 'train', rutinas: 'train', timer: 'train', cal: 'agenda', hist: 'agenda', home: 'home' };
+/* La sección Coach muestra los tres entrenadores uno debajo del otro (HIIT, Mancuernas, Abdominales).
+   «Rutinas» (coach:custom) y «Timer» (coach:timer) son partes de la misma sección, mostradas solas y elegidas arriba */
+const SEC_OF_SUB = { timer: 'timer', custom: 'rutinas', mine: 'rutinas' };
+const coachSec = () => SEC_OF_SUB[subtabCur('coach')] || 'coach';
+const SEC_TITLE = { coach: 'Tu <em>coach</em>', rutinas: 'Rutinas', timer: 'Timer' };
 function coachSecSync(k) {
-  const tm = k === 'timer'; $('#v-coach').classList.toggle('sec-timer', tm);
-  // el título de arriba: «Timer» en Timer, «Tu coach» en el resto
-  const vh = $('#v-coach .vh'), want = tm ? 'Timer' : 'Tu <em>coach</em>'; if (vh && vh.innerHTML !== want) { vh.innerHTML = want; syncViewTitle(); }
-  if (currentView === 'coach') { const sec = tm ? 'timer' : 'coach'; LS.set('last.train', sec); grpSwitch('train', sec, 'coach'); }
+  const sec = SEC_OF_SUB[k] || 'coach', v = $('#v-coach');
+  v.classList.toggle('sec-timer', sec === 'timer'); v.classList.toggle('sec-rut', sec === 'rutinas'); v.classList.toggle('sec-stack', sec === 'coach');
+  // el título de arriba según la parte
+  const vh = $('#v-coach .vh'), want = SEC_TITLE[sec]; if (vh && vh.innerHTML !== want) { vh.innerHTML = want; syncViewTitle(); }
+  if (sec === 'coach') { try { renderSmart(); } catch (e) {} try { if (typeof renderDumb === 'function') renderDumb(); } catch (e) {} try { if (typeof renderAbAi === 'function') renderAbAi(); } catch (e) {} }
+  if (currentView === 'coach') { LS.set('last.train', sec); grpSwitch('train', sec, 'coach'); }
 }
 function grpSwitch(grp, sec, view) {
   const el = $('#grp-sw'); if (!el) return;
@@ -1498,6 +1501,16 @@ function openPreview(w, from) {
   // planes: el calendario y la lista traen el día sin calentamiento; se agrega según la última elección
   if (w.kind === 'plan' && !w.sessSet) { w.warm = S.planWarm ? shuffle(WARM).slice(0, 5) : []; w.cool = S.planCool ? shuffle(COOL).slice(0, 5) : []; }
   W = applyAvoid(w); previewFrom = from; renderPreview(); show('preview');
+}
+/* Entrenador HIIT: sus opciones se ven al tocar «Empezar», arriba de la sesión (antes estaban plegadas en la tarjeta).
+   Al cambiarlas se vuelve a armar la sesión, manteniendo lo elegido para calentamiento y estiramientos */
+// (calentamiento y estiramientos van abajo, en «Para esta sesión»)
+const smartPvHTML = () => `<h2>Opciones del entrenador</h2>${smartOptsHTML(smartOpts(getSmart()), ['warm', 'cool'])}<div class="toggles">${amtRowHTML('pv-amt')}</div>`;
+function bindSmartPv(root) {
+  const redo = () => { const s2 = getSmart(); s2.next = genSmart(s2); setSmart(s2); const keep = { warm: W.warm, cool: W.cool, sessSet: W.sessSet };
+    W = applyAvoid(Object.assign(clone(s2.next), keep)); renderPreview(); try { renderSmart(); } catch (e) {} };
+  bindSmartOpts(root, smartOpts(getSmart()), o => { const s2 = getSmart(); s2.opts = { ...o }; delete s2.db; setSmart(s2); redo(); });
+  bindAmt('pv-amt', redo);
 }
 /* ---------- Opciones de esta sesión (antes de empezar) ---------- */
 // Calentamiento, estiramientos y pausa para acomodarse se eligen para cada sesión.
@@ -1535,6 +1548,7 @@ function goTab(tab) {
 // ir a una sección (Coach, Planes, Retos, Calendario, Historial): Coach e Historial empiezan en su primera subpestaña
 function goSec(v) {
   if (v === 'timer') { LS.set('tab.coach', 'timer'); return show('coach'); }
+  if (v === 'rutinas') { LS.set('tab.coach', 'custom'); return show('coach'); }
   const g = { coach: 'coach', hist: 'hist' }[v]; if (g) LS.set('tab.' + g, SUBTABS[g][0][0]); show(v);
 }
 $('#gen').onclick = () => {

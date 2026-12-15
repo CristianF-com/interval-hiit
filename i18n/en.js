@@ -2011,7 +2011,9 @@ I18N = {
 "Entrena con amigos: crea un grupo o únete con un código y mira qué hace cada uno.": "Train with friends: create a group or join with a code and see what everyone is doing.",
 "Todavía nadie más en tus grupos. Invita a alguien con el código.": "No one else in your groups yet. Invite someone with the code.",
 "Historial de sesiones": "Session history",
-"‹ Resumen": "‹ Summary"
+"‹ Resumen": "‹ Summary",
+"Opciones del entrenador": "Coach options",
+"La duración, las zonas, el nivel y los tiempos los calculo yo según tus resultados. El calentamiento, los estiramientos y la pausa se eligen antes de cada sesión.": "I work out the length, areas, level and timings from your results. Warm-up, stretches and the pause are chosen before each session."
 };
 I18N_PAT = [
 [

@@ -130,9 +130,8 @@ function renderDumb() {
   if (!st) {
     el.innerHTML = `<div class="now dumb"><div class="wk">Entrenador inteligente · Mancuernas</div><b class="name">Fuerza en casa</b>
       <p class="sub">Arma dos sesiones que se alternan, una cada dos días, y las pone en el calendario. Al empezar eliges el peso de tus mancuernas y calcula las repeticiones para mantener el nivel.</p>
-      ${dbOptsHTML()}
       <div class="gap"></div><button class="btn" id="db-setup">¡Empezar!</button></div>`;
-    $('#db-setup').onclick = () => openDbSetup(); bindDbOpts(el);
+    $('#db-setup').onclick = () => openDbSetup();
     return;
   }
   const s = DB_SESS[st.type || 'A'], due = Date.now() >= (st.nextAt || 0);
@@ -142,9 +141,8 @@ function renderDumb() {
     <p class="note">${due ? 'Toca hoy.' : 'Próxima: ' + esc(whenStr(st.nextAt)) + '.'} ${DB_SETS[(st.level || 1) - 1]} series por ejercicio.</p><div class="gap"></div>
     <div class="row"><button class="btn ${due ? '' : 'ghost'}" id="db-go">${due ? 'Empezar' : 'Entrenar igual'}</button><button class="btn ghost" id="db-cfg">Ajustes</button></div>
     ${tst ? `<p class="note">Prueba de fuerza del ${dateStr(tst.at)}${old ? ' · <b>conviene repetirla</b>' : ''}</p>` : '<p class="note">Sin prueba de fuerza: los pesos se estiman con tu peso corporal y se corrigen con tus respuestas.</p>'}
-    ${dbOptsHTML()}
     <button class="btn ghost small" id="db-test" style="margin-top:8px">${tst ? 'Repetir prueba de fuerza' : 'Medir mi nivel'}</button></div>`;
-  bindDbOpts(el);
+  // las opciones (calentamiento, estiramientos, pausa) se eligen al tocar «Empezar», junto con los pesos
   $('#db-go').onclick = () => openDbStart();
   $('#db-test').onclick = () => openDbTest();
   $('#db-cfg').onclick = () => openDbSetup(true);

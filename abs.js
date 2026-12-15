@@ -306,8 +306,8 @@ function renderAbAi() {
   if (!st) {
     el.innerHTML = `<div class="now abs"><div class="wk">${t('Entrenador inteligente · Abdominales')}</div><b class="name">${t('Abdominales a tu medida')}</b>
       <p class="sub">${t('Mide tu capacidad con una prueba corta y arma cada sesión con ejercicios de abdomen superior, oblicuos e inferior. No tiene fecha de fin: la dificultad sube de a poco según cómo te va.')}</p>
-      ${abOptsHTML()}<div class="gap"></div><button class="btn" id="abi-start">${t('¡Empezar!')}</button></div>`;
-    $('#abi-start').onclick = () => openAbAiSetup(); bindAbOpts(el);
+      <div class="gap"></div><button class="btn" id="abi-start">${t('¡Empezar!')}</button></div>`;
+    $('#abi-start').onclick = () => openAbAiSetup();
     return;
   }
   const ss = abAiSession(st), due = Date.now() >= (st.nextAt || 0), tst = st.test, old = tst && Date.now() - tst.at > 42 * DAY;
@@ -321,9 +321,8 @@ function renderAbAi() {
     ${st.back && Date.now() - st.back < 3 * DAY ? `<p class="note">${t('Volviste después de unos días: retomamos un poco más suave.')}</p>` : ''}<div class="gap"></div>
     <div class="row"><button class="btn ${due ? '' : 'ghost'}" id="abi-go">${due ? t('Empezar') : t('Entrenar igual')}</button><button class="btn ghost" id="abi-cfg">${t('Ajustes')}</button></div>
     <p class="note">${tst && tst.est ? t('Sin prueba: empiezo por el nivel elegido y lo ajusto con tus respuestas.') : tst ? t('Prueba del {0}: {1} crunches', dateStr(tst.at), tst.cr) + (tst.pl ? ' · ' + t('plancha {0} s', tst.pl) : '') + (old ? ' · <b>' + t('conviene repetirla') + '</b>' : '') : ''}</p>
-    ${abOptsHTML()}
     <button class="btn ghost small" id="abi-test" style="margin-top:8px">${tst && !tst.est ? t('Repetir la prueba') : t('Medir mi nivel')}</button></div>`;
-  bindAbOpts(el);
+  // las opciones se eligen al tocar «Empezar» (pantalla de la sesión)
   $('#abi-go').onclick = () => openAbAiStart();
   $('#abi-cfg').onclick = () => openAbAiSettings();
   $('#abi-test').onclick = () => openAbAiTest();

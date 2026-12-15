@@ -11,11 +11,15 @@ ok(await p.isVisible('#pf-gap'), 'Ajustes: pausa para cambiar de lado'); ok(awai
 await p.click('#pf-gap [data-v="6"]'); await p.click('#pf-acc [data-v="5"]');
 ok(await p.evaluate(() => S.sideGap === 6 && S.prepSec === 5), 'se guardan');
 await p.locator('#pf-gap').scrollIntoViewIfNeeded(); await p.screenshot({ path: D + '/pf-pausas.png' });
-await p.evaluate(() => closeSheet()); await p.click('.subtabs[data-group=coach] [data-st=smart]'); await p.waitForTimeout(300);
-await p.click('[data-fold=sm-opts]'); await p.waitForTimeout(200);
-ok(await p.isVisible('#sm0-gap') || await p.isVisible('#sm-gap'), 'HIIT: opciones con las pausas');
-await p.click('.subtabs[data-group=coach] [data-st=abs]'); await p.waitForTimeout(300);
-const f = await p.$('#abs [data-fold]'); if (f) await f.click(); await p.waitForTimeout(200);
-ok(await p.isVisible('#ab-acc') && await p.isVisible('#ab-gap'), 'Abdominales: opciones con las pausas');
+await p.evaluate(() => closeSheet()); await p.evaluate(() => goSec('coach')); await p.waitForTimeout(300);
+// las opciones ya no están plegadas en las tarjetas: aparecen al tocar «Empezar»
+ok(!(await p.$('#v-coach [data-fold]')), 'Coach: sin opciones plegadas en las tarjetas');
+await p.click('#sm-start'); await p.waitForTimeout(300);
+ok(await p.isVisible('#sheet-root [data-so=noJump]') && await p.isVisible('#sms-amt'), 'HIIT, primera vez: las opciones del entrenador en la pantalla de inicio');
+await p.click('#sms-skip'); await p.waitForTimeout(300); await p.click('#sm-go'); await p.waitForTimeout(400);
+ok(await p.isVisible('#pv-sess [data-so=noJump]') && await p.isVisible('#pv-gap') && await p.isVisible('#pv-acc'), 'HIIT: al tocar Empezar se ven las opciones y las pausas');
+await p.evaluate(() => { setAbAi({ I: 3, test: { at: 0, cr: 15, pl: 0, est: 1 }, sessions: 0, streak: 0, nextAt: Date.now(), created: Date.now(), log: [] }); goSec('coach'); }); await p.waitForTimeout(300);
+await p.click('#abi-go'); await p.waitForTimeout(300);
+ok(await p.isVisible('#ab-acc') && await p.isVisible('#ab-gap'), 'Abdominales: al tocar Empezar, opciones con las pausas');
 await p.click('#ab-gap [data-v="2"]'); ok(await p.evaluate(() => S.sideGap === 2), 'abdominales: cambia la pausa');
 console.log('errores', errs); await b.close();

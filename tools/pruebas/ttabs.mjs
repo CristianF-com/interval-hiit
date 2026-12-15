@@ -8,7 +8,7 @@ const ok = (v, m) => { console.log(v ? 'OK ' : 'FALLA ', m); if (!v) process.exi
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(300);
 await p.evaluate(() => { const H = [], ids = Object.keys(CATALOG).slice(0, 6); for (let i = 0; i < 30; i++) H.push({ at: Date.now() - i * 2e8, secs: 1200, full: true, log: ids.map(id => [id, 12, 0, 30000]), w: { kind: 'plan', title: 'Día ' + i } }); PS.set('history', H); });
-const state = g => p.evaluate(g => { const bar = document.querySelector(`.subtabs[data-group="${g}"]`), sel = bar.querySelector('[aria-selected=true]'), vis = [...document.querySelectorAll(`[data-pane^="${g}:"]`)].filter(x => !x.classList.contains('hidden')).map(x => x.dataset.pane);
+const state = g => p.evaluate(g => { const bar = document.querySelector(`.subtabs[data-group="${g}"]`), sel = bar.querySelector('[aria-selected=true]'), vis = [...document.querySelectorAll(`[data-pane^="${g}:"]`)].filter(x => x.getClientRects().length > 0).map(x => x.dataset.pane);
   const r = sel.getBoundingClientRect(), br = bar.getBoundingClientRect(); return { sel: sel.dataset.st, vis, chipVisible: r.left >= br.left - 1 && r.right <= br.right + 1, scrollLeft: Math.round(bar.scrollLeft), y: Math.round(pageScroller().scrollTop) }; }, g);
 // historial → Amigos (opción del final)
 await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
@@ -16,9 +16,9 @@ await p.click('#hist-tabs [data-st=body]'); await p.waitForTimeout(300);
 let s1 = await state('hist'); ok(s1.sel === 'body' && s1.vis[0] === 'hist:body' && s1.chipVisible, 'Cuerpo (la última) elegida y visible ' + JSON.stringify(s1));
 // coach → Mis rutinas
 await p.evaluate(() => goSec('coach')); await p.waitForTimeout(300);
-let s2 = await state('coach'); ok(s2.sel === 'smart' && s2.vis[0] === 'coach:smart' && s2.scrollLeft === 0, 'al volver a Coach: primera opción ' + JSON.stringify(s2));
-await p.click('#coach-tabs [data-st=custom]'); await p.waitForTimeout(300);
-s2 = await state('coach'); ok(s2.sel === 'custom' && s2.chipVisible, 'Mis rutinas visible ' + JSON.stringify(s2));
+let s2 = await state('coach'); ok(s2.sel === 'smart' && ['coach:smart', 'coach:db', 'coach:abs'].every(v => s2.vis.includes(v)), 'Coach: los tres entrenadores uno debajo del otro ' + JSON.stringify(s2));
+await p.click('#grp-sw [data-sec=rutinas]'); await p.waitForTimeout(300);
+s2 = await state('coach'); ok(s2.sel === 'custom' && s2.vis.includes('coach:custom') && await p.evaluate(() => document.querySelector('#grp-sw [aria-current=true]').dataset.sec === 'rutinas'), 'Rutinas: arriba, al lado de Retos ' + JSON.stringify(s2));
 // vuelta a Historial: Resumen, barra al principio
 await p.evaluate(() => goSec('hist')); await p.waitForTimeout(300);
 let s3 = await state('hist'); ok(s3.sel === 'sum' && s3.vis[0] === 'hist:sum' && s3.scrollLeft === 0 && s3.chipVisible && s3.y === 0, 'al volver a Historial: Resumen ' + JSON.stringify(s3));

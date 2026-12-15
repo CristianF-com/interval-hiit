@@ -12,14 +12,11 @@ await p.fill('#ob-name','Cris'); await p.click('#ob-go'); await p.waitForTimeout
 await p.evaluate(()=>{ S.theme='naranja'; save(); applyTheme(); });
 await p.evaluate(()=>document.querySelector('#smart').scrollIntoView()); await p.waitForTimeout(200);
 await p.screenshot({path:SP+`/sm_closed.png`});
-await p.evaluate(()=>setSubtab('coach','smart')); await p.click('[data-fold="sm-opts"]'); await p.waitForTimeout(200);
-await p.screenshot({path:SP+`/sm_open.png`});
-await p.evaluate(()=>setSubtab('coach','db')); await p.click('[data-fold="db-opts"]'); await p.evaluate(()=>document.querySelector('#dumb').scrollIntoView()); await p.waitForTimeout(200);
-await p.screenshot({path:SP+`/db_open.png`});
-await p.click('[data-dbo="dbCool"]'); console.log('dbCool', await p.evaluate(()=>S.dbCool));
+await p.evaluate(()=>document.querySelector('#dumb').scrollIntoView()); await p.waitForTimeout(200);
+await p.screenshot({path:SP+`/db_card.png`});
 // inteligente creado
 await p.evaluate(()=>{ document.querySelector('#sm-start').click(); document.querySelector('#sms-skip').click(); }); await p.waitForTimeout(300);
-await p.evaluate(()=>setSubtab('coach','smart')); await p.click('[data-fold="sm-opts"]'); await p.click('[data-so="noJump"]'); await p.waitForTimeout(200);
+await p.click('#sm-go'); await p.waitForTimeout(300); await p.click('#pv-sess [data-so="noJump"]'); await p.waitForTimeout(200);
 console.log('smart noJump', await p.evaluate(()=>[getSmart().opts.noJump, getSmart().next.noJump]));
 await p.evaluate(()=>document.querySelector('#smart').scrollIntoView()); await p.screenshot({path:SP+`/sm_active.png`});
 console.log(errs); await b.close();

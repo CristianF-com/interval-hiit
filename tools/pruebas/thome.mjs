@@ -56,7 +56,7 @@ const nav = await p.evaluate(() => { const vis = [...document.querySelectorAll('
   goTab('home'); const hid = document.getElementById('grp-sw').classList.contains('hidden');
   return { vis, a, v1, v2, cur, c, v3, v4, hid }; });
 ok(nav.vis.join() === 'home,train,agenda', 'abajo solo 3 pestañas: ' + nav.vis.join());
-ok(nav.a.join() === 'Coach,Plan,Retos,Timer' && nav.v1 === 'retos' && nav.v2 === 'retos' && nav.cur === 'train', 'Entrenar: Coach, Planes y Retos arriba; recuerda la última');
+ok(nav.a.join() === 'Coach,Plan,Retos,Rutinas,Timer' && nav.v1 === 'retos' && nav.v2 === 'retos' && nav.cur === 'train', 'Entrenar: Coach, Planes y Retos arriba; recuerda la última');
 ok(nav.c.join() === 'Calendario,Progreso' && nav.v3 === 'cal' && nav.v4 === 'hist' && nav.hid, 'Calendario: Calendario e Historial arriba; en Inicio no hay botones arriba');
 const gap = await p.evaluate(() => { const out = []; for (const v of ['coach', 'plans', 'retos', 'cal', 'hist']) { goSec(v); const g = document.getElementById('grp-sw').getBoundingClientRect(), cs = getComputedStyle(document.getElementById('grp-sw'));
   out.push(cs.marginTop === cs.marginBottom || parseFloat(cs.marginBottom) >= parseFloat(cs.marginTop)); } return { ok: out.every(Boolean), adj: getComputedStyle(document.documentElement).webkitTextSizeAdjust || getComputedStyle(document.documentElement).textSizeAdjust }; });
@@ -71,12 +71,12 @@ const tm = await p.evaluate(() => { goTab('train'); document.querySelector('#grp
   const vis = id => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; };
   const a = { ttl: document.getElementById('h-view').textContent.trim(), cur: document.querySelector('#grp-sw [aria-current=true]').dataset.sec, timers: vis('timers'), goal: vis('coach-tabs'), chip: !!document.querySelector('#coach-tabs [data-st=timer]') };
   goTab('home'); goTab('train'); a.back = document.querySelector('#grp-sw [aria-current=true]').dataset.sec;
-  document.querySelector('#grp-sw [data-sec=coach]').click(); a.c = { ttl: document.getElementById('h-view').textContent.trim(), cur: document.querySelector('#grp-sw [aria-current=true]').dataset.sec, tabs: vis('coach-tabs'), timers: vis('timers') };
+  document.querySelector('#grp-sw [data-sec=coach]').click(); a.c = { ttl: document.getElementById('h-view').textContent.trim(), cur: document.querySelector('#grp-sw [aria-current=true]').dataset.sec, tabs: vis('smart') && vis('dumb') && vis('abs'), timers: vis('timers') };
   const bs = [...document.querySelectorAll('#grp-sw button')]; a.fit = bs.every(b => b.scrollWidth <= b.clientWidth + 1);
   return a; });
 ok(tm.cur === 'timer' && tm.timers && !tm.goal && !tm.chip, 'Timer: cuarta opción arriba, se ve solo el timer y ya no está entre las opciones de Coach');
 ok(/^timer$/i.test(tm.ttl) && /coach/i.test(tm.c.ttl), `título de arriba: «${tm.ttl}» en Timer y «${tm.c.ttl}» en Coach`);
-ok(tm.back === 'timer' && tm.c.cur === 'coach' && tm.c.tabs && !tm.c.timers && tm.fit, 'recuerda Timer; volver a Coach muestra todo como antes; las 4 entran sin cortarse');
+ok(tm.back === 'timer' && tm.c.cur === 'coach' && tm.c.tabs && !tm.c.timers && tm.fit, 'recuerda Timer; Coach muestra los tres entrenadores uno debajo del otro; las 5 opciones entran sin cortarse');
 // reorganización: meta en Inicio, grupos desde Inicio y Perfil, Progreso sin Amigos, Perfil en 3 pestañas por tema
 const ro = await p.evaluate(async () => {
   goTab('home'); const r = { goal: !!document.querySelector('#hm-goal [data-goal]'), inCoach: !!document.querySelector('#v-coach [data-goal]'), inHist: !!document.querySelector('#v-hist [data-goal]') };
