@@ -824,6 +824,19 @@ input,textarea,select{font-size:0.9412rem}
 .hm-top{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.hm-top #hm-goal{margin:0}.hm-top #hm-goal:empty{display:none}
 .hm-obj{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:inherit;color:inherit;width:100%}
 .hm-obj.ask{flex-direction:column;align-items:flex-start}
+.hm-7{display:flex;align-items:stretch;gap:8px;margin:4px 0 14px}
+.hm-7-go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--work) 18%,var(--surface)),var(--surface));border:1.5px solid var(--work);border-radius:18px;padding:12px 14px;min-width:0}
+.hm-7-n{flex:none;width:54px;height:54px;border-radius:50%;background:var(--work);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-size:1.6rem;line-height:.9}
+.hm-7-n small{font-family:inherit;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase}
+.hm-7-t{display:flex;flex-direction:column;gap:2px;min-width:0}.hm-7-t b{font-size:1.0588rem}.hm-7-t small{color:var(--muted);font-size:0.7647rem;line-height:1.3}
+.hm-7-dots{display:flex;gap:4px;margin-top:5px}.hm-7-dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}.hm-7-dots i.on{background:var(--work)}
+.hm-7.done .hm-7-go{border-color:var(--line)}
+.hm-7-ch{flex:none;font:inherit;font-size:0.7647rem;font-weight:700;color:var(--work-ink,var(--work));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.m7-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.m7-pl{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--surface2);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.m7-pl.on{border-color:var(--work)}.m7-ic{font-size:1.6rem;line-height:1}.m7-tx{display:flex;flex-direction:column;gap:3px}.m7-tx b{font-size:1rem}
+.m7-tx small{color:var(--muted);font-size:0.7647rem;line-height:1.35}.m7-tx .m7-meta{color:var(--text);opacity:.8}.m7-tx .m7-got{color:var(--work-ink,var(--work));font-weight:700}
+
 .hm-obj small{color:var(--muted);font-size:0.7059rem}.hm-obj b{font-size:0.9412rem}.hm-obj.ask{flex:1;border-color:var(--work)}.hm-obj.ask b{color:var(--work-ink,var(--work))}
 #coach-obj .hm-obj{width:100%;margin:12px 0 4px}
 .ob-on,.ob-go{flex:none;font-size:0.7647rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.ob-go{color:var(--work-ink,var(--work));border-color:var(--work)}
@@ -1217,7 +1230,7 @@ input,textarea,select{font-size:0.9412rem}
 /* Arranque: primero se lee la base local (historial y fotos de respaldo, que no entran en el almacenamiento chico)
    y recién después se cargan los scripts, en orden. Si la base no responde en 4 s se arranca igual con lo de siempre. */
 (function () {
-  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
+  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'm7.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
   function go(ok) {
     if (done) return; done = true; window.BIG_OK = !!ok;
     // al terminar el último script: «app-ready» (hace las veces del DOMContentLoaded/load de antes)

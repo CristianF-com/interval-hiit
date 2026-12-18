@@ -16,11 +16,12 @@ const res = await p.evaluate(async () => {
    'Prepárate.', 'Vamos a estirar.', 'Comienza el entrenamiento.', '¡Terminaste! Ronda completada. Descanso de 60 segundos.', 'Empieza por el lado derecho',
    'Prueba: Sentadillas. Haz todas las que puedas en un minuto y cuéntalas.', '¿Cuántas hiciste? Anótalo. Siguiente: Sentadillas'].forEach(add);
   // logros
-  AWARDS.forEach(a => add('Logro conseguido: ' + a[2]));
+  AWARDS.forEach(a => add(a[7] ? 'Logro conseguido' : 'Logro conseguido: ' + a[2]));
   // anuncios reales de entrenamientos generados (se captura lo que diría)
   const said = []; const o = say; say = x => said.push(x);
   const runTL = w => { try { P.w = w; P.tl = buildTimeline(w); for (let i = 0; i < P.tl.length; i++) { announce(i, 'auto'); announce(i, 'start'); } } catch (e) { said.push('ERR ' + e.message); } };
   for (const lv of [1, 2, 3]) for (let k = 0; k < 6; k++) { S.level = lv; runTL(generate()); }
+  if (typeof M7 !== 'undefined') Object.keys(M7).forEach(k => [1, 4].forEach(d => runTL(m7Workout(k, d))));   // 7 minutos
   try { const sm = getSmart(); } catch (e) {}
   try { Object.keys(PLANS).forEach(key => { const pl = PLANS[key]; }); } catch (e) {}
   say = o; said.forEach(add);

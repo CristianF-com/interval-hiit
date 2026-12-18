@@ -348,3 +348,13 @@ VERSIÓN EN AMIGOS Y RESUMEN SEMANAL (v156)
   minutos, días, kcal, meta, comparación con la semana previa, máximos nuevos en retos (mejor serie de la semana vs.
   antes), más peso con mancuerna y puesto en cada grupo (foto del ranking guardada al verlo, PS 'frWeek').
   Se comparte como imagen (recapImage). Prueba: tools/pruebas/trecap.mjs
+
+7 MINUTOS (m7.js)
+- Inicio tiene la tarjeta «7 minutos». Sin microplan elegido (o con uno terminado) abre el selector; si no,
+  abre la sesión del día. «Cambiar» vuelve al selector.
+- 4 microplanes de 7 días (M7): Clásico (circuito de Klika y Jordan, ACSM 2013: 12 ejercicios, 30/10 s),
+  Sin saltos, Intenso y Core y postura. Días 1–3 con la versión «a», días 4–7 con la progresión «b».
+- La sesión es un w.kind 'coach' con w.m7 = { p, d }. Avanza un día por cada día distinto en que se completa
+  (PS 'm7' = { p, since }); no programa nada en el calendario: lo hecho aparece ahí como cualquier sesión.
+- Logros m7a, m7x2, m7p, m7n21, m7row, m7all (a[7] = 1: la voz dice solo «Logro conseguido»).
+- Prueba: tools/pruebas/tm7.mjs

@@ -404,7 +404,7 @@ function nextAward() {
     <b class="aw-n">${esc(a[2])}</b><p class="aw-d">${esc(a[3])}</p>
     <button class="btn" id="aw-ok">${awardQueue.length ? 'Siguiente (' + awardQueue.length + ')' : '¡Genial!'}</button></div></div>`;
   beep(784, 120, .2); setTimeout(() => beep(988, 120, .2), 130); setTimeout(() => beep(1318, 260, .22), 260);
-  setTimeout(() => say('Logro conseguido: ' + a[2]), 500);
+  setTimeout(() => say(a[7] ? 'Logro conseguido' : 'Logro conseguido: ' + a[2]), 500);   // a[7]: sin audio grabado del nombre
   $('#aw-ok').onclick = nextAward;
 }
 let awardsAll = false;

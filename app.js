@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 199;
+const APP_V = 200;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -898,6 +898,7 @@ function title(w) {
   if (w.kind === 'timer') return w.title || 'Timer';
   if (w.kind === 'db') return w.title || 'Mancuernas';
   if (w.kind === 'abs') return w.title || 'Abdominales';
+  if (w.m7) return `7 minutos · ${(typeof M7 !== 'undefined' && M7[w.m7.p] || {}).n || ''} · Día ${w.m7.d}`;
   if (w.rt) return w.rtName || 'Mi rutina';
   if (w.smart) return `Sesión ${w.smartN} · ${FOCUS[w.focus].n}${w.db ? ' · mancuernas' : ''}${w.deload ? ' · descarga' : ''}`;
   const pt = Array.isArray(w.parts) && w.parts.length ? w.parts : ['all'];   // sesiones sin zonas guardadas: cuerpo completo
@@ -1316,7 +1317,7 @@ function renderPreview() {
   $('#pv-plan-opts').classList.add('hidden');
   const ps = $('#pv-sess'); ps.innerHTML = w.kind === 'test' ? '' : (w.smartN && getSmart() ? smartPvHTML() : '') + sessHTML(w); bindSess(ps, w, renderPreview);
   if (w.smartN && getSmart()) bindSmartPv(ps);
-  $('#pv-coach-btns').classList.toggle('hidden', isPlan || !!w.rt);   // las rutinas propias no se regeneran ni se guardan aparte
+  $('#pv-coach-btns').classList.toggle('hidden', isPlan || !!w.rt || !!w.m7);   // las rutinas propias no se regeneran ni se guardan aparte
   let h = '';
   if (w.warm && w.warm.length) h += `<div class="block"><div class="block-h"><b>Calentamiento</b><span>${w.warm.length} × 30s</span></div>${w.warm.map((id, i) => exRow(id, i, '')).join('')}</div>`;
   if (isPlan) {
@@ -2465,7 +2466,7 @@ function openMenu() {
   if (!P.running) return;
   const wasPaused = P.paused; if (!wasPaused) togglePause();
   P.menuResume = !wasPaused;
-  const w = P.w, prog = isProgrammed(w), canChange = w.kind !== 'test' && w.kind !== 'db';
+  const w = P.w, prog = isProgrammed(w), canChange = w.kind !== 'test' && w.kind !== 'db' && !w.m7;
   const tot = total(P.tl), before = P.tl.slice(0, P.i).reduce((a, x) => a + stepDur(x), 0);
   const pt = tlParts(P.tl);
   const lvl = w.kind === 'plan' ? 'Nivel ' + PLAN_LEVELS[w.level] : w.smart ? 'Intensidad ' + (getSmart() ? d1(getSmart().I) : d1(w.I)) : w.kind === 'test' ? 'Prueba de capacidad' : LEVELS[w.level - 1];
@@ -2680,7 +2681,7 @@ $('#d-ok').onclick = () => {
   if (lastDone && lastDone.w.smart && lastDone.fb == null && $('#fb-opts')) applyFeedback(lastDone.w, 'ok');
   $('#done').classList.add('hidden'); document.body.style.overflow = '';
   // si se empezó desde el calendario, vuelve al calendario (ya actualizado)
-  W = null; show(P.fromView === 'cal' ? 'cal' : lastDone && lastDone.w.kind === 'plan' ? 'plans' : lastDone && (lastDone.w.smart || lastDone.w.kind === 'test') ? 'coach' : 'hist');
+  W = null; show(P.fromView === 'cal' ? 'cal' : P.fromView === 'home' ? 'home' : lastDone && lastDone.w.kind === 'plan' ? 'plans' : lastDone && (lastDone.w.smart || lastDone.w.kind === 'test') ? 'coach' : 'hist');
 };
 $('#d-fav').onclick = () => saveFav(lastDone.w);
 $('#d-mark').onclick = () => { if (markPlanDay(lastDone.w, lastDone.secs)) { toast('Día marcado como hecho'); $('#d-mark').classList.add('hidden'); } };
