@@ -358,3 +358,13 @@ VERSIÓN EN AMIGOS Y RESUMEN SEMANAL (v156)
   (PS 'm7' = { p, since }); no programa nada en el calendario: lo hecho aparece ahí como cualquier sesión.
 - Logros m7a, m7x2, m7p, m7n21, m7row, m7all (a[7] = 1: la voz dice solo «Logro conseguido»).
 - Prueba: tools/pruebas/tm7.mjs
+
+AGARRES DE DOMINADAS (agarres.js)
+- GRIPS: prono, supino (chin-up), neutro y ancho, con dibujo de las manos (gripSVG: como las ves al mirar la barra),
+  para qué sirve y 3 claves. Guía: openGrips(g) (desde la configuración del reto, el detalle, el reproductor y la
+  técnica de dominadas).
+- Reto de dominadas: s.grip = agarre para medir (pruebas siempre con ese; en «Primera dominada» se sugiere supino),
+  s.vary = rotar en las series (por defecto sí), s.neu = hay paralelas/asas (suma el neutro a la rotación).
+  gripFor(s, día) da el agarre de cada día; se guarda en el log del reto y en el historial (w.grip, y en el título).
+- La voz no dice el agarre (no está grabado): se ve en pantalla.
+- Prueba: tools/pruebas/tagarres.mjs

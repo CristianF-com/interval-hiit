@@ -15,7 +15,7 @@ const RETOS = {
   pushups: { n: 'Flexiones', one: 'flexión', ex: 'push_ups', goal: 100, tests: [20, 50, 100], rep: 'pu',
     modes: { toque: 'Tocando la pantalla con la nariz o la barbilla' }, mode: 'toque',
     how: { toque: 'Deja el móvil en el suelo bajo tu cara y tócalo con la nariz o la barbilla en cada bajada.' } },
-  pullups: { n: 'Dominadas', one: 'dominada', ex: 'pull_ups', goal: 30, tests: [10, 20, 30], rep: 'dm',
+  pullups: { n: 'Dominadas', one: 'dominada', ex: 'pull_ups', goal: 30, tests: [10, 20, 30], rep: 'dm', grips: true,
     modes: { original: 'Móvil en el bolsillo (sensor)', toque: 'Tocando la pantalla al bajar' }, mode: 'original',
     how: { original: 'Guarda el móvil en un bolsillo ajustado o en una banda de brazo. Detecta la bajada y la frenada abajo: cuenta al terminar cada dominada.', toque: 'Deja el móvil cerca y tócalo al bajar de cada dominada.' },
     // rango previo (k = −1) para quien todavía no hace dominadas seguidas: negativas → asistidas → sueltas con descanso largo
@@ -110,6 +110,9 @@ function openRetoSetup(key, change) {
   const R = RETOS[key], cur = getRetos()[key];
   let k = cur ? cur.k : 0, stage = cur ? cur.stage : 1, mode = cur && R.modes[cur.mode] ? cur.mode : R.mode, sens = cur && cur.sens ? cur.sens : (sensCalFor(key, mode) || 3);
   let kg = cur && cur.kg ? cur.kg : 0, tempo = cur && cur.tempo ? cur.tempo : 3;
+  // dominadas: agarre para medir (si no se eligió, supino en «Primera dominada» y prono en el resto) y rotación en las series
+  let grip = cur && GRIPS[cur.grip] ? cur.grip : null, vary = cur ? cur.vary !== false : true, neu = cur ? !!cur.neu : false;
+  const gripNow = () => grip || (k < 0 ? 'sup' : 'pro');
   const dws = R.db && typeof getDumb === 'function' && getDumb() ? dbWeights(getDumb()) : [];
   const kgNow = () => { const i = $('#rs-kg'); if (i) kg = parseFloat(String(i.value).replace(',', '.')) || 0; };
   const render = () => sheet(`<h3>${R.n}</h3>
@@ -124,6 +127,11 @@ function openRetoSetup(key, change) {
     <div class="field"><input id="rs-kg" inputmode="decimal" value="${kg ? fmtKg(kg) : ''}" placeholder="kg por mancuerna"></div>
     ${dws.length ? `<div class="chips" id="rs-kgc" style="margin-top:8px">${dws.map(w => `<button class="chip" data-w="${w}" aria-pressed="${kg === w}">${fmtKg(w)} kg</button>`).join('')}</div>` : ''}
     <p class="note">Usa un peso con el que puedas hacer al menos ${R.tests[0]} seguidas con buena técnica. Mantén el mismo peso durante el reto.</p>` : ''}
+    ${R.grips ? `<h2>Agarre para medir</h2>
+    <div class="seg grip-seg" id="rs-g">${GRIP_MEASURE.map(g => `<button data-g="${g}" aria-pressed="${gripNow() === g}">${gripSVG(g)}<span>${gripName(g)}</span></button>`).join('')}</div>
+    <p class="note">Las pruebas se hacen siempre con este agarre, para que los números se puedan comparar.${k < 0 ? ' Para la primera dominada, el supino es el que antes sale.' : ''} <button class="linkbtn" id="rs-gi">Ver los agarres</button></p>
+    <div class="toggles"><button class="tg" id="rs-vary" role="switch" aria-checked="${vary}"><span>Variar el agarre en las series<small>Rota entre prono, supino y neutro: reparte la carga en codos y hombros</small></span><i class="sw"></i></button>
+    <button class="tg" id="rs-neu" role="switch" aria-checked="${neu}"><span>Tengo agarre neutro<small>Paralelas o asas en la barra: suma el neutro a la rotación</small></span><i class="sw"></i></button></div>` : ''}
     <h2>Cómo contar</h2>
     <div class="seg col" id="rs-m">${Object.entries(R.modes).map(([m, n]) => `<button data-m="${m}" aria-pressed="${mode === m}">${n}</button>`).join('')}</div>
     <p class="note">${esc(R.how[mode])}</p>
@@ -140,17 +148,21 @@ function openRetoSetup(key, change) {
     bindSeg('rs-st', 's', v => { stage = +v; });
     bindSeg('rs-m', 'm', v => { kgNow(); mode = v; render(); });
     bindSeg('rs-sens', 'v', v => { sens = +v; });
+    bindSeg('rs-g', 'g', v => { grip = v; });
+    const tg = (id, f) => { const b = $('#' + id); if (b) b.onclick = () => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); f(on); }; };
+    tg('rs-vary', v => { vary = v; }); tg('rs-neu', v => { neu = v; });
+    if ($('#rs-gi')) $('#rs-gi').onclick = () => { kgNow(); sheetFrom(render, () => openGrips(gripNow()))(); };
     if ($('#rs-tp')) bindSeg('rs-tp', 'v', v => { tempo = +v; });
     const kc = $('#rs-kgc'); if (kc) kc.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; kg = +b.dataset.w; $('#rs-kg').value = fmtKg(kg); kc.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
     $('#rs-go').onclick = () => {
       kgNow();
       if (R.db && !(kg > 0 && kg <= 60)) { toast('Escribe el peso de la mancuerna'); return; }
       const all = getRetos();
-      if (change && all[key]) { const s = all[key]; if (s.k !== k || s.stage !== stage) { s.k = k; s.stage = stage; s.day = 0; } s.mode = mode; s.sens = sens; s.tempo = tempo; if (R.db) s.kg = kg; }
-      else all[key] = { k, stage, day: 0, mode, sens, tempo, ...(R.db ? { kg } : {}), startedAt: Date.now(), nextAt: Date.now(), log: [], v: 2 };
+      if (change && all[key]) { const s = all[key]; if (s.k !== k || s.stage !== stage) { s.k = k; s.stage = stage; s.day = 0; } s.mode = mode; s.sens = sens; s.tempo = tempo; if (R.db) s.kg = kg; if (R.grips) Object.assign(s, { grip: gripNow(), vary, neu }); }
+      else all[key] = { k, stage, day: 0, mode, sens, tempo, ...(R.db ? { kg } : {}), ...(R.grips ? { grip: gripNow(), vary, neu } : {}), startedAt: Date.now(), nextAt: Date.now(), log: [], v: 2 };
       setRetos(all); closeSheet(); renderRetos(); openRetoDetail(key);
     };
-    $('#rs-test').onclick = () => { kgNow(); if (R.db && !(kg > 0)) { toast('Escribe el peso de la mancuerna'); return; } closeSheet(); startReto(key, { initial: true, mode, sens, tempo, kg }); };
+    $('#rs-test').onclick = () => { kgNow(); if (R.db && !(kg > 0)) { toast('Escribe el peso de la mancuerna'); return; } closeSheet(); startReto(key, { initial: true, mode, sens, tempo, kg, ...(R.grips ? { grip: gripNow(), vary, neu } : {}) }); };
   });
   render();
 }
@@ -167,17 +179,18 @@ function openRetoDetail(key) {
     const n = (s.log || []).filter(l => l.k === s.k && l.stage === s.stage && l.day === i && !l.partial).length;
     const skip = done && !n && (s.skip || []).includes(`${s.k}:${s.stage}:${i}`);
     return `<div class="rday ${done ? 'is-done' : ''} ${skip ? 'is-skip' : ''} ${i === s.day ? 'cur' : ''}" data-i="${i}" role="button" tabindex="0"><span class="dn">${skip ? '↷' : done ? '✓' : i + 1}</span>
-      <span class="t"><b>${d.test ? 'Prueba: ' + d.sets[0] + (ps ? ' ' + ps.unit : '') + ' seguidas' : d.sets.join(' · ')}${n > 1 ? ` <em class="rx">×${n}</em>` : ''}</b><small>${d.test ? 'Todas las que puedas' : dayTotal(d) + ' en total · descansos de ' + [...new Set(d.pauses)].join('/') + ' s'}${skip ? ' · saltado' : ''}${when ? ' · ' + when : ''}</small></span></div>`;
+      <span class="t"><b>${d.test ? 'Prueba: ' + d.sets[0] + (ps ? ' ' + ps.unit : '') + ' seguidas' : d.sets.join(' · ')}${n > 1 ? ` <em class="rx">×${n}</em>` : ''}</b><small>${d.test ? 'Todas las que puedas' : dayTotal(d) + ' en total · descansos de ' + [...new Set(d.pauses)].join('/') + ' s' + (R.grips && i >= s.day ? ' · ' + GRIPS[gripFor(s, d, days.slice(s.day, i).filter(x => !x.test).length)].n : '')}${skip ? ' · saltado' : ''}${when ? ' · ' + when : ''}</small></span></div>`;
   }).join('');
   sheet(`<h3>${R.n}</h3><p class="sub">${s.kg ? fmtKg(s.kg) + ' kg · ' : ''}Rango ${rangeLbl(key, s.k)} · etapa ${s.stage} de 3 · día ${s.day + 1} de ${days.length}${s.best ? ' · tu récord: ' + s.best : ''}</p>
     <div class="acc-row"><span>Pausa para acomodarte<small>Antes de empezar a contar</small></span>${accSegHTML('rd-acc')}</div>
     <div class="gap"></div>
     <p class="note" id="rd-off" hidden></p>
+    ${R.grips ? '<div id="rd-grip"></div>' : ''}
     <button class="btn" id="rd-go"></button>
     ${due ? '' : `<p class="note">Próximo entrenamiento: ${whenStr(s.nextAt)}. Descansar entre sesiones es parte del programa.</p>`}
     ${last ? `<p class="note">Último: ${dateStr(last.at)} · ${last.total} ${(preSt(key, last.k, last.stage) || { unit: R.n.toLowerCase() }).unit}${last.test ? (last.passed ? ' · prueba superada' : ' · prueba no superada') : ''}</p>` : ''}
     <h2>Etapa ${s.stage}${ps ? ' · ' + ps.n : ''}</h2>${ps ? `<p class="note">${esc(ps.tip)}</p>` : ''}<p class="note">Toca un día para hacer otro: uno anterior se repite y uno más adelante te hace avanzar.</p><div class="block">${rows}</div>
-    <div class="row"><button class="btn ghost small" id="rd-chg">Cambiar ${R.db ? 'peso, rango o modo' : 'rango o modo'}</button><button class="btn ghost small" id="rd-quit">Abandonar</button></div>`, () => {
+    <div class="row"><button class="btn ghost small" id="rd-chg">Cambiar ${R.db ? 'peso, rango o modo' : R.grips ? 'rango, modo o agarre' : 'rango o modo'}</button><button class="btn ghost small" id="rd-quit">Abandonar</button></div>`, () => {
     bindAcc('rd-acc');
     // tocando un día de la lista se elige otro: uno más adelante, si se termina completo, avanza el programa hasta ahí
     // (los del medio quedan «saltados»); uno anterior se repite (×2, ×3…) sin mover el día que toca
@@ -190,11 +203,13 @@ function openRetoDetail(key) {
       const b = $('#rd-back'); if (b) b.onclick = () => pick(s.day);
       $('#rd-go').textContent = `${off ? 'Hacer el día ' + (sel + 1) : due ? 'Empezar' : 'Entrenar igual'} · ${d.test ? 'prueba' : dayTotal(d) + ' ' + unit}`;
       document.querySelectorAll('.rday[data-i]').forEach(r => r.classList.toggle('sel', +r.dataset.i === sel && off));
+      const rg = $('#rd-grip'); if (rg) rg.innerHTML = gripTodayHTML(gripFor(s, d), d.test ? 'Agarre para medir' : off ? 'Agarre' : 'Agarre de hoy');
     };
     pick(s.day);
     document.querySelectorAll('.rday[data-i]').forEach(r => { r.onclick = () => pick(+r.dataset.i); r.onkeydown = e => { if (e.key === 'Enter') pick(+r.dataset.i); }; });
     $('#rd-go').onclick = () => { closeSheet(); startReto(key, sel !== s.day ? { day: sel } : {}); };
     $('#rd-chg').onclick = () => openRetoSetup(key, true);
+    if ($('#rd-grip')) $('#rd-grip').onclick = e => { const b = e.target.closest('[data-grip-info]'); if (b) sheetFrom(() => openRetoDetail(key), () => openGrips(b.dataset.gripInfo))(); };
     $('#rd-quit').onclick = () => confirmApp(`¿Abandonar el reto de ${R.n.toLowerCase()}?`, 'Se borra el progreso del reto. Las sesiones hechas siguen en tu historial.', 'Abandonar', () => { const a = getRetos(); delete a[key]; setRetos(a); renderRetos(); toast('Reto abandonado'); }, true);
   });
 }
@@ -417,6 +432,9 @@ async function startReto(key, opts = {}) {
   Object.assign(RP, { key, s, d, set: 0, count: 0, extra: 0, done: [], times: [], setT0: 0, phase: 'prep', restEnd: performance.now() + accSec() * 1000, lastSec: null, initial: !!opts.initial || !s, mode, sens: opts.sens || (s && s.sens) || sensCalFor(key, mode) || 3, t0: Date.now(), active: 0, lastTick: performance.now(), paused: false,
     tempo: opts.tempo || (s && s.tempo) || 3, kg: opts.kg || (s && s.kg) || 0, nextBeat: 0, dayIdx });
   RP.pre = !RP.initial && s.k < 0 ? s.stage : 0; RP.ps = RP.pre ? preSt(key, s.k, s.stage) : null;
+  // dominadas: agarre de esta sesión (y los ajustes de agarre para el reto que crea la prueba inicial)
+  RP.gopt = R.grips && RP.initial ? { grip: opts.grip || 'pro', vary: opts.vary !== false, neu: !!opts.neu } : null;
+  RP.grip = !R.grips ? null : RP.initial ? RP.gopt.grip : gripFor(s, d);
   // sensores (en iPhone hace falta permiso, pedido aquí con el toque del usuario)
   RP.sensOn = false;
   if (sensorMode(key, mode)) {
@@ -522,6 +540,8 @@ function rRender() {
   $('#rplayer').className = 'player rplayer ' + (rest ? 'rest' : 'work');
   $('#rp-phase').textContent = (prep ? 'Prepárate' : rest ? 'Descanso' : d.test ? (RP.initial ? 'Prueba inicial' : 'Prueba') : serieTxt(RP.set, d.sets.length)) + (RP.kg ? ' · ' + fmtKg(RP.kg) + ' kg' : '');
   $('#rp-name').textContent = RP.ps ? RP.ps.n : R.n;
+  let ge = $('#rp-grip'); if (!ge && RP.grip) { ge = document.createElement('div'); ge.id = 'rp-grip'; $('#rp-name').after(ge); }
+  if (ge && ge.dataset.g !== (RP.grip || '')) { ge.dataset.g = RP.grip || ''; ge.innerHTML = RP.grip ? `${gripSVG(RP.grip)}<span>${esc(t('Agarre'))} <b>${esc(gripName(RP.grip))}</b><small>${esc(t(GRIPS[RP.grip].s))}</small></span>` : ''; ge.hidden = !RP.grip; }
   $('#rp-sets').innerHTML = d.test ? '' : setsBar(d.sets, rest ? 0 : Math.min(1, RP.count / Math.max(1, tgt)));
   let big, small;
   if (rest) { big = Math.max(0, Math.ceil((RP.restEnd - performance.now()) / 1000)); small = prep ? (d.test ? (RP.initial ? 'segundos · luego todas las que puedas' : `segundos · luego ${tgt} seguidas`) : `segundos · luego ${tgt} repeticiones`) : `segundos · luego ${tgt}`; }
@@ -558,7 +578,7 @@ function rFinish(partial) {
   if (preInit) {
     // dominadas: con 0, 1 o 2 seguidas empieza en «Primera dominada» (0 → negativas; 1–2 → dominadas sueltas)
     const stage = total ? 3 : 1;
-    all[key] = { k: -1, stage, day: 0, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, v: 2, startedAt: Date.now(), nextAt: addDays(Date.now(), 1), log: [], best: total };
+    all[key] = { k: -1, stage, day: 0, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, ...(RP.gopt || {}), v: 2, startedAt: Date.now(), nextAt: addDays(Date.now(), 1), log: [], best: total };
     s = all[key];
     msg = `${total ? 'Hiciste ' + total + '.' : 'Todavía no sale ninguna: no pasa nada.'} Empiezas en «${R.pre.lbl}», etapa ${stage} (${R.pre.st[stage - 1].unit}), mañana.`;
     if (!total) { setRetos(all); toast(msg); renderRetos(); refreshView(); return; }
@@ -566,24 +586,24 @@ function rFinish(partial) {
     // la prueba inicial elige rango y etapa
     const k = Math.min(RANGES - 1, Math.floor(total / R.goal)), r = total - k * R.goal;
     const stage = r < R.tests[0] ? 1 : r < R.tests[1] ? 2 : 3;
-    all[key] = { k, stage, day: 0, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, ...(RP.kg ? { kg: RP.kg } : {}), v: 2, startedAt: Date.now(), nextAt: addDays(Date.now(), 1), log: [], best: total };
+    all[key] = { k, stage, day: 0, mode: RP.mode, sens: RP.sens, tempo: RP.tempo, ...(RP.kg ? { kg: RP.kg } : {}), ...(RP.gopt || {}), v: 2, startedAt: Date.now(), nextAt: addDays(Date.now(), 1), log: [], best: total };
     s = all[key];
     msg = `Hiciste ${total}. Empiezas en el rango ${rangeLbl(key, k)}, etapa ${stage}, mañana.`;
   } else if (RP.dayIdx != null && RP.dayIdx !== s.day) {
     // día anterior repetido (o uno más adelante sin terminar): se guarda, pero el programa sigue en el día que tocaba
-    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: RP.dayIdx, sets: reps, total, test: !!d.test, off: true, ...(partial ? { partial: true } : {}), ...(RP.kg ? { kg: RP.kg } : {}) }].slice(-300);
+    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: RP.dayIdx, sets: reps, total, test: !!d.test, off: true, ...(RP.grip ? { grip: RP.grip } : {}), ...(partial ? { partial: true } : {}), ...(RP.kg ? { kg: RP.kg } : {}) }].slice(-300);
     if (!(RP.pre && RP.pre < 3)) s.best = Math.max(s.best || 0, Math.max(...reps));
     const n = s.log.filter(l => l.k === s.k && l.stage === s.stage && l.day === RP.dayIdx && !l.partial).length;
     msg = `${partial ? 'Guardado el día ' + (RP.dayIdx + 1) + ' sin terminar' : 'Repetiste el día ' + (RP.dayIdx + 1) + (n > 1 ? ' (×' + n + ')' : '')}. Tu programa sigue en el día ${s.day + 1}${Date.now() < (s.nextAt || 0) ? ' (' + whenStr(s.nextAt) + ')' : ''}.`;
   } else if (partial) {
     // salida antes de terminar: se guarda lo hecho, pero el programa no avanza
-    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: s.day, sets: reps, total, test: !!d.test, partial: true }].slice(-300);
+    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: s.day, sets: reps, total, test: !!d.test, partial: true, ...(RP.grip ? { grip: RP.grip } : {}) }].slice(-300);
     if (!(RP.pre && RP.pre < 3)) s.best = Math.max(s.best || 0, Math.max(...reps));
     msg = `Guardado como incompleto. ${d.test ? 'La prueba' : 'El día ' + (s.day + 1)} queda pendiente para repetirlo.`;
   } else {
     const days = retoDays(key, s.k, s.stage), target = d.test ? d.sets[0] : 0;
     const passed = d.test ? total >= target : null;
-    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: s.day, sets: reps, total, test: !!d.test, passed, ...(RP.kg ? { kg: RP.kg } : {}) }].slice(-300);
+    s.log = [...(s.log || []), { at: Date.now(), k: s.k, stage: s.stage, day: s.day, sets: reps, total, test: !!d.test, passed, ...(RP.kg ? { kg: RP.kg } : {}), ...(RP.grip ? { grip: RP.grip } : {}) }].slice(-300);
     if (!(RP.pre && RP.pre < 3)) s.best = Math.max(s.best || 0, Math.max(...reps));
     if (d.test) {
       if (passed) {
@@ -605,7 +625,7 @@ function rFinish(partial) {
   // historial y logros
   const h = PS.get('history', []);
   const rp = { sq: 0, pu: 0, ab: 0, bu: 0, pl: 0, dm: 0 }; if (!(RP.pre && RP.pre < 3)) rp[R.rep] = total;
-  h.unshift({ at: Date.now(), start: RP.t0, secs, full: !partial, w: { kind: 'reto', reto: key, mode: RP.mode, ...(RP.kg ? { kg: RP.kg } : {}), ...(RP.pre ? { pre: RP.pre } : {}), title: `${RP.ps ? RP.ps.n : R.n}${RP.kg ? ' ' + fmtKg(RP.kg) + ' kg' : ''} · ${RP.initial ? 'prueba inicial' : d.test ? 'prueba' : 'día ' + ((s.log.slice(-1)[0] || {}).day + 1)}`, sets: reps, times: (RP.times || []).slice(0, reps.length), rounds: [] }, reps: rp });
+  h.unshift({ at: Date.now(), start: RP.t0, secs, full: !partial, w: { kind: 'reto', reto: key, mode: RP.mode, ...(RP.kg ? { kg: RP.kg } : {}), ...(RP.grip ? { grip: RP.grip } : {}), ...(RP.pre ? { pre: RP.pre } : {}), title: `${RP.ps ? RP.ps.n : R.n}${RP.kg ? ' ' + fmtKg(RP.kg) + ' kg' : ''}${RP.grip ? ' · ' + GRIPS[RP.grip].n : ''} · ${RP.initial ? 'prueba inicial' : d.test ? 'prueba' : 'día ' + ((s.log.slice(-1)[0] || {}).day + 1)}`, sets: reps, times: (RP.times || []).slice(0, reps.length), rounds: [] }, reps: rp });
   saveHistory(h);
   beep(784, 150, .25); setTimeout(() => beep(1046, 350, .3), 170);
   if (!partial) say(RP.pre && RP.pre < 3 ? `¡Terminaste! ${total} repeticiones. Buen trabajo.` : `¡Terminaste! ${total} ${R.n.toLowerCase()}. Buen trabajo.`);

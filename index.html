@@ -832,6 +832,17 @@ input,textarea,select{font-size:0.9412rem}
 .hm-7-dots{display:flex;gap:4px;margin-top:5px}.hm-7-dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}.hm-7-dots i.on{background:var(--work)}
 .hm-7.done .hm-7-go{border-color:var(--line)}
 .hm-7-ch{flex:none;font:inherit;font-size:0.7647rem;font-weight:700;color:var(--work-ink,var(--work));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.grip-svg{display:block;width:100%;height:auto;color:var(--text)}
+.grip-seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px}.grip-seg .grip-svg{width:78px}
+.grip-today{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 10px}
+.grip-today .grip-svg{width:76px;flex:none}.grip-today span{display:flex;flex-direction:column;flex:1;min-width:0}.grip-today b{font-size:1rem}.grip-today em,.grip-card em{font-style:normal;font-weight:500;color:var(--muted)}
+.grip-today small{color:var(--muted);font-size:0.7647rem}.grip-today i{font-style:normal;color:var(--muted)}
+.grip-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.grip-card{display:flex;flex-direction:column;gap:8px;background:var(--surface2);border:1.5px solid var(--line);border-radius:16px;padding:12px}.grip-card.on{border-color:var(--work)}
+.grip-card .grip-svg{width:170px;max-width:60%;margin:2px auto 0}.grip-card b{font-size:1rem}.grip-card .grip-s{display:block;color:var(--muted);font-size:0.7647rem;margin-top:2px}
+.grip-card p{margin:6px 0 4px;font-size:0.8824rem;line-height:1.35}.grip-card ul{list-style:none;margin:0;padding:0;font-size:0.8235rem;line-height:1.45;color:var(--muted)}
+#rp-grip{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 4px;max-width:300px}#rp-grip .grip-svg{width:64px;flex:none;color:currentColor}
+#rp-grip span{display:flex;flex-direction:column;text-align:left;font-size:0.8824rem;line-height:1.25}#rp-grip small{opacity:.75;font-size:0.7059rem}
 .m7-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
 .m7-pl{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--surface2);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
 .m7-pl.on{border-color:var(--work)}.m7-ic{font-size:1.6rem;line-height:1}.m7-tx{display:flex;flex-direction:column;gap:3px}.m7-tx b{font-size:1rem}
@@ -1230,7 +1241,7 @@ input,textarea,select{font-size:0.9412rem}
 /* Arranque: primero se lee la base local (historial y fotos de respaldo, que no entran en el almacenamiento chico)
    y recién después se cargan los scripts, en orden. Si la base no responde en 4 s se arranca igual con lo de siempre. */
 (function () {
-  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'm7.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
+  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'agarres.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'm7.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
   function go(ok) {
     if (done) return; done = true; window.BIG_OK = !!ok;
     // al terminar el último script: «app-ready» (hace las veces del DOMContentLoaded/load de antes)

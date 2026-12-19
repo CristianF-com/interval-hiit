@@ -105,7 +105,9 @@ function tecHTML(id) {
 // hoja con la animación, la descripción y la técnica (Biblioteca)
 function openTec(id) {
   const e = ex(id);
-  sheet(`<h3>${esc(e.n)}</h3><div class="tec-anim" id="tec-anim"></div><p class="sub">${esc(e.d || '')}</p>${tecHTML(id)}`, () => {
+  const pu = /^pull_ups/.test(id) && typeof openGrips === 'function';
+  sheet(`<h3>${esc(e.n)}</h3><div class="tec-anim" id="tec-anim"></div><p class="sub">${esc(e.d || '')}</p>${tecHTML(id)}${pu ? `<button class="btn ghost small" id="tec-grips" style="margin-top:12px">${t('Tipos de agarre')}</button>` : ''}`, () => {
     try { const el = $('#tec-anim'); if (el && typeof Anim !== 'undefined') Anim.mount(el, id); } catch (err) {}
+    if (pu) $('#tec-grips').onclick = sheetFrom(() => openTec(id), () => openGrips());
   });
 }

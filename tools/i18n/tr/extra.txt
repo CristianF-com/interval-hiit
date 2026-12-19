@@ -1249,3 +1249,41 @@ Completaste 21 sesiones de 7 minutos.	You completed 21 seven-minute sessions.
 Hiciste los 7 minutos 7 días seguidos.	You did the 7 minutes 7 days in a row.
 Los cuatro microplanes	All four micro-plans
 Terminaste los cuatro microplanes de 7 minutos.	You finished all four 7-minute micro-plans.
+Prono	Overhand
+Supino	Underhand
+Neutro	Neutral
+Ancho	Wide
+Agarre	Grip
+Agarre de hoy	Today's grip
+Agarre para medir	Grip for testing
+Tipos de agarre	Grip types
+Así ves tus manos al mirar la barra.	This is how you see your hands when you look at the bar.
+Ver los agarres	See the grips
+Cambiar rango, modo o agarre	Change range, mode or grip
+Palmas hacia adelante, al ancho de hombros	Palms facing forward, shoulder-width apart
+Palmas hacia vos, al ancho de hombros	Palms facing you, shoulder-width apart
+Palmas enfrentadas, en paralelas o asas	Palms facing each other, on parallel handles
+Palmas hacia adelante, bien abiertas	Palms facing forward, wide apart
+La dominada clásica: espalda (dorsales) y antebrazos. Es el agarre de referencia para medir.	The classic pull-up: back (lats) and forearms. It's the reference grip for testing.
+Más bíceps y casi siempre salen 1 a 3 más. El mejor para conseguir la primera dominada.	More biceps, and you usually get 1 to 3 more. The best one for your first pull-up.
+El más amable con hombros y codos. Dificultad intermedia: ideal si algo molesta.	The easiest on shoulders and elbows. Medium difficulty: ideal if something hurts.
+Más difícil y con menos recorrido. Úsalo como variante, no como base: puede cargar el hombro.	Harder, with a shorter range of motion. Use it as a variation, not as your base: it can strain the shoulder.
+Manos un poco más abiertas que los hombros	Hands slightly wider than your shoulders
+Pulgares rodeando la barra	Thumbs wrapped around the bar
+Baja hasta estirar los brazos del todo	Lower until your arms are fully straight
+Manos al ancho de hombros o un poco menos	Hands shoulder-width apart or slightly narrower
+Lleva el pecho hacia la barra	Bring your chest to the bar
+Codos hacia abajo y adelante, sin abrirlos	Elbows down and forward, without flaring them
+Agarra las asas paralelas con las palmas enfrentadas	Grab the parallel handles with your palms facing each other
+Codos pegados al cuerpo al subir	Elbows close to your body on the way up
+Barbilla por encima de las manos	Chin above your hands
+Manos una vez y media el ancho de hombros	Hands one and a half times shoulder width
+Sube sin adelantar la cabeza	Pull up without pushing your head forward
+Si molesta el hombro, vuelve al prono	If your shoulder hurts, go back to overhand
+Las pruebas del reto se hacen siempre con el mismo agarre para que los números se puedan comparar. En las series conviene rotar: reparte la carga en codos y hombros y trabaja la espalda y los brazos desde distintos ángulos. El agarre mixto (una mano de cada forma) no se usa: carga de forma desigual.	The challenge tests are always done with the same grip so the numbers can be compared. In the sets it's worth rotating: it spreads the load on elbows and shoulders and works your back and arms from different angles. The mixed grip (one hand each way) isn't used: it loads you unevenly.
+Las pruebas se hacen siempre con este agarre, para que los números se puedan comparar.	Tests are always done with this grip, so the numbers can be compared.
+Las pruebas se hacen siempre con este agarre, para que los números se puedan comparar. Para la primera dominada, el supino es el que antes sale.	Tests are always done with this grip, so the numbers can be compared. For your first pull-up, underhand is the one that comes first.
+Variar el agarre en las series	Vary the grip in the sets
+Rota entre prono, supino y neutro: reparte la carga en codos y hombros	Rotates between overhand, underhand and neutral: spreads the load on elbows and shoulders
+Tengo agarre neutro	I have a neutral grip
+Paralelas o asas en la barra: suma el neutro a la rotación	Parallel handles on the bar: adds neutral to the rotation
