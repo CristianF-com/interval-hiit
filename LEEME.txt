@@ -356,7 +356,7 @@ VERSIÓN EN AMIGOS Y RESUMEN SEMANAL (v156)
   Sin saltos, Intenso y Core y postura. Días 1–3 con la versión «a», días 4–7 con la progresión «b».
 - La sesión es un w.kind 'coach' con w.m7 = { p, d }. Avanza un día por cada día distinto en que se completa
   (PS 'm7' = { p, since }); no programa nada en el calendario: lo hecho aparece ahí como cualquier sesión.
-- Logros m7a, m7x2, m7p, m7n21, m7row, m7all (a[7] = 1: la voz dice solo «Logro conseguido»).
+- Logros m7a, m7x2, m7p, m7n21, m7row, m7all (a[7] = 1: la voz dice solo «Logro conseguido»; nombres pendientes de grabar en tools/voces/pendientes.txt).
 - Prueba: tools/pruebas/tm7.mjs
 
 AGARRES DE DOMINADAS (agarres.js)
@@ -366,5 +366,5 @@ AGARRES DE DOMINADAS (agarres.js)
 - Reto de dominadas: s.grip = agarre para medir (pruebas siempre con ese; en «Primera dominada» se sugiere supino),
   s.vary = rotar en las series (por defecto sí), s.neu = hay paralelas/asas (suma el neutro a la rotación).
   gripFor(s, día) da el agarre de cada día; se guarda en el log del reto y en el historial (w.grip, y en el título).
-- La voz no dice el agarre (no está grabado): se ve en pantalla.
+- La voz no dice el agarre (no está grabado): se ve en pantalla. Pendiente: tools/voces/pendientes.txt
 - Prueba: tools/pruebas/tagarres.mjs
