@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INHIIT · Laboratorio de animaciones</title>
+<style>
+:root{color-scheme:light;--ink:#202124;--muted:#737373;--accent:#ff6845;--line:#e8e5df;--paper:#fff;--sand:#f4e4c9}
+*{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 22px 54px}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 8px;letter-spacing:-1.2px}.sub{color:var(--muted);margin:0}
+.tag{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:#a3442c;background:#ffede7;border-radius:99px;padding:7px 11px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #3024140a}
+.stage-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.stage-head strong{font-size:14px}.stage-head span{font-size:12px;color:var(--muted)}
+#stage{height:420px;display:grid;place-items:center;background:#fff;overflow:hidden}
+#stage .fig{width:100%;height:100%;max-width:650px;max-height:420px;display:block}
+.controls{padding:17px 18px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:0;border-radius:11px;padding:10px 15px;background:var(--ink);color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#f0efec;color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb49f;outline-offset:2px}
+select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.field{margin-bottom:18px}.field label{display:block;font-size:12px;font-weight:750;color:#65615c;margin-bottom:7px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.side{padding:18px}.side h2{font-size:16px;margin:0 0 12px}.side p{font-size:13px;color:var(--muted);margin:0 0 15px}
+.swatches{display:flex;gap:7px;margin:10px 0 16px}.swatch{width:24px;height:24px;border-radius:50%;border:1px solid #0001}
+.note{font-size:12px;color:#777;background:#faf8f4;padding:12px;border-radius:10px;margin-top:16px}
+.status{font-size:12px;color:#56805c;margin-left:auto}
+@media(max-width:760px){main{padding:20px 12px}.layout{grid-template-columns:1fr}#stage{height:340px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><h1>Laboratorio de animaciones</h1><p class="sub">Prototipo visual del motor SVG de INHIIT · rama de desarrollo</p></div><span class="tag">Preview v1</span></header>
+<div class="layout">
+<section class="panel">
+ <div class="stage-head"><strong id="exercise-title">Flexiones</strong><span>Ilustración 2D · perfil lateral</span></div>
+ <div id="stage" aria-label="Vista previa de la animación"></div>
+ <div class="controls">
+  <div class="row"><button id="play">▶ Reproducir</button><button class="secondary" id="reset">↺ Reiniciar</button><span class="status" id="status">Cargando motor…</span></div>
+  <div style="margin-top:17px"><label for="phase">Postura del ciclo</label><input id="phase" type="range" min="0" max="100" value="0"><div class="range-meta"><span>Inicio</span><span id="phase-value">0%</span><span>Final</span></div></div>
+ </div>
+</section>
+<aside class="panel side">
+ <h2>Ejercicio</h2>
+ <div class="field"><label for="exercise">Seleccionar movimiento</label><select id="exercise">
+  <option value="push_ups">Flexiones</option><option value="plank">Plancha alta</option><option value="mountain_climbers">Escaladores</option><option value="squats">Sentadillas</option><option value="crunches">Abdominales</option>
+ </select></div>
+ <h2>Dirección visual</h2><p>La referencia busca una figura deportiva de perfil, ropa coral y negra, anatomía suave y una colchoneta clara.</p>
+ <div class="swatches"><i class="swatch" style="background:#ff6845"></i><i class="swatch" style="background:#202124"></i><i class="swatch" style="background:#efc5a4"></i><i class="swatch" style="background:#f4e4c9"></i></div>
+ <div class="note"><b>Qué se está probando</b><br>• Paleta y contraste de la figura.<br>• Calza larga hasta los tobillos.<br>• Fondo blanco y colchoneta arena.<br>• Interpolación original del motor.</div>
+ <div class="note"><b>Nota</b><br>Esta página carga el motor real de <code>anim.js</code> desde esta misma rama. No es una animación dibujada aparte.</div>
+</aside>
+</div>
+</main>
+<script src="./anim.js"></script>
+<script>
+(function(){
+ const stage=document.getElementById('stage'),select=document.getElementById('exercise'),play=document.getElementById('play'),reset=document.getElementById('reset'),range=document.getElementById('phase'),phaseValue=document.getElementById('phase-value'),status=document.getElementById('status'),title=document.getElementById('exercise-title');
+ const names={push_ups:'Flexiones',plank:'Plancha alta',mountain_climbers:'Escaladores',squats:'Sentadillas',crunches:'Abdominales'};
+ let instance=null,playing=true,raf=null;
+ function renderStill(){if(!window.Anim)return;stage.innerHTML='';const svg=Anim.still(select.value,Number(range.value)/100);stage.appendChild(svg);phaseValue.textContent=range.value+'%';}
+ function start(){if(!window.Anim){status.textContent='No se pudo cargar anim.js';return;}if(raf)cancelAnimationFrame(raf);stage.innerHTML='';instance=Anim.mount(stage,select.value);playing=true;play.textContent='Ⅱ Pausar';status.textContent='Animación en reproducción';range.disabled=false;}
+ function stop(){if(instance&&instance.svg)Anim.setPaused(stage,true);playing=false;play.textContent='▶ Reproducir';status.textContent='Pausada';}
+ function toggle(){if(!instance||!instance.svg||!instance.svg.isConnected){start();return;}if(playing)stop();else{Anim.setPaused(stage,false);playing=true;play.textContent='Ⅱ Pausar';status.textContent='Animación en reproducción';}}
+ select.addEventListener('change',()=>{title.textContent=names[select.value]||select.value;start();});
+ play.addEventListener('click',toggle);
+ reset.addEventListener('click',()=>{range.value=0;start();phaseValue.textContent='0%';});
+ range.addEventListener('input',()=>{if(instance&&playing)stop();renderStill();});
+ if(window.Anim){status.textContent='Motor cargado';start();}else status.textContent='Error: no se encontró Anim';
+})();
+</script>
+</body></html>
