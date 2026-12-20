@@ -1244,7 +1244,7 @@ const Anim = (() => {
     h += '<ellipse cx="'+f(J.handL[0])+'" cy="'+f(J.handL[1])+'" rx="3.2" ry="1.7" fill="'+skin+'"/>';
     h += '<ellipse cx="'+f(J.handR[0])+'" cy="'+f(J.handR[1])+'" rx="3.4" ry="1.8" fill="'+skin+'"/>';
     // cuello, cara y cabello de perfil: masa negra compacta, orientada hacia la derecha.
-    h += '<path d="' + hHeadSide(J, 1).replace(/stroke="rgba\\(35,27,22,.075\\)" stroke-width=".38"/g, '') + '"/>';
+    h += hHeadSide(J, 1);
     inst.g.innerHTML = h;
   }
 
