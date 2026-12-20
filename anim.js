@@ -1051,10 +1051,12 @@ const Anim = (() => {
   }
 
   /* ---------- dibujo ---------- */
+  // Paleta de ilustración deportiva: camiseta coral, calza negra y piel cálida.
+  // Se mantiene el contraste entre el lado cercano y el lejano para conservar la lectura anatómica.
   const C = {
-    skin: '#e9c2a2', skinD: '#d4a886', skinFar: '#b98f72', shirt: '#ff5a36', shirtFar: '#d9441f',
-    shorts: '#4a5366', shortsFar: '#343a48', shoe: '#f3f4f6', shoeFar: '#c9ccd2', sole: '#ff5a36', soleFar: '#d9441f',
-    hair: '#2a2420', hot: '#ffd23f'
+    skin: '#efc5a4', skinD: '#d9a987', skinFar: '#bd9275', shirt: '#ff6845', shirtFar: '#e65332',
+    shorts: '#202124', shortsFar: '#303135', shoe: '#f7f5f0', shoeFar: '#d8d5cf', sole: '#f3a56f', soleFar: '#d88c5d',
+    hair: '#171719', hot: '#ffd23f'
   };
   // segmentos: [grupo, desde, hasta, radio inicio, radio fin, capa]
   const PARTS = [
@@ -1111,7 +1113,8 @@ const Anim = (() => {
     thighF: [[0, 7.8], [0.3, 7.6], [0.8, 5.8], [1, 5.2]], shinF: [[0, 5], [0.3, 5.6], [1, 3.2]],
     uarmF: [[0, 5], [0.3, 4.8], [1, 3.6]], farmF: [[0, 3.6], [0.3, 3.9], [1, 2.6]],
   };
-  const HPATH = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+  // Contornos discretos y redondeados: dan definición sin convertir la figura en un dibujo de línea.
+  const HPATH = (d, fill) => `<path d="${d}" fill="${fill}" stroke="rgba(35,27,22,.075)" stroke-width=".38" stroke-linejoin="round"/>`;
   // zapatilla de perfil: talón detrás del tobillo, punta redondeada y suela de color
   function hShoe(ank, toe, far, chir = 1) {
     const fd = vnorm(vsub(toe, ank)), up = [fd[1] * chir, -fd[0] * chir];
@@ -1182,7 +1185,13 @@ const Anim = (() => {
     svg.setAttribute('viewBox', a.vb.join(' '));
     svg.setAttribute('class', 'fig');
     svg.setAttribute('aria-hidden', 'true');
-    let html = a.ground ? `<line x1="${a.vb[0] + 4}" y1="2" x2="${a.vb[0] + a.vb[2] - 4}" y2="2" stroke="#2a2e37" stroke-width="3" stroke-linecap="round"/>` : '';
+    // Lienzo claro y colchoneta arena: referencia visual común para todas las posturas.
+    // El suelo queda en y=2; la colchoneta ocupa el margen inferior del viewBox.
+    let html = `<rect x="${a.vb[0]}" y="${a.vb[1]}" width="${a.vb[2]}" height="${a.vb[3]}" fill="#ffffff"/>`;
+    if (a.ground) {
+      html += `<rect x="${a.vb[0] + 4}" y="2" width="${a.vb[2] - 8}" height="${Math.max(0, a.vb[1] + a.vb[3] - 2)}" rx="2.8" fill="#f4e4c9"/>`;
+      html += `<line x1="${a.vb[0] + 4}" y1="2" x2="${a.vb[0] + a.vb[2] - 4}" y2="2" stroke="#e7d2b2" stroke-width="0.8" stroke-linecap="round"/>`;
+    }
     a.trails.forEach(pts => {
       const d = 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
       const i = Math.floor(pts.length * 0.3), q0 = pts[i], q1 = pts[i + 2], ang = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]) * 180 / Math.PI;
