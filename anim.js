@@ -1207,10 +1207,47 @@ const Anim = (() => {
     if (a.v === 't') html = `<rect x="${(a.vb[0] + a.vb[2] * 0.04).toFixed(1)}" y="${(a.vb[1] + a.vb[3] * 0.2).toFixed(1)}" width="${(a.vb[2] * 0.92).toFixed(1)}" height="${(a.vb[3] * 0.6).toFixed(1)}" rx="12" fill="#1d2027" stroke="#2c303a" stroke-width="2"/>` + html;
     if (a.badge && !noBadge) html += badgeSVG(a);
     svg.innerHTML = html + '<g class="body"></g>';
-    const inst = { a, svg, g: svg.querySelector('.body'), shadow: svg.querySelector('.sh'), hot: new Set(HI[zone] || []), t0: performance.now() - Math.random() * 400, speed: 1 };
+    const inst = { id, a, svg, g: svg.querySelector('.body'), shadow: svg.querySelector('.sh'), hot: new Set(HI[zone] || []), t0: performance.now() - Math.random() * 400, speed: 1 };
     draw(inst, performance.now());
     return inst;
   }
+
+  // Render plano de referencia para flexiones: silueta vectorial limpia, sin sombreado muscular.
+  function drawReferencePushup(inst, J) {
+    const f = v => v.toFixed(1), P = (a, b) => [a, b];
+    const limb = (a, b, w0, w1, fill) => {
+      const d = vsub(b, a), n = vnorm([-d[1], d[0]]);
+      const p = [vadd(a, vmul(n, w0)), vadd(b, vmul(n, w1)), vadd(b, vmul(n, -w1)), vadd(a, vmul(n, -w0))];
+      return '<path d="M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z" fill="' + fill + '"/>';
+    };
+    const skin = '#f0a078', coral = '#f45b35', coralLight = '#ff9a70', black = '#252527';
+    let h = '';
+    // pierna lejana y cercana: calza negra continua hasta el tobillo.
+    h += limb(J.hipL, J.kneeL, 5.8, 4.8, '#303033');
+    h += limb(J.kneeL, J.ankleL, 4.8, 3.1, '#303033');
+    h += limb(J.hipR, J.kneeR, 6.2, 4.8, black);
+    h += limb(J.kneeR, J.ankleR, 4.8, 3.0, black);
+    // empeines y puntas visibles, en tono piel.
+    h += limb(J.ankleL, J.toeL, 3.0, 2.3, skin);
+    h += limb(J.ankleR, J.toeR, 3.0, 2.3, skin);
+    // torso coral con cintura ligeramente marcada.
+    const axis = vnorm(vsub(J.sh, J.hip)), n = [-axis[1], axis[0]];
+    const pt = (base, along, across) => vadd(vadd(base, vmul(axis, along)), vmul(n, across));
+    const torso = [pt(J.hip,-5,-7),pt(J.sh,-5,-6),pt(J.sh,5,6),pt(J.hip,6,7)];
+    h += '<path d="M' + torso.map(q=>f(q[0])+' '+f(q[1])).join('L') + 'Z" fill="' + coral + '"/>';
+    // franja lateral clara del top, característica de la referencia.
+    const stripe = [pt(J.hip,-1,-6.7),pt(J.sh,-1,-5.8),pt(J.sh,2,-5.4),pt(J.hip,2,-6.2)];
+    h += '<path d="M' + stripe.map(q=>f(q[0])+' '+f(q[1])).join('L') + 'Z" fill="' + coralLight + '"/>';
+    // brazos por detrás y por delante; brazos finos y sin articulaciones marcadas.
+    h += limb(J.shL, J.elbowL, 3.4, 2.8, skin) + limb(J.elbowL, J.handL, 2.8, 2.4, skin);
+    h += limb(J.shR, J.elbowR, 3.6, 2.9, skin) + limb(J.elbowR, J.handR, 2.9, 2.5, skin);
+    h += '<ellipse cx="'+f(J.handL[0])+'" cy="'+f(J.handL[1])+'" rx="3.2" ry="1.7" fill="'+skin+'"/>';
+    h += '<ellipse cx="'+f(J.handR[0])+'" cy="'+f(J.handR[1])+'" rx="3.4" ry="1.8" fill="'+skin+'"/>';
+    // cuello, cara y cabello de perfil: masa negra compacta, orientada hacia la derecha.
+    h += '<path d="' + hHeadSide(J, 1).replace(/stroke="rgba\\(35,27,22,.075\\)" stroke-width=".38"/g, '') + '"/>';
+    inst.g.innerHTML = h;
+  }
+
   // «Reducir movimiento»: en lugar del movimiento continuo, se muestran las posiciones clave de a una (cada 1,8 s)
   const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function draw(inst, now) {
@@ -1229,6 +1266,7 @@ const Anim = (() => {
       if (pj && dt > 0 && dt < 120) { const al = 1 - Math.exp(-dt / 20); for (const k in J) if (pj[k]) J[k] = [pj[k][0] + (J[k][0] - pj[k][0]) * al, pj[k][1] + (J[k][1] - pj[k][1]) * al]; }
       inst._pj = J; inst._pt = now;
     }
+    if (inst.id && /^pushup(?:_|$)/.test(inst.id) && a.v === 's') { drawReferencePushup(inst, J); return; }
     const arch = a._arch || 0, chir = a._chir || 1;
     // de lado, los perfiles (pantorrilla, glúteo…) van del lado de atrás: si la figura mira al otro lado se invierten
     const LB = (P, Q, A, B, s0, s1, caps) => chir > 0 ? hlimb(P, Q, A, B, s0, s1, caps) : hlimb(P, Q, B, A, s0, s1, caps);
