@@ -1266,7 +1266,7 @@ const Anim = (() => {
       if (pj && dt > 0 && dt < 120) { const al = 1 - Math.exp(-dt / 20); for (const k in J) if (pj[k]) J[k] = [pj[k][0] + (J[k][0] - pj[k][0]) * al, pj[k][1] + (J[k][1] - pj[k][1]) * al]; }
       inst._pj = J; inst._pt = now;
     }
-    if (inst.id && /^pushup(?:_|$)/.test(inst.id) && a.v === 's') { drawReferencePushup(inst, J); return; }
+    if (inst.id && /^pushup(?:_|$)/.test(OLD[inst.id] || inst.id) && a.v === 's') { drawReferencePushup(inst, J); return; }
     const arch = a._arch || 0, chir = a._chir || 1;
     // de lado, los perfiles (pantorrilla, glúteo…) van del lado de atrás: si la figura mira al otro lado se invierten
     const LB = (P, Q, A, B, s0, s1, caps) => chir > 0 ? hlimb(P, Q, A, B, s0, s1, caps) : hlimb(P, Q, B, A, s0, s1, caps);
