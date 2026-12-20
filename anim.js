@@ -1260,9 +1260,15 @@ const Anim = (() => {
       } else if (/^leg/.test(g)) {
         if (p.startsWith('hip')) html += HPATH(side ? LB(P, Q, HP.thighA, HP.thighB) : hlimb(P, Q, HP.thighF, HP.thighF), lg);
         else {
-          const A = side ? HP.shinA : HP.shinF, B = side ? HP.shinB : HP.shinF, wide = l => l.map(([t, w]) => [t, w + 0.5]);
-          html += HPATH(LB(P, Q, A, B), sk) + HPATH(LB(P, Q, wide(A), wide(B), 0, 0.62, false), lg);   // calza hasta media pantorrilla
-          html += `<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="5.3" fill="${lg}"/>`;
+          const A = side ? HP.shinA : HP.shinF, B = side ? HP.shinB : HP.shinF;
+          // Calza larga: el tejido cubre muslo y pantorrilla hasta el tobillo, como en la referencia.
+          // La forma sigue el perfil anatómico de la pierna para que rodillas y gemelos no queden cilíndricos.
+          html += HPATH(LB(P, Q, A, B), lg);
+          html += `<ellipse cx="${f1(P[0])}" cy="${f1(P[1])}" rx="5.2" ry="5.0" fill="${lg}" stroke="rgba(20,20,22,.10)" stroke-width=".35"/>`;
+          // costura lateral muy tenue: ayuda a leer el volumen sin introducir ruido visual.
+          const seam = mixPt(P, Q, 0.58), sd = vnorm(vsub(Q, P)), sn = [-sd[1], sd[0]];
+          const seamA = vadd(seam, vmul(sn, 2.0)), seamB = vadd(seam, vmul(sn, -2.0));
+          html += `<path d="M${f1(seamA[0])} ${f1(seamA[1])}L${f1(seamB[0])} ${f1(seamB[1])}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width=".55" stroke-linecap="round"/>`;
         }
       } else if (/^foot/.test(g)) {
         if (side) html += hShoe(P, Q, far, chir);
