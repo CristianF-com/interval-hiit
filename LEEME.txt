@@ -368,3 +368,16 @@ AGARRES DE DOMINADAS (agarres.js)
   gripFor(s, día) da el agarre de cada día; se guarda en el log del reto y en el historial (w.grip, y en el título).
 - La voz anuncia el agarre al empezar la sesión («Agarre supino.»), grabado en las 6 voces (v202).
 - Prueba: tools/pruebas/tagarres.mjs
+
+AUDITORÍA DE ANIMACIONES (tools/animaudit)
+- audit.mjs revisa todas las plantillas (213) cuadro por cuadro. Además de pies que se despegan/deslizan/invierten,
+  en el motor nuevo busca: se-estira (un segmento más largo de lo que mide), rodilla/codo al revés (de lado),
+  pie-casi-apoya (con la cadera baja, una pierna que cuelga a pocos cm del piso), pie-al-costado-flota (de frente),
+  bajo-el-piso, lados-distintos (de frente, alterna piernas pero no brazos), salto-brusco (discontinuidad entre
+  cuadros, con muestreo fino) y fuera-del-cuadro (partes cortadas por el recuadro).
+- tanimv2.mjs corre la auditoría en cada prueba: cualquier caso nuevo falla. Los casos revisados a ojo y correctos
+  están en REVISADOS (con su motivo).
+- hoja.mjs arma hojas de contactos (cada animación en 8 momentos) para revisarlas a ojo:
+    node tools/animaudit/hoja.mjs /tmp/hoja todas          (todas)
+    node tools/animaudit/hoja.mjs /tmp/hoja salida.json    (solo las que marcó audit.mjs)
+  Cada vez que se cambia el motor de animaciones: correr audit.mjs, revisar las hojas y corregir antes de publicar.

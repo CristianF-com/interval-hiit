@@ -490,10 +490,34 @@ const Anim = (() => {
     const dnR = m(up, { tR: 10, sR: 4, kTR: 0.1, tL: -4, sL: 0, kSL: -0.14, pL: -180 });
     return k([up, dnL, up, dnR], 4400);
   };
+  // (v2) zancada con giro de frente: la misma estocada arrodillada que lunge_front, con las manos al pecho y el giro
+  T2.lunge_twist_front = () => {
+    const arms = { uL: 30, fL: 40, uR: -30, fR: -40, kAL: 0.5, kAR: 0.5 };
+    const up = m(F0, arms);
+    const dnL = m(up, { tL: -10, sL: -4, kTL: 0.1, tR: 4, sR: 0, kSR: -0.14, pR: 180 });
+    const twL = m(dnL, { sw: 3.5, uR: 78, fR: 96, uL: 36, fL: 104, hd: 8, kAL: 1, kAR: 1 });
+    const dnR = m(up, { tR: 10, sR: 4, kTR: 0.1, tL: -4, sL: 0, kSL: -0.14, pL: -180 });
+    const twR = m(dnR, { sw: 3.5, uL: -78, fL: -96, uR: -36, fR: -104, hd: -8, kAL: 1, kAR: 1 });
+    return k([up, dnL, twL, twL, dnL, up, dnR, twR, twR, dnR], 5600);
+  };
+  // (v2) estocada cruzada de frente: la pierna de atrás cruza por detrás y baja hasta casi apoyar la rodilla
+  // (la pierna se va hacia atrás escorzada y del pie solo asoma el talón); la de adelante dobla con la rodilla
+  // hacia la cámara (muslo escorzado)
+  T2.curtsy = () => k([m(F0, { uL: 30, fL: 140, uR: -30, fR: -140, kAL: 0.6, kAR: 0.6 }),
+    m(F0, { tL: -4, sL: 4, kTL: 0.12, tR: -15, sR: -10, kSR: -0.12, pR: 180, uL: 30, fL: 140, uR: -30, fR: -140, kAL: 0.6, kAR: 0.6 })], 2400, { anchor: 'ankleL' });
+  // (v2) sentadilla con codo a la rodilla: manos detrás de la cabeza; el codo de adelante baja a la rodilla que sube
+  // y el de atrás queda doblado hacia la cabeza (antes el antebrazo de atrás se doblaba al revés)
+  T2.squat_twist = () => k([m(SQ, { uL: 150, fL: 262, uR: 150, fR: 262 }), m(KNEE_R, { uL: 130, fL: 250, uR: 60, fR: 150 })], 2000);
+  // (v2) jumping jacks sin salto: el pie sale al costado y toca el piso (la pierna de apoyo se flexiona un poco para
+  // bajar la cadera: con la otra estirada en diagonal, el pie quedaba flotando)
+  T2.jacks_step = () => k([F0, m(F0, { tR: 24, sR: 24, kTL: 0.8, uL: -150, fL: -170, uR: 150, fR: 170 }), F0, m(F0, { tL: -24, sL: -24, kTR: 0.8, uL: -150, fL: -170, uR: 150, fR: 170 })], 2400);
+  // (v2) a una pierna tocando el pie: tronco y pierna de atrás en línea casi horizontal (en T), la rodilla de apoyo
+  // se flexiona para que las manos bajen hacia el pie (antes el tronco quedaba cabeza abajo y la pierna vertical)
+  T2.reach = () => k([S0, m(S0, { tR: -12, sR: -50, pR: 70 }), m(S0, { t: 80, hd: -12, tL: 26, sL: -16, tR: -100, sR: -100, pR: -20, uL: 14, fL: 18, uR: 6, fR: 12 }), m(S0, { tR: -12, sR: -50, pR: 70 })], 3400, { anchor: 'ankleL' });
   // rodillas al pecho de frente: la rodilla que sube se acerca a la cámara (muslo escorzado) y los brazos acompañan
   T2.high_knees_front = () => k([
-    air(m(F0, { tR: 4, kLR: 0.3, kSR: 3.3, sR: 2, tL: -6, uL: -20, fL: -150, kAL: 0.75, uR: 25, fR: 10 }), 6),
-    air(m(F0, { tL: -4, kLL: 0.3, kSL: 3.3, sL: -2, tR: 6, uR: 20, fR: 150, kAR: 0.75, uL: -25, fL: -10 }), 6)], 650);
+    air(m(F0, { tR: 4, kTR: 0.3, sR: 2, tL: -6, uL: -20, fL: -150, kAL: 0.75, uR: 25, fR: 10 }), 6),   // kTR: solo el muslo se escorza
+    air(m(F0, { tL: -4, kTL: 0.3, sL: -2, tR: 6, uR: 20, fR: 150, kAR: 0.75, uL: -25, fL: -10 }), 6)], 650);
   T.jump_turn_small = () => k([SQH, air(m(S0, { uL: 60, fL: 40, uR: 64, fR: 44 }), 20), m(SQH, { t: 200, uL: -92, fL: -92, uR: -98, fR: -98, tL: -45, sL: 18, tR: -48, sR: 15, pL: -90, pR: -90 }), air(m(S0, { uL: -60, fL: -40, uR: -64, fR: -44, pL: -90, pR: -90 }), 20)], 2000, { noFix: true });
   // tijera alterna: zancadas cortas con saltito rápido
   const LUNGE_S = m(S0, { t: 176, tL: 68, sL: -10, tR: -22, sR: -78, pR: 22, uL: 30, fL: 60, uR: -20, fR: 0 });
@@ -660,11 +684,11 @@ const Anim = (() => {
     });
     const anim = { id, v: keys[0].v, face: !!tpl.face, keys, ms: tpl.ms, props: tpl.props || [], open: !!tpl.open, ground: tpl.ground !== false, anchorY: tpl.anchorY, badge: tpl.badge, hands: tpl.hands != null ? !!tpl.hands : !!keys[0].sup && /^(hand|elbow)/.test(anchor), armsBack: !!tpl.armsBack, db: tpl.db, dbGrip: tpl.dbGrip || null, legsFront: !!tpl.legsFront, armsFront: !!tpl.armsFront, farShade: !!tpl.farShade, noFix: !!tpl.noFix };
     // encuadre: recorre el ciclo y calcula la caja que ocupa
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let i = 0; i < 48; i++) {
       const J = pose(anim, i / 48);
-      for (const k in J) { x0 = Math.min(x0, J[k][0]); x1 = Math.max(x1, J[k][0]); y0 = Math.min(y0, J[k][1]); }
-      y0 = Math.min(y0, J.head[1] - LEN.head);
+      for (const k in J) { x0 = Math.min(x0, J[k][0]); x1 = Math.max(x1, J[k][0]); y0 = Math.min(y0, J[k][1]); y1 = Math.max(y1, J[k][1]); }
+      y0 = Math.min(y0, J.head[1] - LEN.head); y1 = Math.max(y1, J.head[1] + LEN.head);
     }
     // trayectoria de una articulación con flecha de dirección
     anim.trails = (tpl.trail || []).map(jn => {
@@ -683,6 +707,9 @@ const Anim = (() => {
     });
     const pad = 14, w = x1 - x0, h = 0 - y0, side = Math.max(w, h, 120) + pad * 2;
     anim.vb = [(x0 + x1) / 2 - side / 2, 10 - side, side, side];
+    // (v2) desde arriba no hay piso abajo: las piernas también se mueven hacia abajo y quedaban cortadas;
+    // el encuadre abarca todo y queda centrado en vertical
+    if (!CLASSIC && anim.v === 't') { const s2 = Math.max(w, y1 - y0, 120) + pad * 2; anim.vb = [(x0 + x1) / 2 - s2 / 2, (y0 + y1) / 2 - s2 / 2, s2, s2]; }
     return anim;
   }
   function pose(anim, phase) {
@@ -733,7 +760,10 @@ const Anim = (() => {
       const r = nrmA(p['p' + sd] - p['s' + sd] - 90);
       if (r > 42) p['p' + sd] -= r - 42; else if (r < -105) p['p' + sd] += -105 - r;
     }
-    if (anim.lag == null) anim.lag = !anim.open && anim.keys.length > 1 && !anim.hands && !anim.keys.some(q => q.sup);
+    // (los brazos van apenas detrás del cuerpo; no cuando alguna mano se apoya en el piso: la mano llegaba retrasada
+    // justo cuando el apoyo la fija en el suelo y saltaba de golpe)
+    if (anim.lag == null) anim.lag = !anim.open && anim.keys.length > 1 && !anim.hands && !anim.keys.some(q => q.sup)
+      && (CLASSIC || !keyWorlds(anim).some(K => K.handL[1] > -9 || K.handR[1] > -9));
     if (anim.lag) Object.assign(p, blendAt(anim, timing(anim, phase - 0.035), LAG_KEYS));
     return p;
   }
@@ -800,7 +830,9 @@ const Anim = (() => {
         // tiempos (en unidades de peso) desde el comienzo del tramo de impulso
         const segsIn = [s0, ...run], T = [], H = [];
         let acc = 0; segsIn.forEach(sg => { T.push(acc); acc += w[sg % segs]; });
-        const t0 = w[s0] * 0.5, t1 = acc + w[run[run.length - 1] % segs] * 0.62;
+        // aterriza al 62 % del último tramo (el que va de la última postura en el aire a la del suelo), no después:
+        // si no, al empezar el tramo siguiente la figura seguía en el aire y caía de golpe
+        const t0 = w[s0] * 0.5, t1 = acc - w[run[run.length - 1] % segs] * 0.38;
         let pk = run[0], tp = T[1]; run.forEach((q, ix) => { if ((K[q].air || 0) > (K[pk].air || 0)) { pk = q; tp = T[ix + 1]; } });
         // la parábola es de la cadera (el centro del cuerpo): al recoger las piernas suben los pies, no todo el cuerpo
         const KW = keyWorlds(anim), legExt = q => lowest(KW[q]) - KW[q].hip[1], ext0 = legExt(run[0]);
@@ -931,7 +963,9 @@ const Anim = (() => {
       // free: en esa postura las manos/pies se mueven por el aire (no se arrastran por el suelo)
       if (!ga || !gb || a.free || b.free) {
         if (ch[3] && dxk > 22 && Math.abs(Ja[e][1] - Jb[e][1]) < dxk * 0.6 && anim.ground && (p.air || 0) < 0.5) {
-          const need = Math.max(J[e][1] + 3.8, J[ch[3]][1] + 3.4) + 3 + 6 * Math.sin(Math.PI * t);
+          // despeje del pie durante el paso: nulo al principio y al final (el pie sale y llega apoyado); antes arrancaba
+          // con 3 de golpe y la rodilla daba un tirón al cambiar de tramo
+          const sw = Math.sin(Math.PI * t), need = Math.max(J[e][1] + 3.8, J[ch[3]][1] + 3.4) + (3 + 6 * sw) * Math.min(1, 4 * sw);
           if (need > 0 && need < 30) {
             const r = ik(J[ch[0]], J[ch[1]], J[e], [J[e][0], J[e][1] - need], prefer(ch));
             if (r) { const off = [J[ch[3]][0] - J[e][0], J[ch[3]][1] - J[e][1]]; J[ch[3]] = [r[1][0] + off[0], r[1][1] + off[1]]; J[ch[1]] = r[0]; J[e] = r[1]; }

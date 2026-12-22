@@ -9,6 +9,17 @@ ok(!iss(v2, 'brazo-detras-del-tronco').length, 'brazos que cruzan por delante no
 ok(!iss(v2, 'pie-flota').length, 'ningún pie plano flotando cerca del suelo (puente, gato-vaca…) ' + iss(v2, 'pie-flota').join(' '));
 const lift = iss(v2, 'pie-despega'), slide = iss(v2, 'pie-desliza');
 ok(lift.length + slide.length <= 4, `pies apoyados casi sin despegarse ni deslizarse (${lift.length + slide.length}): ${[...lift, ...slide].join(' ')}`);
+// reglas del motor nuevo (ver tools/animaudit/audit.mjs). Revisados a ojo y correctos (con su motivo):
+const REVISADOS = {
+  'codo-al-reves': { 'flat_out_burpees:L': 'el brazo pasa de debajo del cuerpo a estirarse al frente con el codo muy doblado', 'flat_out_burpees:R': '', 'flat_out_burpee_tuck_jumps:L': '', 'flat_out_burpee_tuck_jumps:R': '',
+    'superman_pull:L': 'tirón en W: codos muy doblados hacia atrás', 'superman_pull:R': '' },
+  'pie-casi-apoya': { 'high_side_plank:L': 'pierna de arriba de la plancha lateral', 'mod_high_side_plank:L': '', 'low_side_plank_twists:L': '', 'side_star_plank:L': '', 'fire_hydrant:R': 'pierna levantada a propósito' },
+  'salto-brusco': { 'inchworms:kneeL': 'tirón leve de la rodilla casi recta al pararse (conocido)', 'inchworm_tuck_jumps:kneeL': '' },
+};
+for (const k of ['se-estira', 'rodilla-al-reves', 'codo-al-reves', 'pie-casi-apoya', 'bajo-el-piso', 'lados-distintos', 'salto-brusco', 'pie-al-costado-flota', 'fuera-del-cuadro']) {
+  const nuevos = v2.out.flatMap(x => (x.issues || []).filter(i => i.k === k).map(i => x.id + (i.sd ? ':' + i.sd : '') + '=' + i.v)).filter(s => !((REVISADOS[k] || {})[s.split('=')[0]] != null));
+  ok(!nuevos.length, `auditoría «${k}»: sin casos nuevos ${nuevos.join(' ')}`);
+}
 ok(iss(cl).length > 20, `la versión clásica sigue disponible tal cual (${iss(cl).length} avisos, como antes)`);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'es-AR' });
