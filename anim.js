@@ -18,7 +18,7 @@ const Anim = (() => {
   const S0 = { v: 's', t: 180, hd: 0, uL: -6, fL: -2, uR: 6, fR: 14, tL: -2, sL: -2, tR: 2, sR: 2, pL: 90, pR: 90 };
   // de pie, vista frontal. L = izquierda de la pantalla
   const F0 = { v: 'f', t: 180, hd: 0, uL: -14, fL: -8, uR: 14, fR: 8, tL: -6, sL: -4, tR: 6, sR: 4, pL: -90, pR: 90 };
-  const swapS = p => m(p, { supL: p.supL === 'L' ? 'R' : p.supL === 'R' ? 'L' : p.supL, kAL: p.kAR, kAR: p.kAL, kLL: p.kLR, kLR: p.kLL, kSL: p.kSR, kSR: p.kSL, uL: p.uR, fL: p.fR, uR: p.uL, fR: p.fL, tL: p.tR, sL: p.sR, tR: p.tL, sR: p.sL, pL: p.pR, pR: p.pL });
+  const swapS = p => m(p, { supL: p.supL === 'L' ? 'R' : p.supL === 'R' ? 'L' : p.supL, kAL: p.kAR, kAR: p.kAL, kLL: p.kLR, kLR: p.kLL, kTL: p.kTR, kTR: p.kTL, kSL: p.kSR, kSR: p.kSL, uL: p.uR, fL: p.fR, uR: p.uL, fR: p.fL, tL: p.tR, sL: p.sR, tR: p.tL, sR: p.sL, pL: p.pR, pR: p.pL });
   const mirF = p => m(p, { uL: -p.uR, fL: -p.fR, uR: -p.uL, fR: -p.fL, tL: -p.tR, sL: -p.sR, tR: -p.tL, sR: -p.sL, pL: -p.pR, pR: -p.pL, t: 360 - p.t, dx: -(p.dx || 0) });
   const air = (p, a = 20) => m(p, { air: a });
   const ARMS_UP = { uL: 172, fL: 176, uR: 178, fR: 184 };
@@ -482,8 +482,12 @@ const Anim = (() => {
   T2.squat_jump_front = () => k([m(F_SQ, { uL: -40, fL: -30, uR: 40, fR: 30 }), air(m(F0, { uL: 160, fL: 170, uR: -160, fR: -170 }), 26)], 1400);
   T2.lunge_front = () => {
     const up = m(F0, { uL: -20, fL: -10, uR: 20, fR: 10 });
-    // kLL escala muslo y pierna: para acortar solo el muslo (rodilla hacia la cámara) la pierna se compensa con kSL = 1/kLL
-    const dnL = m(up, { tL: -10, sL: -4, kLL: 0.42, kSL: 2.38, tR: 8, sR: 4, kLR: 0.9, kSR: 0.33 }), dnR = m(up, { tR: 10, sR: 4, kLR: 0.42, kSR: 2.38, tL: -8, sL: -4, kLL: 0.9, kSL: 0.33 });
+    // pierna de adelante: muslo casi horizontal hacia la cámara (kTL escorza solo el muslo) y la pierna vertical.
+    // Pierna de atrás: arrodillada; el muslo baja vertical hasta que la rodilla casi toca el piso y la pierna se va
+    // hacia atrás (kSR negativo: escorzada, el tobillo queda apenas arriba de la rodilla); de ese pie solo asoma
+    // el talón por detrás de la rodilla (punta hacia arriba: se dibuja detrás de las piernas)
+    const dnL = m(up, { tL: -10, sL: -4, kTL: 0.1, tR: 4, sR: 0, kSR: -0.14, pR: 180 });
+    const dnR = m(up, { tR: 10, sR: 4, kTR: 0.1, tL: -4, sL: 0, kSL: -0.14, pL: -180 });
     return k([up, dnL, up, dnR], 4400);
   };
   // rodillas al pecho de frente: la rodilla que sube se acerca a la cámara (muslo escorzado) y los brazos acompañan
@@ -570,7 +574,7 @@ const Anim = (() => {
   /* ---------- cinemática ---------- */
   const NUM = ['arch', 't', 'hd', 'uL', 'fL', 'uR', 'fR', 'tL', 'sL', 'tR', 'sR', 'pL', 'pR', 'air', 'dx'];
   // escalas de escorzo (1 = longitud normal): torso, brazos, piernas y espinillas por lado
-  const SC = ['kT', 'kAL', 'kAR', 'kUL', 'kUR', 'kLL', 'kLR', 'kSL', 'kSR', 'mx'];
+  const SC = ['kT', 'kAL', 'kAR', 'kUL', 'kUR', 'kLL', 'kLR', 'kTL', 'kTR', 'kSL', 'kSR', 'mx'];   // kTL/kTR: solo el muslo
   const sc = (p, k) => p[k] == null ? 1 : p[k];
   const wid = (p, k) => p[k] != null ? p[k] : p.v === 's' ? 0 : (k === 'sw' ? 8 : 6);
   function fk(p) {
@@ -585,8 +589,8 @@ const Anim = (() => {
     J.hipL = add(J.hip, p.t + side, wid(p, 'hw')); J.hipR = add(J.hip, p.t - side, wid(p, 'hw'));
     J.elbowL = add(J.shL, p.uL, LEN.ua * sc(p, 'kAL') * sc(p, 'kUL')); J.handL = add(J.elbowL, p.fL, LEN.fa * sc(p, 'kAL'));
     J.elbowR = add(J.shR, p.uR, LEN.ua * sc(p, 'kAR') * sc(p, 'kUR')); J.handR = add(J.elbowR, p.fR, LEN.fa * sc(p, 'kAR'));
-    J.kneeL = add(J.hipL, p.tL, LEN.th * sc(p, 'kLL')); J.ankleL = add(J.kneeL, p.sL, LEN.sh * sc(p, 'kLL') * sc(p, 'kSL'));
-    J.kneeR = add(J.hipR, p.tR, LEN.th * sc(p, 'kLR')); J.ankleR = add(J.kneeR, p.sR, LEN.sh * sc(p, 'kLR') * sc(p, 'kSR'));
+    J.kneeL = add(J.hipL, p.tL, LEN.th * sc(p, 'kLL') * sc(p, 'kTL')); J.ankleL = add(J.kneeL, p.sL, LEN.sh * sc(p, 'kLL') * sc(p, 'kSL'));
+    J.kneeR = add(J.hipR, p.tR, LEN.th * sc(p, 'kLR') * sc(p, 'kTR')); J.ankleR = add(J.kneeR, p.sR, LEN.sh * sc(p, 'kLR') * sc(p, 'kSR'));
     const flat = p.v === 'f' || p.v === 't';
     const fl = a => flat ? 6 + (p.v === 'f' ? 5 * Math.max(0, Math.cos(a * R)) : 0) : LEN.ft;
     J.toeL = add(J.ankleL, p.pL, fl(p.pL)); J.toeR = add(J.ankleR, p.pR, fl(p.pR));
@@ -1310,16 +1314,20 @@ const Anim = (() => {
     const crossR = !side && (() => { const lo = Math.min(J.shL[0], J.shR[0]) + 2, hi = Math.max(J.shL[0], J.shR[0]) - 2, h = J.handR, e = J.elbowR;
       return ((h[0] > lo && h[0] < hi) || (e[0] > lo && e[0] < hi)) && h[1] > J.sh[1] - 4 && h[1] < J.hip[1] + 6; })();
     const rBehind = !CLASSIC && !side && !a.armsFront && !a.armsBack && !(top ? false : crossR);
+    // (v2) de frente, un pie con la punta hacia arriba es el talón de una pierna que va hacia atrás (estocada
+    // arrodillada): se dibuja detrás de todo, asomando por detrás de la rodilla
+    const footBack = x => !CLASSIC && a.v === 'f' && /^foot/.test(x[0]) && J['toe' + x[0].slice(-1)][1] < J['ankle' + x[0].slice(-1)][1] - 2;
+    PARTS.filter(footBack).forEach(pt => paint(pt, false));
     if (rBehind) PARTS.filter(x => x[5] === 'near' && arm(x)).forEach(pt => paint(pt, false));
     if (a.armsBack) PARTS.filter(arm).forEach(pt => paint(pt, false));
     const legP = x => /^(leg|foot)/.test(x[0]);
-    PARTS.filter(x => x[5] === 'far' && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
+    PARTS.filter(x => x[5] === 'far' && !footBack(x) && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
     PARTS.filter(x => x[5] === 'mid').forEach(pt => paint(pt, false));
     if (armsFront) PARTS.filter(x => x[5] === 'far' && arm(x)).forEach(pt => paint(pt, false));
     // cabeza (con el cuello): de perfil, de frente o desde arriba
     html += side ? hHeadSide(J, chir) : top ? hHeadTop(J, a.face) : hHeadFront(J);
-    if (a.legsFront) PARTS.filter(x => x[5] === 'far' && legP(x)).forEach(pt => paint(pt, false));
-    PARTS.filter(x => x[5] === 'near' && !((a.armsBack || rBehind) && arm(x))).forEach(pt => paint(pt, false));
+    if (a.legsFront) PARTS.filter(x => x[5] === 'far' && legP(x) && !footBack(x)).forEach(pt => paint(pt, false));
+    PARTS.filter(x => x[5] === 'near' && !footBack(x) && !((a.armsBack || rBehind) && arm(x))).forEach(pt => paint(pt, false));
     inst.g.innerHTML = html;
     if (a.badge && inst.bdg !== null) animBadge(inst, el / ms);
     if (inst.shadow) {

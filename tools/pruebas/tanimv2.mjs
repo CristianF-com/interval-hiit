@@ -18,6 +18,10 @@ await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
 const views = () => p.evaluate(() => { const d = document.createElement('div'); document.body.appendChild(d); Anim.mount(d, 'squats'); const n = d.querySelectorAll('svg').length; d.remove(); return n; });
 ok(!(await p.evaluate(() => Anim.isClassic())) && (await views()) >= 2, 'por defecto: motor nuevo, sentadillas de lado y de frente');
+// estocada de frente: abajo, la rodilla de atrás casi toca el piso (arrodillada) y su pie no queda colgando hacia adelante
+const lu = await p.evaluate(() => [0.25, 0.75].map(ph => { const J = Anim._dev.pose2(Anim._dev.get('backward_lunges__b'), ph), back = ph < 0.5 ? 'R' : 'L', front = back === 'R' ? 'L' : 'R';
+  const floor = Math.max(J['ankle' + front][1], J['toe' + front][1]); return { knee: floor - J['knee' + back][1], heelUp: J['toe' + back][1] < J['ankle' + back][1] }; }));
+ok(lu.every(x => x.knee < 6 && x.heelUp), 'estocada de frente: la rodilla de atrás llega al piso y del pie solo asoma el talón ' + JSON.stringify(lu));
 // salto del burpee: poco tiempo en el aire y la bajada más rápida que la subida (antes quedaba flotando)
 const jmp = await p.evaluate(() => { const r = {}; for (const cl of [true, false]) { Anim.setClassic(cl); const { get, pose2 } = Anim._dev; const a = get('6_count_burpees'), N = 400; let air = 0, up = 0, dn = 0, top = -1, ti = 0;
   const hs = []; for (let i = 0; i < N; i++) { const J = pose2(a, i / N); const f = -Math.max(J.ankleL[1] + 3.8, J.toeL[1] + 3.4, J.ankleR[1] + 3.8, J.toeR[1] + 3.4); hs.push(f); if (f > 3) air++; if (f > top) { top = f; ti = i; } }
