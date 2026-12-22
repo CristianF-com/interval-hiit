@@ -16,7 +16,7 @@ const REVISADOS = {
   'pie-casi-apoya': { 'high_side_plank:L': 'pierna de arriba de la plancha lateral', 'mod_high_side_plank:L': '', 'low_side_plank_twists:L': '', 'side_star_plank:L': '', 'fire_hydrant:R': 'pierna levantada a propósito' },
   'salto-brusco': { 'inchworms:kneeL': 'tirón leve de la rodilla casi recta al pararse (conocido)', 'inchworm_tuck_jumps:kneeL': '' },
 };
-for (const k of ['se-estira', 'rodilla-al-reves', 'codo-al-reves', 'pie-casi-apoya', 'bajo-el-piso', 'lados-distintos', 'salto-brusco', 'pie-al-costado-flota', 'fuera-del-cuadro']) {
+for (const k of ['se-estira', 'rodilla-al-reves', 'codo-al-reves', 'pie-casi-apoya', 'bajo-el-piso', 'lados-distintos', 'salto-brusco', 'pie-al-costado-flota', 'fuera-del-cuadro', 'pie-torcido']) {
   const nuevos = v2.out.flatMap(x => (x.issues || []).filter(i => i.k === k).map(i => x.id + (i.sd ? ':' + i.sd : '') + '=' + i.v)).filter(s => !((REVISADOS[k] || {})[s.split('=')[0]] != null));
   ok(!nuevos.length, `auditoría «${k}»: sin casos nuevos ${nuevos.join(' ')}`);
 }
@@ -29,6 +29,15 @@ await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
 await p.fill('#ob-name', 'Cris'); await p.click('#ob-go'); await p.waitForTimeout(400);
 const views = () => p.evaluate(() => { const d = document.createElement('div'); document.body.appendChild(d); Anim.mount(d, 'squats'); const n = d.querySelectorAll('svg').length; d.remove(); return n; });
 ok(!(await p.evaluate(() => Anim.isClassic())) && (await views()) >= 2, 'por defecto: motor nuevo, sentadillas de lado y de frente');
+// de frente, la remera tapa el arranque de las dos piernas (la derecha antes quedaba encima aunque estuviera atrás)
+const hem = await p.evaluate(() => ['backward_lunges__b', 'squats__b', 'jumping_jacks'].map(id => [0.25, 0.75].map(ph => {
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;width:600px;height:600px;z-index:99999;background:#000'; document.body.appendChild(box);
+  const s = Anim.still(id, ph); s.style.cssText = 'width:100%;height:100%'; box.appendChild(s);
+  const fig = s.querySelector('svg.fig') || s, J = Anim._dev.pose2(Anim._dev.get(id), ph), at = (x, y) => { const pt = fig.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(fig.getScreenCTM()); const el = document.elementFromPoint(q.x, q.y); return el && el.getAttribute('fill'); };
+  const shirt = at((J.hip[0] + J.sh[0]) / 2, (J.hip[1] + J.sh[1]) / 2), u = [J.sh[0] - J.hip[0], J.sh[1] - J.hip[1]], L = Math.hypot(u[0], u[1]);
+  const r = ['L', 'R'].map(sd => [5, 9].every(k2 => at(J['hip' + sd][0] + u[0] / L * k2, J['hip' + sd][1] + u[1] / L * k2) === shirt));
+  box.remove(); return id + '@' + ph + ':' + r.join('/'); })).flat());
+ok(hem.every(x => !/false/.test(x)), 'de frente, la remera tapa el arranque de las dos piernas ' + hem.filter(x => /false/.test(x)).join(' '));
 // estocada de frente: abajo, la rodilla de atrás casi toca el piso (arrodillada) y su pie no queda colgando hacia adelante
 const lu = await p.evaluate(() => [0.25, 0.75].map(ph => { const J = Anim._dev.pose2(Anim._dev.get('backward_lunges__b'), ph), back = ph < 0.5 ? 'R' : 'L', front = back === 'R' ? 'L' : 'R';
   const floor = Math.max(J['ankle' + front][1], J['toe' + front][1]); return { knee: floor - J['knee' + back][1], heelUp: J['toe' + back][1] < J['ankle' + back][1] }; }));

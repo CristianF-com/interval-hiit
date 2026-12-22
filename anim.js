@@ -488,7 +488,14 @@ const Anim = (() => {
     // el talón por detrás de la rodilla (punta hacia arriba: se dibuja detrás de las piernas)
     const dnL = m(up, { tL: -10, sL: -4, kTL: 0.1, tR: 4, sR: 0, kSR: -0.14, pR: 180 });
     const dnR = m(up, { tR: 10, sR: 4, kTR: 0.1, tL: -4, sL: 0, kSL: -0.14, pL: -180 });
-    return k([up, dnL, up, dnR], 4400);
+    // a mitad de camino el pie que va atrás sigue derecho (de frente); gira para mostrar el talón recién al final,
+    // ya escondido detrás de la rodilla (si giraba todo el trayecto se veía en diagonal, como torcido)
+    const half = (d, sd) => m(up, { ['t' + sd]: d['t' + sd] * 0.5, ['s' + sd]: d['s' + sd] * 0.5, ['kS' + sd]: 0.45, ['p' + sd]: up['p' + sd] });
+    const midL = m(half(dnL, 'R'), { tL: -6, sL: -2, kTL: 0.55 }), midR = m(half(dnR, 'L'), { tR: 6, sR: 2, kTR: 0.55 });
+    // casi abajo: la rodilla ya llegó y el tobillo queda detrás de ella, el pie todavía derecho; el giro al talón
+    // ocurre recién ahí, tapado por la rodilla
+    const preL = m(dnL, { kSR: -0.04, pR: up.pR }), preR = m(dnR, { kSL: -0.04, pL: up.pL });
+    return k([up, midL, preL, dnL, preL, midL, up, midR, preR, dnR, preR, midR], 4800);
   };
   // (v2) zancada con giro de frente: la misma estocada arrodillada que lunge_front, con las manos al pecho y el giro
   T2.lunge_twist_front = () => {
@@ -498,13 +505,19 @@ const Anim = (() => {
     const twL = m(dnL, { sw: 3.5, uR: 78, fR: 96, uL: 36, fL: 104, hd: 8, kAL: 1, kAR: 1 });
     const dnR = m(up, { tR: 10, sR: 4, kTR: 0.1, tL: -4, sL: 0, kSL: -0.14, pL: -180 });
     const twR = m(dnR, { sw: 3.5, uL: -78, fL: -96, uR: -36, fR: -104, hd: -8, kAL: 1, kAR: 1 });
-    return k([up, dnL, twL, twL, dnL, up, dnR, twR, twR, dnR], 5600);
+    // el pie de atrás va derecho y gira al talón recién tapado por la rodilla (como en lunge_front)
+    const midL = m(up, { tR: 2, kSR: 0.45, tL: -6, sL: -2, kTL: 0.55 }), midR = m(up, { tL: -2, kSL: 0.45, tR: 6, sR: 2, kTR: 0.55 });
+    const preL = m(dnL, { kSR: -0.04, pR: up.pR }), preR = m(dnR, { kSL: -0.04, pL: up.pL });
+    return k([up, midL, preL, dnL, twL, twL, dnL, preL, midL, up, midR, preR, dnR, twR, twR, dnR, preR, midR], 6400);
   };
   // (v2) estocada cruzada de frente: la pierna de atrás cruza por detrás y baja hasta casi apoyar la rodilla
   // (la pierna se va hacia atrás escorzada y del pie solo asoma el talón); la de adelante dobla con la rodilla
   // hacia la cámara (muslo escorzado)
-  T2.curtsy = () => k([m(F0, { uL: 30, fL: 140, uR: -30, fR: -140, kAL: 0.6, kAR: 0.6 }),
-    m(F0, { tL: -4, sL: 4, kTL: 0.12, tR: -15, sR: -10, kSR: -0.12, pR: 180, uL: 30, fL: 140, uR: -30, fR: -140, kAL: 0.6, kAR: 0.6 })], 2400, { anchor: 'ankleL' });
+  T2.curtsy = () => { const A = { uL: 30, fL: 140, uR: -30, fR: -140, kAL: 0.6, kAR: 0.6 }, up = m(F0, A);
+    const dn = m(F0, { tL: -4, sL: 4, kTL: 0.12, tR: -15, sR: -10, kSR: -0.12, pR: 180, ...A });
+    // el pie que cruza atrás va derecho y gira al talón recién tapado por la otra pierna
+    const mid = m(up, { tL: -3, sL: 2, kTL: 0.55, tR: -8, sR: -5, kSR: 0.45 }), pre = m(dn, { kSR: -0.03, pR: up.pR });
+    return k([up, mid, pre, dn, pre, mid], 3000, { anchor: 'ankleL' }); };
   // (v2) sentadilla con codo a la rodilla: manos detrás de la cabeza; el codo de adelante baja a la rodilla que sube
   // y el de atrás queda doblado hacia la cabeza (antes el antebrazo de atrás se doblaba al revés)
   T2.squat_twist = () => k([m(SQ, { uL: 150, fL: 262, uR: 150, fR: 262 }), m(KNEE_R, { uL: 130, fL: 250, uR: 60, fR: 150 })], 2000);
@@ -1355,13 +1368,23 @@ const Anim = (() => {
     if (rBehind) PARTS.filter(x => x[5] === 'near' && arm(x)).forEach(pt => paint(pt, false));
     if (a.armsBack) PARTS.filter(arm).forEach(pt => paint(pt, false));
     const legP = x => /^(leg|foot)/.test(x[0]);
-    PARTS.filter(x => x[5] === 'far' && !footBack(x) && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
+    // (v2) de frente, cada pierna según dónde está y no según el lado: con el muslo a lo largo (de pie, arrodillada
+    // atrás, abierta al costado) va debajo de la remera; con el muslo escorzado (la rodilla viene hacia la cámara)
+    // va delante. Antes la derecha siempre se dibujaba encima de la remera, aunque estuviera atrás
+    const frontLegs = !CLASSIC && a.v === 'f' && !a.legsFront;
+    const legFwd = x => { const sd = x[0].slice(-1); return Math.hypot(J['knee' + sd][0] - J['hip' + sd][0], J['knee' + sd][1] - J['hip' + sd][1]) < 0.7 * LEN.th; };
+    // (el muslo siempre va debajo de la remera; si la rodilla viene hacia adelante, rodilla, pierna y pie van delante)
+    const thigh = x => x[1].startsWith('hip');
+    const legUnder = x => frontLegs && legP(x) && !footBack(x) && (thigh(x) || !legFwd(x)), legOver = x => frontLegs && legP(x) && !footBack(x) && !thigh(x) && legFwd(x);
+    PARTS.filter(x => x[5] === 'far' && !footBack(x) && !legOver(x) && !((a.armsBack || armsFront) && arm(x)) && !(a.legsFront && legP(x))).forEach(pt => paint(pt, side || a.farShade));
+    PARTS.filter(x => x[5] === 'near' && legUnder(x)).forEach(pt => paint(pt, false));
     PARTS.filter(x => x[5] === 'mid').forEach(pt => paint(pt, false));
+    PARTS.filter(x => x[5] === 'far' && legOver(x)).forEach(pt => paint(pt, false));
     if (armsFront) PARTS.filter(x => x[5] === 'far' && arm(x)).forEach(pt => paint(pt, false));
     // cabeza (con el cuello): de perfil, de frente o desde arriba
     html += side ? hHeadSide(J, chir) : top ? hHeadTop(J, a.face) : hHeadFront(J);
     if (a.legsFront) PARTS.filter(x => x[5] === 'far' && legP(x) && !footBack(x)).forEach(pt => paint(pt, false));
-    PARTS.filter(x => x[5] === 'near' && !footBack(x) && !((a.armsBack || rBehind) && arm(x))).forEach(pt => paint(pt, false));
+    PARTS.filter(x => x[5] === 'near' && !footBack(x) && !legUnder(x) && !((a.armsBack || rBehind) && arm(x))).forEach(pt => paint(pt, false));
     inst.g.innerHTML = html;
     if (a.badge && inst.bdg !== null) animBadge(inst, el / ms);
     if (inst.shadow) {

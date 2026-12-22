@@ -7,6 +7,7 @@
 //  · bajo-el-piso: alguna parte atraviesa el piso
 //  · lados-distintos: de frente, en un ejercicio que alterna, las piernas se reflejan pero los brazos no
 //  · salto-brusco: una parte salta de golpe de un cuadro al siguiente
+//  · pie-torcido: de frente, el pie apunta hacia arriba mientras todavía se ve debajo de la rodilla
 //  · fuera-del-cuadro: alguna parte se sale del recuadro de la animación y queda cortada
 // Uso: node tools/animaudit/audit.mjs [salida.json]   (necesita el servidor en :8776)
 import { createRequire } from 'module'; const require = createRequire(new URL('../pruebas/', import.meta.url));
@@ -89,6 +90,10 @@ const rep = await p.evaluate(classic => {
       { const [vx, vy, vw, vh] = a.vb; let outv = 0, wj = '';
         F.forEach(J => { for (const k2 in J) { const rr = k2 === 'head' ? L.head : 4; const o2 = Math.max(vx - (J[k2][0] - rr), J[k2][0] + rr - (vx + vw), vy - (J[k2][1] - rr), J[k2][1] + rr - (vy + vh)); if (o2 > outv) { outv = o2; wj = k2; } } });
         if (outv > 1) r.issues.push({ k: 'fuera-del-cuadro', sd: wj, v: +outv.toFixed(1) }); }
+      // de frente: pie apuntando hacia arriba (talón) mientras todavía se ve debajo de la rodilla: parece torcido
+      if (a.v === 'f') for (const sd of ['L', 'R']) { let n2 = 0;
+        F.forEach(J => { if (J.hip[1] < -40 && J['toe' + sd][1] < J['ankle' + sd][1] - 2 && J['ankle' + sd][1] > J['knee' + sd][1] + 3) n2++; });
+        if (n2) r.issues.push({ k: 'pie-torcido', sd, v: n2 }); }
       // nada por debajo del piso
       let under = 0; F.forEach(J => { for (const [k2, rr] of [['knee', 5.6], ['ankle', 3.8], ['toe', 3.4], ['hand', 3], ['elbow', 3.5]]) for (const sd of ['L', 'R']) under = Math.max(under, J[k2 + sd][1] + rr - 1.5); under = Math.max(under, J.head[1] + L.head - 1.5); });
       if (a.ground && under > 2.5) r.issues.push({ k: 'bajo-el-piso', v: +under.toFixed(1) });
