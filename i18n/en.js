@@ -2371,7 +2371,11 @@ I18N = {
 "Variar el agarre en las series": "Vary the grip in the sets",
 "Rota entre prono, supino y neutro: reparte la carga en codos y hombros": "Rotates between overhand, underhand and neutral: spreads the load on elbows and shoulders",
 "Tengo agarre neutro": "I have a neutral grip",
-"Paralelas o asas en la barra: suma el neutro a la rotación": "Parallel handles on the bar: adds neutral to the rotation"
+"Paralelas o asas en la barra: suma el neutro a la rotación": "Parallel handles on the bar: adds neutral to the rotation",
+"Agarre prono": "Overhand grip",
+"Agarre supino": "Underhand grip",
+"Agarre neutro": "Neutral grip",
+"Agarre ancho": "Wide grip"
 };
 I18N_PAT = [
 [

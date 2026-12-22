@@ -109,8 +109,7 @@ function openM7Pick() {
   }));
 }
 
-/* ---------- Logros ----------
-   (el último 1: la voz dice solo «Logro conseguido», porque el nombre no está grabado en las voces) */
+/* ---------- Logros ---------- */
 function m7Ctx(H) {
   const F = H.filter(x => x.full && x.w && x.w.m7), days = [...new Set(F.map(x => dayStart(x.at)))].sort((a, b) => a - b);
   let row = 0, best = 0, prev = null;
@@ -120,10 +119,10 @@ function m7Ctx(H) {
   return { n: F.length, row: best, dbl: Math.max(0, ...Object.values(per)), plans: Object.values(C).reduce((a, b) => a + b, 0), kinds: Object.keys(C).filter(k => M7[k]).length };
 }
 if (typeof AWARDS !== 'undefined') AWARDS.push(
-  ['m7a', '⚡', 'Primeros 7 minutos', 'Completaste tu primera sesión de 7 minutos.', 1, c => m7Ctx(c.H).n >= 1, null, 1],
-  ['m7x2', '✌️', 'Doble ración', 'Hiciste dos sesiones de 7 minutos el mismo día.', 1, c => m7Ctx(c.H).dbl >= 2, null, 1],
-  ['m7p', '📅', 'Microplan completo', 'Terminaste los 7 días de un microplan de 7 minutos.', 2, c => m7Ctx(c.H).plans >= 1, null, 1],
-  ['m7n21', '🔁', '21 veces 7 minutos', 'Completaste 21 sesiones de 7 minutos.', 2, c => m7Ctx(c.H).n >= 21, c => [m7Ctx(c.H).n, 21], 1],
-  ['m7row', '🔥', '7 días seguidos', 'Hiciste los 7 minutos 7 días seguidos.', 3, c => m7Ctx(c.H).row >= 7, c => [m7Ctx(c.H).row, 7], 1],
-  ['m7all', '🧩', 'Los cuatro microplanes', 'Terminaste los cuatro microplanes de 7 minutos.', 3, c => m7Ctx(c.H).kinds >= 4, c => [m7Ctx(c.H).kinds, 4], 1],
+  ['m7a', '⚡', 'Primeros 7 minutos', 'Completaste tu primera sesión de 7 minutos.', 1, c => m7Ctx(c.H).n >= 1],
+  ['m7x2', '✌️', 'Doble ración', 'Hiciste dos sesiones de 7 minutos el mismo día.', 1, c => m7Ctx(c.H).dbl >= 2],
+  ['m7p', '📅', 'Microplan completo', 'Terminaste los 7 días de un microplan de 7 minutos.', 2, c => m7Ctx(c.H).plans >= 1],
+  ['m7n21', '🔁', '21 veces 7 minutos', 'Completaste 21 sesiones de 7 minutos.', 2, c => m7Ctx(c.H).n >= 21, c => [m7Ctx(c.H).n, 21]],
+  ['m7row', '🔥', '7 días seguidos', 'Hiciste los 7 minutos 7 días seguidos.', 3, c => m7Ctx(c.H).row >= 7, c => [m7Ctx(c.H).row, 7]],
+  ['m7all', '🧩', 'Los cuatro microplanes', 'Terminaste los cuatro microplanes de 7 minutos.', 3, c => m7Ctx(c.H).kinds >= 4, c => [m7Ctx(c.H).kinds, 4]],
 );

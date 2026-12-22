@@ -449,7 +449,7 @@ async function startReto(key, opts = {}) {
   rRender();
   rSave();
   const tg = d.test ? (RP.initial ? 'Prueba inicial: todas las que puedas' : `Prueba: ${d.sets[0]} seguidas`) : `Serie 1 de ${d.sets.length}: ${d.sets[0]} repeticiones`;
-  say(`${R.n}. ${tg}. Prepárate.`);
+  say(`${R.n}. ${tg}.${RP.grip ? ' Agarre ' + GRIPS[RP.grip].n.toLowerCase() + '.' : ''} Prepárate.`);
 }
 // la preparación antes de empezar a contar dura lo elegido en «Pausa para acomodarte» (3, 5 o 10 s)
 // modo ritmo: una repetición por pulso; en la última serie se detiene al llegar al objetivo (las extra se tocan)

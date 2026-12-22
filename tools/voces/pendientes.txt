@@ -1,30 +1,11 @@
 VOCES PENDIENTES DE GRABAR (para las 6 voces: Dora, Alex, Paula, Julio, Ona y Kimetz)
 Lista para los scripts: tools/voces/pendientes.json
 
-1) Nombres de los logros de «7 minutos» (m7.js, v200)
-   La voz parte las frases en la puntuación: «Logro conseguido: X» se dice como «Logro conseguido» (ya grabado)
-   + «X». Por eso alcanza con grabar solo el nombre:
-   - Primeros 7 minutos
-   - Doble ración
-   - Microplan completo
-   - 21 veces 7 minutos
-   - 7 días seguidos
-   - Los cuatro microplanes
-   Después de grabarlos: en m7.js sacar el último «1» de cada logro de AWARDS (a[7]); así la voz vuelve a decir
-   «Logro conseguido: <nombre>» y tools/pruebas/tvoz.mjs lo revisa.
-
-2) Agarre de las dominadas (agarres.js, v201)
-   - Agarre prono
-   - Agarre supino
-   - Agarre neutro
-   - Agarre ancho   (no se usa en el reto todavía; por si se agrega)
-   Después de grabarlos: en startReto (retos.js) sumar el agarre al anuncio inicial, por ejemplo
-   say(`${R.n}. ${tg}.${RP.grip ? ' Agarre ' + GRIPS[RP.grip].n.toLowerCase() + '.' : ''} Prepárate.`)
-   y agregar esas frases a tools/pruebas/tvoz.mjs para que las revise.
+(No hay pendientes. Los nombres de los logros de «7 minutos» y los agarres de dominadas se grabaron en v202.)
 
 CÓMO GENERARLAS
 - Dora y Alex (Kokoro): python3 tools/voces/gen_list_kokoro.py . tools/voces/pendientes.json dora alex
-  (necesita KOKORO_DIR con kokoro-v1.0.onnx y voices-v1.0.bin)
+  (necesita KOKORO_DIR con kokoro-v1.0.onnx y voices-v1.0.bin, de las releases de thewh1teagle/kokoro-onnx)
 - Paula, Julio, Ona y Kimetz (AssemblyAI): python3 tools/voces/gen_list_aai.py . tools/voces/pendientes.json paula julio ona kimetz
   con la clave en la variable de entorno AAI_KEY solo para ese comando (nunca escrita en archivos ni en el repo).
 - Los scripts agregan las frases a voz/index.json y crean los mp3 que falten.

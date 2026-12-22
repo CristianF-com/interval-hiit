@@ -21,6 +21,7 @@ const res = await p.evaluate(async () => {
   const said = []; const o = say; say = x => said.push(x);
   const runTL = w => { try { P.w = w; P.tl = buildTimeline(w); for (let i = 0; i < P.tl.length; i++) { announce(i, 'auto'); announce(i, 'start'); } } catch (e) { said.push('ERR ' + e.message); } };
   for (const lv of [1, 2, 3]) for (let k = 0; k < 6; k++) { S.level = lv; runTL(generate()); }
+  if (typeof GRIPS !== 'undefined') Object.values(GRIPS).forEach(g => add('Agarre ' + g.n.toLowerCase()));   // agarres de dominadas
   if (typeof M7 !== 'undefined') Object.keys(M7).forEach(k => [1, 4].forEach(d => runTL(m7Workout(k, d))));   // 7 minutos
   try { const sm = getSmart(); } catch (e) {}
   try { Object.keys(PLANS).forEach(key => { const pl = PLANS[key]; }); } catch (e) {}
