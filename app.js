@@ -21,7 +21,7 @@ const dateStr = t => new Date(t).toLocaleDateString(LOC, { weekday: 'short', day
    Anota lo que pasa con el audio, la pantalla encendida, los giros y los guardados (lo que no se puede ver
    desde afuera en el iPhone). Se ve y se comparte en Perfil → Ajustes → Diagnóstico. Últimas 600 líneas. */
 // versión de la app: tiene que coincidir con VERSION de sw.js (la prueba tver.mjs lo controla)
-const APP_V = 205;
+const APP_V = 206;
 const DIAG_KEY = 'inhiit.diag', DIAG_MAX = 600;
 let DIAG_BUF = null, DIAG_T = null;
 function diag(ev, data) {
@@ -2226,6 +2226,8 @@ const BW_SWAP = {
 const isDbEx = id => /^db_/.test(id || '');
 const hasDumbbells = () => !!S.useDb || (typeof getDumb === 'function' && !!getDumb()) || (P.w && (P.w.db || P.w.kind === 'db'));
 const swapOf = id => { const b = (id || '').replace(/_(l|r)$/, ''); const t = isDbEx(b) ? DB_SWAP[b] : hasDumbbells() ? BW_SWAP[b] : null; return t && CATALOG[t] ? t : null; };
+// tocar la descripción del ejercicio la lee en voz alta (cómo se hace, técnica y error a evitar)
+$('#p-cue').onclick = e => { const id = e.currentTarget.dataset.ex; if (id && typeof sayInfo === 'function') sayInfo(id, false); };
 function render() {
   const s = cur(); if (!s) return;
   $('#player').className = 'player ' + s.k;
@@ -2235,6 +2237,7 @@ function render() {
   // técnica: en el trabajo, la clave principal; en el descanso, las claves y el error a evitar del que viene
   try { const T = typeof tecOf === 'function' && tecOf(s.k === 'work' ? s.ex : s.next); if (T && cue) cue += s.k === 'work' ? '\n✓ ' + t(T.k[0]) : '\n' + T.k.slice(0, 2).map(k => '✓ ' + t(k)).join('\n') + '\n✗ ' + t('Evita:') + ' ' + t(T.e); } catch (e) {}
   $('#p-phase').textContent = phase; $('#p-name').textContent = name; $('#p-cue').textContent = cue; fitName($('#p-name'));
+  $('#p-cue').dataset.ex = (s.k === 'work' ? s.ex : s.next) || '';
   const eid = s.k === 'work' ? s.ex : s.next, easy = !s.ask && easierOf(eid);
   $('#p-easy').classList.toggle('hidden', !easy);
   const tgtStep = s.k === 'work' ? s : P.tl.slice(P.i + 1).find(x => x.k === 'work');

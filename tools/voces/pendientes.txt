@@ -1,12 +1,14 @@
 VOCES PENDIENTES DE GRABAR (para las 6 voces: Dora, Alex, Paula, Julio, Ona y Kimetz)
 Lista para los scripts: tools/voces/pendientes.json
 
-(No hay pendientes. Los nombres de los logros de «7 minutos» y los agarres de dominadas se grabaron en v202.)
+(No hay pendientes. Las instrucciones y la técnica de cada ejercicio (413 oraciones) se grabaron en v206.)
 
 CÓMO GENERARLAS
 - Dora y Alex (Kokoro): python3 tools/voces/gen_list_kokoro.py . tools/voces/pendientes.json dora alex
   (necesita KOKORO_DIR con kokoro-v1.0.onnx y voices-v1.0.bin, de las releases de thewh1teagle/kokoro-onnx)
 - Paula, Julio, Ona y Kimetz (AssemblyAI): python3 tools/voces/gen_list_aai.py . tools/voces/pendientes.json paula julio ona kimetz
   con la clave en la variable de entorno AAI_KEY solo para ese comando (nunca escrita en archivos ni en el repo).
+  Si se corren varias voces en paralelo, primero una corrida sin voces (agrega las frases a voz/index.json) y
+  recién después una por voz: si no, se pisan al escribir el índice.
 - Los scripts agregan las frases a voz/index.json y crean los mp3 que falten.
 - Al terminar: subir la versión (sw.js y APP_V), correr las pruebas y vaciar esta lista.

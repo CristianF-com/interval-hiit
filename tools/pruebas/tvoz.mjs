@@ -28,6 +28,8 @@ const res = await p.evaluate(async () => {
   say = o; said.forEach(add);
   // cada ejercicio con los formatos de los anuncios
   Object.keys(CATALOG).forEach(id => { const e = ex(id), n = e.n; add(`¡Terminaste! Ahora: ${n}, 30 segundos${e.s ? ', por lado' : ''}`); add(`Siguiente: ${n}, 12 repeticiones.`); add(`Prepárate. Primero: ${n}, 20 segundos.`); add(n); });
+  // instrucciones y técnica de cada ejercicio (botón «Escuchar instrucciones» y toque en la descripción del reproductor)
+  Object.keys(CATALOG).forEach(id => { if (id !== 'pause') { add(exInfoText(id)); add(exInfoText(id, false)); } });
   for (let k = 1; k <= 120; k++) { add(`${k} segundos.`); add(`${k} repeticiones.`); add(`Descanso de ${k} segundos.`); }
   for (let R = 2; R <= 12; R++) for (let r = 1; r <= R; r++) add(`Ronda ${r} de ${R}.`);
   // retos

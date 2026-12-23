@@ -102,12 +102,20 @@ function tecHTML(id) {
   const T = tecOf(id); if (!T) return '';
   return `<div class="tec"><b class="tec-h">${t('Técnica')}</b>${T.k.map(k => `<span class="tec-k">✓ ${esc(t(k))}</span>`).join('')}<span class="tec-e">✗ ${esc(t('Evita:'))} ${esc(t(T.e))}</span></div>`;
 }
+// texto para escuchar: nombre, cómo se hace, claves de técnica y el error a evitar (grabado en las 6 voces)
+function exInfoText(id, withName = true) {
+  const e = ex(id), T = tecOf(id), d = (e.d || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*El esquema muestra hacia dónde va el pecho\./, '').trim();
+  return [withName ? e.n + '.' : '', d, T ? t('Técnica') + ': ' + T.k.map(k => t(k)).join('. ') + '. ' + t('Evita:') + ' ' + t(T.e) + '.' : ''].filter(Boolean).join(' ');
+}
+// se pidió escuchar: suena aunque el entrenamiento esté en pitidos o en silencio
+function sayInfo(id, withName = true) { if (typeof say !== 'function') return; const prev = S.sound; S.sound = 'voz'; say(exInfoText(id, withName)); S.sound = prev; }
 // hoja con la animación, la descripción y la técnica (Biblioteca)
 function openTec(id) {
   const e = ex(id);
   const pu = /^pull_ups/.test(id) && typeof openGrips === 'function';
-  sheet(`<h3>${esc(e.n)}</h3><div class="tec-anim" id="tec-anim"></div><p class="sub">${esc(e.d || '')}</p>${tecHTML(id)}${pu ? `<button class="btn ghost small" id="tec-grips" style="margin-top:12px">${t('Tipos de agarre')}</button>` : ''}`, () => {
+  sheet(`<h3>${esc(e.n)}</h3><div class="tec-anim" id="tec-anim"></div><p class="sub">${esc(e.d || '')}</p>${tecHTML(id)}<button class="btn ghost small" id="tec-say" style="margin-top:12px">${t('Escuchar instrucciones')}</button>${pu ? `<button class="btn ghost small" id="tec-grips" style="margin-top:12px">${t('Tipos de agarre')}</button>` : ''}`, () => {
     try { const el = $('#tec-anim'); if (el && typeof Anim !== 'undefined') Anim.mount(el, id); } catch (err) {}
+    $('#tec-say').onclick = () => sayInfo(id);
     if (pu) $('#tec-grips').onclick = sheetFrom(() => openTec(id), () => openGrips());
   });
 }

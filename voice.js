@@ -65,7 +65,7 @@ function vplan(text, idx) {
     // el tramo grabado más largo gana, aunque cruce signos de puntuación: las frases enteras
     // («Ahora: Sentadillas.», «Descanso de 30 segundos.») suenan más naturales que palabras pegadas
     let found = null;
-    for (let j = Math.min(toks.length, i + 24); j > i; j--) {
+    for (let j = Math.min(toks.length, i + 48); j > i; j--) {
       const seg = toks.slice(i, j); if (seg[seg.length - 1].gap != null) continue;
       const id = idx[seg.filter(t => t.gap == null).map(t => t.w).join(' ')]; if (id) { found = { id, n: j - i }; break; }
     }
@@ -256,7 +256,7 @@ function openVoiceSettings() {
       <p class="note">Aparecen las voces en español que el iPhone deja usar a las apps web; primero las «mejoradas» y «premium». Si descargaste una y no está en la lista, cierra la app del todo (deslizándola hacia arriba) y vuelve a abrirla. Las voces de Siri no están disponibles para apps web.</p></div>
     <div class="gap"></div><button class="btn ghost small" id="vs-try">▶ Probar</button>
     <h2>Sin conexión</h2>
-    <p class="note" id="vs-st">Los audios se descargan a medida que se usan. Para tenerlos todos sin internet, guárdalos ahora (unos 15 MB).</p>
+    <p class="note" id="vs-st">Los audios se descargan a medida que se usan. Para tenerlos todos sin internet, guárdalos ahora (unos 30 MB).</p>
     <button class="btn ghost small" id="vs-dl">Guardar la voz en este dispositivo</button>
     <p class="note">Sonido actual en el entrenamiento: ${SOUND_MODES[S.sound]} (se cambia con el altavoz del reproductor).</p>
     <div style="height:16px"></div><button class="btn" id="vs-ok">Listo</button>`, () => {

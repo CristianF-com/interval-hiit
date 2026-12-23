@@ -118,6 +118,10 @@ VOZ DEL ENTRENADOR
 - Dora y Alex se regeneran con build/gen_voz.py (modelo Kokoro). Paula, Julio, Ona y Kimetz se
   generaron con la API de voz de AssemblyAI (mismas frases y códigos de voz/index.json;
   la clave de la API nunca va en la app: los audios se generan aparte y se suben ya hechos).
+- Instrucciones habladas (v206): en la hoja de técnica, «Escuchar instrucciones» lee el nombre, cómo se hace,
+  las claves de técnica y el error a evitar (exInfoText en tecnica.js). En el reproductor, tocar la descripción
+  del ejercicio la lee (sin el nombre). Suena aunque el entrenamiento esté en pitidos. Están grabadas por
+  oración en las 6 voces; tvoz.mjs revisa que todas se puedan armar con audios grabados.
 
 RETOS DE REPETICIONES (Planes → Retos de repeticiones)
 - Abdominales, sentadillas, flexiones y dominadas con un programa de 3 etapas
@@ -381,3 +385,25 @@ AUDITORÍA DE ANIMACIONES (tools/animaudit)
     node tools/animaudit/hoja.mjs /tmp/hoja todas          (todas)
     node tools/animaudit/hoja.mjs /tmp/hoja salida.json    (solo las que marcó audit.mjs)
   Cada vez que se cambia el motor de animaciones: correr audit.mjs, revisar las hojas y corregir antes de publicar.
+
+FIGURA ILUSTRADA (motor INHIIT v40, al principio de anim.js)
+- Desde v206 casi todos los ejercicios (210 de 211) se dibujan con la figura ilustrada de la rama
+  feat/anatomical-illustration-v1: INHIIT_CATALOG trae el movimiento grabado cuadro por cuadro y INHIIT40 lo
+  redibuja con contornos (piernas, brazos, manos, pies, cabeza y tronco). El motor anterior (v2 y clásico) queda de
+  respaldo para lo que no tenga figura y para Anim.setClassic(true). Enlace con el reproductor: modernId/modernPaint.
+- Correcciones propias sobre la rama (en anim.js, bloque «INHIIT app»):
+  · floorGuard: ninguna parte atraviesa el piso (tronco, cabeza, rodillas y codos son rígidos: sube la figura;
+    manos y pies apoyados vuelven al piso doblando el brazo o la pierna). Sin salto, la figura no flota: baja hasta
+    apoyar. Los ejercicios con vuelo (AIRBORNE) apoyan en el cuadro más bajo del ciclo (airSettle).
+  · lungeFront: estocada de frente (la cadera baja, la rodilla de atrás casi toca el piso, el muslo de adelante se
+    acorta hacia la cámara y se dibuja sobre la cadera).
+  · stackLegs: plancha lateral de frente, el pie de arriba descansa sobre el de abajo.
+  · kneesDown: si en el original la rodilla toca el piso, en el dibujo también (con el empeine apoyado).
+  · hangBar: dominadas con las piernas colgando derechas y los pies arriba del piso.
+  · PUSH_DEPTH: cuánto bajan las flexiones (pecho a un puño del piso).
+- audit40.mjs mide el dibujo real (no el esqueleto): bajo-el-piso, flota, pie-colgando, rodilla-no-apoya,
+  poco-recorrido, salto-brusco y se-estira. Los casos revisados a ojo están en revisados40.json (con el motivo).
+  tools/pruebas/tanim40.mjs la corre en cada prueba y además controla flexiones, estocada de frente, planchas
+  laterales, dominadas y rodillas al piso.
+    node tools/animaudit/audit40.mjs /tmp/a40.json [ids...]
+    node tools/animaudit/hoja40.mjs /tmp/hoja.png id[:fase] ... [--cols N]   (el piso se marca en rojo)

@@ -1245,7 +1245,7 @@ I18N = {
 "Ya no se cuida ninguna zona": "No areas are being protected now",
 "Zonas a cuidar": "Areas to protect",
 "Los entrenamientos evitan los ejercicios que cargan:": "Workouts avoid exercises that load:",
-"Los audios se descargan a medida que se usan. Para tenerlos todos sin internet, guárdalos ahora (unos 15 MB).": "Audio clips download as they're used. To have them all without internet, save them now (about 15 MB).",
+"Los audios se descargan a medida que se usan. Para tenerlos todos sin internet, guárdalos ahora (unos 30 MB).": "Audio clips download as they're used. To have them all without internet, save them now (about 30 MB).",
 "Dora, Alex, Paula, Julio, Ona y Kimetz son voces grabadas en español. «Voz del teléfono» usa la del iPhone o del navegador.": "Dora, Alex, Paula, Julio, Ona and Kimetz are recorded Spanish voices. \"Phone voice\" uses the iPhone's or browser's voice.",
 "Primera dominada": "First pull-up",
 "Dominadas negativas": "Negative pull-ups",
@@ -2375,7 +2375,8 @@ I18N = {
 "Agarre prono": "Overhand grip",
 "Agarre supino": "Underhand grip",
 "Agarre neutro": "Neutral grip",
-"Agarre ancho": "Wide grip"
+"Agarre ancho": "Wide grip",
+"Escuchar instrucciones": "Listen to instructions"
 };
 I18N_PAT = [
 [
