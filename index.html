@@ -1241,7 +1241,7 @@ input,textarea,select{font-size:0.9412rem}
 /* Arranque: primero se lee la base local (historial y fotos de respaldo, que no entran en el almacenamiento chico)
    y recién después se cargan los scripts, en orden. Si la base no responde en 4 s se arranca igual con lo de siempre. */
 (function () {
-  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'agarres.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'm7.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
+  var S = ['i18n.js', 'data.js', 'i18n/en.js', 'animations/models/male.js', 'anim.js', 'app.js', 'extras.js', 'voice.js', 'calendar.js', 'retos_data.js', 'retos.js', 'agarres.js', 'dumbbells.js', 'abs.js', 'stats.js', 'cloud.js', 'more.js', 'frases.js', 'home.js', 'm7.js', 'guia.js', 'tecnica.js', 'timer.js'], BIG = window.BIGMEM = {}, done = false;
   function go(ok) {
     if (done) return; done = true; window.BIG_OK = !!ok;
     // al terminar el último script: «app-ready» (hace las veces del DOMContentLoaded/load de antes)

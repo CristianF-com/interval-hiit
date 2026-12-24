@@ -198,7 +198,7 @@ const saveProfiles = p => LS.set('profiles', p);
 // Pedir al navegador que no borre los datos por falta de espacio
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
-const DEFAULTS = { theme: 'auto', dur: 1200, parts: ['all'], level: 2, noJump: false, warmup: true, cooldown: true, vary: false, custom: false,
+const DEFAULTS = { animModel: 'female', theme: 'auto', dur: 1200, parts: ['all'], level: 2, noJump: false, warmup: true, cooldown: true, vary: false, custom: false,
   cw: 40, cr: 20, cn: 5, cR: 3, crr: 60, voice: true, sound: 'voz', planWarm: false, planCool: false, autoNext: true, prepSec: 10, sideGap: 4 };
 let S = { ...DEFAULTS };
 const save = () => PS.set('settings', S);
@@ -301,6 +301,7 @@ function switchProfile(id) {
   W = null; viewWeek = null;
   applyTheme();
   if (typeof Anim !== 'undefined' && Anim.setClassic) Anim.setClassic(!!S.animClassic);
+  if (typeof Anim !== 'undefined' && Anim.setModel) Anim.setModel(S.animModel);
   renderWho(); renderSetup(); renderResume();
   if (typeof checkAwards === 'function') checkAwards(false);
   show(currentView === 'preview' ? 'coach' : currentView);
@@ -525,6 +526,9 @@ function openProfiles() {
     <p class="note" id="pf-cloud-note">${typeof cloudNote === 'function' ? cloudNote() : ''}</p>
     <button class="btn ghost small" id="pf-backup">Copia en archivo (iCloud Drive / Google Drive)</button>
     <p class="note">${LS.get('bkLast', 0) ? 'Última copia en archivo: ' + dateStr(LS.get('bkLast', 0)) + '. ' : ''}Un archivo que guardas tú, por si quieres una copia aparte.</p>
+    <h2>Personaje de entrenamiento</h2>
+    <div class="seg" id="pf-animmodel"><button data-model="female" aria-pressed="${S.animModel !== 'male'}">Femenino</button><button data-model="male" aria-pressed="${S.animModel === 'male'}">Masculino</button></div>
+    <p class="note">Se guarda por perfil. Las animaciones clásicas y los archivos de video propios no cambian.</p>
     <h2 class="pf-adv">Avanzado</h2>
     <div class="toggles"><button class="tg" id="pf-animc" role="switch" aria-checked="${!!S.animClassic}"><span>Animaciones clásicas<small>Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor</small></span><i class="sw"></i></button></div>
     <h2>Diagnóstico</h2>
@@ -545,6 +549,7 @@ function openProfiles() {
     bindSeg('pf-theme', 't', t => { S.theme = t; save(); applyTheme(); });
     bindSeg('pf-lang', 'l', l => { if (l !== LANG) setLang(l); });
     bindAcc('pf-acc'); bindGap('pf-gap');
+    bindSeg('pf-animmodel', 'model', model => { S.animModel = model; save(); Anim.setModel(model); P.animId = null; });
     $('#pf-animc').onclick = () => { S.animClassic = !S.animClassic; save(); Anim.setClassic(S.animClassic); P.animId = null; $('#pf-animc').setAttribute('aria-checked', S.animClassic); if (typeof diag === 'function') diag('anim:clasicas', S.animClassic ? 'sí' : 'no'); };
     $('#pf-bg').onclick = () => { S.bgAudio = !bgOn(); delete S.tmBg; save(); $('#pf-bg').setAttribute('aria-checked', bgOn()); };
     $('#pf-diag').onclick = () => diagShare();

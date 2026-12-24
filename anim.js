@@ -4,6 +4,7 @@ const INHIIT_GEO = {"frontFeet":[{"attrs":"class=\"skin\"","parts":[{"points":[[
 /* INHIIT v40: pose-specific contours and independently articulated contact surfaces.
    Art direction: original v19 head, neck, torso and clothing. No angle-blended vertices. */
 const INHIIT40=(()=>{
+ let male=null;
  const D=INHIIT_DATA, G=INHIIT_GEO, rad=Math.PI/180, ns='http://www.w3.org/2000/svg';
  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],normal=a=>[a[1],-a[0]],clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,lerp=(a,b,t)=>add(a,mul(sub(b,a),t)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
  const rot=(a,b)=>[a[0]*Math.cos(b*rad)-a[1]*Math.sin(b*rad),a[0]*Math.sin(b*rad)+a[1]*Math.cos(b*rad)];
@@ -41,6 +42,7 @@ const INHIIT40=(()=>{
  function waist(compression,stable=false){return {back:[stable?-24+3*compression:-24-3*compression,340+2*compression],front:[36-9*compression,347-5*compression]};}
  function sideTorso(compression,stable=false,fixed=null){
    const {back,front}=fixed||waist(compression,stable),b=compression;
+   if(male)return male.sideTorso(back,front);
    const d="M-10 148C-11 161-10 174-16 184C-24 196-31 210-29 226C-27 241-24 254-22 268"+
      (fixed?"C-20 289 "+xy(lerp(back,[-20,306],.45))+" "+xy(back):
      "C-20 285 "+(-16+3*b)+" 303 "+(-20+2*b)+" 319"+
@@ -136,7 +138,7 @@ const INHIIT40=(()=>{
  function toeAnkle(x,angle){let p=rot([30,12],angle);return [x-p[0],ground-5-p[1]];}
  function armContour(s,e,w,fill,front=false,support=false){
    let u=unit(sub(e,s)),v=unit(sub(w,e)),n=normal(u),m=normal(v),rw=front?8:8.5;
-   const R=front?16.3:18.5, elbow=front?11.5:11.3;
+   const R=(front?16.3:18.5)*(male?1.16:1), elbow=(front?11.5:11.3)*(male?1.08:1);
    const a=[at(s,u,n,-1,-R),at(s,u,n,25,-R*.94),at(s,u,n,68,-13.5),joint(s,e,w,elbow,-1),at(e,v,m,27,-13),at(e,v,m,64,-9.8),at(w,v,m,0,-rw)];
    const b=[at(s,u,n,-1,R),at(s,u,n,26,R*.94),at(s,u,n,69,12.7),joint(s,e,w,elbow,1),at(e,v,m,25,12),at(e,v,m,65,9.5),at(w,v,m,0,rw)];
    const cap=at(s,u,n,-25,0);
@@ -221,7 +223,7 @@ const INHIIT40=(()=>{
    let art=foot(fMode,fankle,farLeg.axis,farAngle,shade,farLift)+farLeg.art+armContour(fs,fe,fw,shade,false,support);
    art+=foot(aMode,ankle,near.axis,footAngle,skin,nearLift)+near.art;
    // Torso covers the upper hip seam, avoiding a notch or rotated waistband.
-   art+=group(sideTorso(compression,id==='squats__a'),tr(H,h,r))+armContour(s,e,w,skin,false,support)+group(D.sideHead,tr(H,h,r));
+   art+=group(sideTorso(compression,id==='squats__a'),tr(H,h,r))+armContour(s,e,w,skin,false,support)+group((male?male.sideHead:D.sideHead),tr(H,h,r));
    if(skeleton)art+=marks([[h,k,ankle],[h,fk,fankle],[h,s,e,w],[fs,fe,fw]]);
    return {art,info:{h,k,ankle,fk,fankle,s,e,w,fe,fw,aMode,fMode,target,footAngle,farAngle,compression}};
  }
@@ -235,7 +237,7 @@ const INHIIT40=(()=>{
    let s=[-49-2*q,199-8*q],ang1=8+154*q,ang2=4+159*q,e=add(s,rot([0,99],ang1)),w=add(e,rot([0,92],ang2));
    let arm=armContour(s,e,w,skin,true,false);
    // Both arms are behind the original body and top: the shoulder is under the strap.
-   let art=deform('frontFeet',feet)+deform('frontLegs',leg)+arm+group(arm,'scale(-1 1)')+D.frontTorso+D.frontHead;
+   let art=deform('frontFeet',feet)+deform('frontLegs',leg)+arm+group(arm,'scale(-1 1)')+(male?male.frontTorso:D.frontTorso)+(male?male.frontHead:D.frontHead);
    if(skeleton)art+=marks([[hip,k,a],[[-hip[0],hip[1]],[-k[0],k[1]],[-a[0],a[1]]],[s,e,w],[[-s[0],s[1]],[-e[0],e[1]],[-w[0],w[1]]]]);
    return {art:group(art,'translate(0 '+fmt(drop)+')'),info:{s,e,w,k,a,drop}};
  }
@@ -422,11 +424,11 @@ const INHIIT40=(()=>{
    const cs=Math.cos(p.view)**2,xscale=p.side?mix(1,1.18,cs):mix(.78,1,cs),down=mul(p.up2,-1);
    return 'matrix('+[p.axis[0]*xscale,p.axis[1]*xscale,down[0]*p.scale,down[1]*p.scale,p.h[0],p.h[1]].map(fmt).join(' ')+') translate(0 -355)';
  }
- function russianTorso(p){return group(p.side?sideTorso(0,true):D.frontTorso,russianBodyTransform(p));}
+ function russianTorso(p){return group(p.side?sideTorso(0,true):(male?male.frontTorso:D.frontTorso),russianBodyTransform(p));}
  function russianHead(p){
    const cs=Math.cos(p.view)**2,scale=p.side?mix(1,1.06,cs):mix(.88,1,cs),down=mul(p.up2,-1);
    const M='matrix('+[p.axis[0]*scale,p.axis[1]*scale,down[0]*p.scale,down[1]*p.scale,p.h[0],p.h[1]].map(fmt).join(' ')+') translate(0 -355)';
-   return group(p.side?D.sideHead:D.frontHead,M);
+   return group(p.side?(male?male.sideHead:D.sideHead):(male?male.frontHead:D.frontHead),M);
  }
  function russianSeat(p){
    const h=p.h,ax=p.axis,U=p.up2,cs=Math.cos(p.view)**2,xscale=p.side?mix(1,1.18,cs):mix(.78,1,cs),pt=(x,y)=>add(add(h,mul(ax,x*xscale)),mul(U,(355-y)*p.scale));
@@ -487,7 +489,34 @@ const INHIIT40=(()=>{
    art+=group(path('M'+(-ww)+' -5Q'+(-ww-2)+' -11 -6 -12L8 -10Q'+(ww+2)+' -7 '+ww+' 1Q'+ww+' 8 7 12L-7 10Q'+(-ww-2)+' 8 '+(-ww)+' -5Z',skin)+path('M-9 -4Q-1 -7 7 -3L11 3Q8 6 4 4L-2 1','none','stroke="#de8d5c" stroke-width="1.4" stroke-linecap="round"'),'translate('+xy(z)+')');
    return art;
  }
- function poseCatalog(track,t){let p=poseCatalogRaw(track,t);if(LUNGE_FRONT.test(track.id))p=lungeFront(track,t,p);if(SIDE_STACK.test(track.id))p=stackLegs(p,t,track);if(HINGE.test(track.id)){p.id=track.id;p=hingeLimit(p);}if(track.v==='s'&&track.ground&&p.J&&!p.twist)kneesDown(p,track,t);if(track.props.includes('bar'))p=hangBar(track,p,t);p=floorGuard(track,p);return AIRBORNE.test(track.id)?airSettle(track,p):p;}
+ // Up-down push-ups: during the forearm transition preserve the shoulder and
+ // ankle contacts and bring the pelvis back toward the shoulder–ankle axis.
+ // The correction is gated smoothly and maintains femur/tibia lengths.
+ function upDownAlignment(p){
+   if(p.front||!p.legs||!p.arms)return p;
+   const shoulder=p.arms[1].root,ankle=p.legs[1].w,v=sub(ankle,shoulder);
+   const along=clamp(dot(sub(p.h,shoulder),v)/(dot(v,v)||1));
+   const line=add(shoulder,mul(v,along)),lift=line[1]-p.h[1];
+   const weight=ease((lift-10)/42);
+   if(weight<=0)return p;
+   const targetR=ang(sub(shoulder,ankle))-ang(sub(S,H));
+   const r=p.r+angleDelta(targetR,p.r)*weight;
+   const h=sub(shoulder,rot(sub(S,H),r));
+   const shift=sub(h,p.h);
+   for(const l of p.legs){
+     const target=l.w.slice();
+     l.root=add(l.root,shift);
+     l.k=add(l.k,shift);
+     // A plank has nearly straight knees: keep the sole height and allow a
+     // small horizontal adjustment instead of folding the shin into the floor.
+     const L=l.l1+l.l2-.6,dy=clamp(target[1]-l.root[1],-L,L);
+     const x=l.root[0]+Math.sign(target[0]-l.root[0]||-1)*Math.sqrt(Math.max(0,L*L-dy*dy));
+     target[0]=mix(target[0],x,weight);
+     contactSolve(l,target);
+   }
+   p.h=h;p.r=r;return p;
+ }
+ function poseCatalog(track,t){let p=poseCatalogRaw(track,t);if(track.id==='up_down_push_ups')p=upDownAlignment(p);if(LUNGE_FRONT.test(track.id))p=lungeFront(track,t,p);if(SIDE_STACK.test(track.id))p=stackLegs(p,t,track);if(HINGE.test(track.id)){p.id=track.id;p=hingeLimit(p);}if(track.v==='s'&&track.ground&&p.J&&!p.twist)kneesDown(p,track,t);if(track.props.includes('bar'))p=hangBar(track,p,t);p=floorGuard(track,p);return AIRBORNE.test(track.id)?airSettle(track,p):p;}
  // en los ejercicios con vuelo, el cuadro más bajo del ciclo apoya en el piso (que no quede todo el ciclo en el aire)
  const airOff={};
  function airSettle(track,p){
@@ -789,7 +818,7 @@ const INHIIT40=(()=>{
  const AIRBORNE=/jump|hop|skater|tuck|burpee|jacks|skip|180|star|clap|scissor_switch|butt_kick|plyo|bound|jog|quick_feet|high_knees|run|sprint|pop_squat|seal/;
  function adaptivePath(c,front,kind,fill){
    const {root,k,w,l1,l2}=c,u=safeUnit(sub(k,root)),v=safeUnit(sub(w,k)),n=normal(u),m=normal(v);
-   const arm=kind==='arm',r0=arm?(front?16.3:18.5):31,r1=arm?11.3:17,r2=arm?8.5:10.5;
+   const arm=kind==='arm',r0=arm?(front?16.3:18.5)*(male?1.16:1):31,r1=arm?11.3*(male?1.08:1):17,r2=arm?8.5:10.5;
    const L2=arm?l2:l2-28, end=arm?w:sub(w,mul(v,28));
    const A=[-1,1].map(sign=>{
      const base=at(root,u,n,arm?-2:-18,r0*sign),p1=at(root,u,n,l1*.22,(arm?r0*.94:28.8)*sign),p2=at(root,u,n,l1*.54,(arm?13.5:24.2)*sign),p3=at(root,u,n,l1*.80,(arm?12:19.7)*sign);
@@ -811,10 +840,10 @@ const INHIIT40=(()=>{
    const {root,k,w,l1,l2}=l,u=safeUnit(sub(k,root)),v=safeUnit(sub(w,k)),n=normal(u),m=normal(v);
    const f=far?.94:1,end=sub(w,mul(v,28)),L2=Math.max(5,l2-28);
    const edges=[-1,1].map(sign=>{
-     const posterior=sign<0,wide=front?29:(posterior?36:29);
+     const posterior=sign<0,wide=front?(male?26:29):(posterior?36:29);
      const top=front?10:15;
      const hide=(!front&&!far&&posterior)?split:0;
-     const first=[at(root,u,n,top,(wide*.85-5*hide)*f*sign),at(root,u,n,l1*.22,(wide-2.5*hide)*f*sign),at(root,u,n,l1*.50,(front?25:posterior?31:26)*f*sign),at(root,u,n,l1*.80,(front?19.5:posterior?23:19.5)*f*sign)];
+     const first=[at(root,u,n,top,(wide*.85-5*hide)*f*sign),at(root,u,n,l1*.22,(wide-2.5*hide)*f*sign),at(root,u,n,l1*.50,(front?(male?24:25):posterior?31:26)*f*sign),at(root,u,n,l1*.80,(front?19.5:posterior?23:19.5)*f*sign)];
      const last=[at(k,v,m,L2*.27,(front?18:posterior?19.5:14)*f*sign),at(k,v,m,L2*.42,(front?18.5:posterior?21.5:14.2)*f*sign),at(k,v,m,L2*.74,(front?14:posterior?15.2:11.2)*f*sign),add(end,mul(m,10.5*f*sign))];
      const inner=cross(u,v)*sign<0,bend=Math.acos(clamp(dot(u,v),-1,1)),j=joint(root,k,w,15.5*f,sign);
      return {first,last,inner,bend,j};
@@ -950,7 +979,8 @@ const INHIIT40=(()=>{
      if(faceUp)art+=adaptivePath(a,true,'arm',fill)+relaxedHand(a.w,a.dir2,fill,true);
      else{art+=path('M'+xy(add(a.root,[-8,-17]))+'Q'+xy(add(a.root,[20,-14]))+' '+xy(add(a.w,[-3,-10]))+'L'+xy(add(a.w,[-3,10]))+'Q'+xy(add(a.root,[20,14]))+' '+xy(add(a.root,[-8,17]))+'Z',fill)+topReviewPalm(a,fill);}}
    const upperT=T+' translate(0 355) scale(1 '+fmt(upperScale)+') translate(0 -355)';
-   if(faceUp)art+=group(D.frontTorso,upperT)+group(D.frontHead,upperT);
+   if(faceUp)art+=group((male?male.frontTorso:D.frontTorso),upperT)+group((male?male.frontHead:D.frontHead),upperT);
+   else if(male){art+=group(male.topBack,T)+group(male.topHair,T);}
    else {
      const back=path('M-12 148L12 148Q12 170 19 177C34 180 47 184 55 199Q57 216 44 229C41 242 39 264 36 279Q32 296 40 326Q0 337-40 326Q-32 296-36 279C-39 264-41 242-44 229Q-57 216-55 199C-47 184-34 180-19 177Q-12 170-12 148Z',skin)
        +path('M-37 184L-24 181L-11 207Q0 215 11 207L24 181L37 184L23 225Q36 233 41 238L40 257Q0 263-40 257L-41 238Q-36 233-23 225Z','#fa752d')
@@ -1001,21 +1031,22 @@ const INHIIT40=(()=>{
      const raised=legs.map(l=>dot(l.dir,rot([0,-1],r))>.30);
      const over=legs.map(l=>!!l.overPelvis);
      art+=(raised[0]||over[0]?'':leg(0))+(raised[1]||over[1]?'':leg(1))+group(pelvis,bodyTransform)+(over[0]&&!raised[0]?leg(0):'')+(over[1]&&!raised[1]?leg(1):'')+(foreground?'':arm(0)+arm(1));
-     if(track.v==='t'&&!track.face){let torso=D.frontTorso.split('<g id="front-top">')[0]+path('M-40 182L-29 179L-24 203Q0 221 24 203L29 179L40 182L45 239Q0 256-45 239Z','#fa752d');art+=group(torso,bodyTransform);}
-     else art+=group(D.frontTorso,bodyTransform);
+     if(track.v==='t'&&!track.face&&male){art+=group(male.topBack,bodyTransform);}
+     else if(track.v==='t'&&!track.face){let torso=(male?male.frontTorso:D.frontTorso).split('<g id="front-top">')[0]+path('M-40 182L-29 179L-24 203Q0 221 24 203L29 179L40 182L45 239Q0 256-45 239Z','#fa752d');art+=group(torso,bodyTransform);}
+     else art+=group((male?male.frontTorso:D.frontTorso),bodyTransform);
      if(raised[0])art+=leg(0);if(raised[1])art+=leg(1);
      if(foreground)art+=arm(0)+arm(1);
-     const headArt=track.v==='t'&&!track.face?'<g transform="translate(0 157) scale(1.065 1.07) translate(0 -157)">'+(D.frontHead.match(/<path id="front-hair-back"[^>]+\/>/)||[''])[0]+path('M-30 108Q-12 79 12 77Q29 85 36 106Q16 88-12 99Q-25 105-30 108Z','#36363a')+'</g>':D.frontHead;
+     const headArt=track.v==='t'&&!track.face&&male?male.topHair:track.v==='t'&&!track.face?'<g transform="translate(0 157) scale(1.065 1.07) translate(0 -157)">'+((male?male.frontHead:D.frontHead).match(/<path id="front-hair-back"[^>]+\/>/)||[''])[0]+path('M-30 108Q-12 79 12 77Q29 85 36 106Q16 88-12 99Q-25 105-30 108Z','#36363a')+'</g>':(male?male.frontHead:D.frontHead);
      art+=group(headArt,bodyTransform+' rotate('+fmt(headR)+' 0 157)');
    }else if(id==='wide_legged_v_ups'){
-     art+=leg(0)+arm(0)+group(sideTorso(compress,true),bodyTransform)+leg(1)+group(D.sideHead,bodyTransform+' rotate('+fmt(headR)+' 4 157)')+arm(1);
+     art+=leg(0)+arm(0)+group(sideTorso(compress,true),bodyTransform)+leg(1)+group((male?male.sideHead:D.sideHead),bodyTransform+' rotate('+fmt(headR)+' 4 157)')+arm(1);
    }else if(circleArms){
-     art+=leg(0)+arm(0)+leg(1)+group(sideTorso(compress,true,fixed),bodyTransform)+group(D.sideHead,bodyTransform+' rotate('+fmt(headR)+' 4 157)')+arm(1);
+     art+=leg(0)+arm(0)+leg(1)+group(sideTorso(compress,true,fixed),bodyTransform)+group((male?male.sideHead:D.sideHead),bodyTransform+' rotate('+fmt(headR)+' 4 157)')+arm(1);
    }else if(!deepFlex){
-     art+=leg(0)+arm(0)+leg(1)+(track.armsBack?arm(1):'')+group(sideTorso(compress,true,fixed),bodyTransform)+(track.armsBack?'':arm(1))+group(D.sideHead,bodyTransform+' rotate('+fmt(headR)+' 4 157)');
+     art+=leg(0)+arm(0)+leg(1)+(track.armsBack?arm(1):'')+group(sideTorso(compress,true,fixed),bodyTransform)+(track.armsBack?'':arm(1))+group((male?male.sideHead:D.sideHead),bodyTransform+' rotate('+fmt(headR)+' 4 157)');
    }else{
      const farRaised=dot(legs[0].dir,rot([0,-1],r))>.28;
-     art+=(farRaised?'':leg(0))+arm(0)+(track.armsBack?arm(1):'')+group(sideTorso(compress,true,fixed),bodyTransform)+(farRaised?leg(0):'')+leg(1)+pelvicCollar(h,r,compress,legs,track)+(track.armsBack?'':arm(1))+group(D.sideHead,bodyTransform+' rotate('+fmt(headR)+' 4 157)');
+     art+=(farRaised?'':leg(0))+arm(0)+(track.armsBack?arm(1):'')+group(sideTorso(compress,true,fixed),bodyTransform)+(farRaised?leg(0):'')+leg(1)+pelvicCollar(h,r,compress,legs,track)+(track.armsBack?'':arm(1))+group((male?male.sideHead:D.sideHead),bodyTransform+' rotate('+fmt(headR)+' 4 157)');
    }
    if(skeleton)art+=marks([ ...legs.map(l=>[l.root,l.k,l.w]),...arms.map(a=>[a.root,a.k,a.w]),[h,map(front?FS:S,H,h,r)]]);
    if(chir<0)art=group(art,'scale(-1 1)');
@@ -1032,11 +1063,15 @@ const INHIIT40=(()=>{
  }
  function renderCatalog(id,t,o){let x=ex[id],a=catalogArt(id,t,o.skeleton);const vb=catalogBox(id), floor=CAT.tracks[id].ground&&CAT.tracks[id].v!=='t'&&!(twistIds.test(id)&&id.endsWith('__b'))?'<path d="M-2000 733H2000" fill="none" stroke="#e6d4be" stroke-width="2.5"/>':'';return '<svg xmlns="'+ns+'" viewBox="'+vb+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+D.style+'</style>'+floor+a.art+'</svg>';}
  function render(id,t=0,o={}){
+   const previous=male; male=o.model==='male'&&typeof INHIIT_MALE!=='undefined'?INHIIT_MALE:null;
+   try{return renderArt(id,t,o);}finally{male=previous;}
+ }
+ function renderArt(id,t=0,o={}){
    let x=ex[id]||ex.front;t=clamp(t);if(x.alias)return render(x.views[clamp(o.viewIndex||0,0,x.views.length-1)],t,o);if(x.catalog)return renderCatalog(id,t,o);let horizontal=['push_ups','mountain_climbers','crunches'].includes(id),v=horizontal?'-420 270 900 500':'-325 -70 650 840';
-   let art=x.static?(x.view==='f'?D.frontStatic:D.sideStatic):(x.view==='f'?front(t,o.skeleton):side(id,t,o.skeleton)).art;
+   let art=x.static?(male?(x.view==='f'?front(0,false):side('squats__a',0,false)).art:(x.view==='f'?D.frontStatic:D.sideStatic)):(x.view==='f'?front(t,o.skeleton):side(id,t,o.skeleton)).art;
    return '<svg xmlns="'+ns+'" viewBox="'+v+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+D.style+'</style><path d="M-400 733H450" fill="none" stroke="#e6d4be" stroke-width="2.5" stroke-linecap="round"/>'+art+'</svg>';
  }
- return {_guard:{rigidY,HULL,poseCatalogRaw,CAT,soleY,handY,floorGuard,lungeFront,readTrack},exercises:ex,render,pose:(id,t)=>CAT.tracks[id]?poseCatalog(CAT.tracks[id],t):id==='jumping_jacks'?front(t,false).info:side(id,t,false).info};
+ return {_guard:{rigidY,HULL,poseCatalogRaw,CAT,soleY,handY,floorGuard,lungeFront,readTrack},exercises:ex,render,pose:(id,t=0,o={})=>{const e=ex[id];if(e&&e.alias)id=e.views[clamp(Math.trunc(o.viewIndex||0),0,e.views.length-1)];t=clamp(t);return CAT.tracks[id]?poseCatalog(CAT.tracks[id],t):id==='jumping_jacks'?front(t,false).info:side(id,t,false).info;}};
 })();
 if(typeof window!=='undefined')window.INHIIT40=INHIIT40;
 if(typeof module!=='undefined'&&module.exports)module.exports=INHIIT40;
@@ -2271,6 +2306,7 @@ const Anim = (() => {
   }
   // Dibujo de una figura: suelo, sombra, trayectorias, objetos (pared/banco) y cuerpo
   // INHIIT v40 — bridge for the existing player and catalogue.
+  let avatarModel = "female";
   function modernId(id) {
     if (CLASSIC) return null;
     const raw = OLD[id] || id;
@@ -2280,7 +2316,9 @@ const Anim = (() => {
   }
   function modernPaint(inst, phase) {
     const m = inst.modern;
-    const svg = INHIIT40.render(m.key, phase);
+    if(inst.paintPhase===phase&&inst.paintModel===avatarModel)return;
+    const svg = INHIIT40.render(m.key, phase, {model:avatarModel});
+    inst.paintPhase=phase; inst.paintModel=avatarModel;
     const header = svg.match(/^<svg[^>]*viewBox="([^"]+)"[^>]*>/);
     if (!header) return;
     inst.svg.setAttribute('viewBox', header[1]);
@@ -2490,7 +2528,7 @@ const Anim = (() => {
     for (const inst of live) {
       if (!inst.svg.isConnected) { live.delete(inst); if (vis) vis.unobserve(inst.svg); continue; }
       if (inst.combo) continue;
-      if (!inst.paused && inst.svg.__vis !== false) draw(inst, now);
+      if (!inst.paused && inst.svg.__vis !== false && (!inst.modern || now-(inst.lastDrawAt??-Infinity)>=1000/30-1)) { inst.lastDrawAt=now; draw(inst, now); }
     }
     for (const c of combos) {
       if (!c.svg.isConnected) { combos.delete(c); if (vis) vis.unobserve(c.svg); continue; }
@@ -2526,6 +2564,8 @@ const Anim = (() => {
   function drawCombo(c, now) {
     const p0 = c.parts[0];
     const at = p0.paused ? p0.pausedAt : now;
+    if(c.lastAt===at || (!p0.paused && c.parts.every(pt=>pt.modern) && at-(c.lastAt??-Infinity)<1000/30-1))return;
+    c.lastAt=at;
     const durs = c.parts.map(pt => pt.a.ms * c.reps / c.speed), P = durs.reduce((a, b) => a + b, 0);
     let x = (((at - p0.t0) % P) + P) % P, i = 0;
     while (i < durs.length - 1 && x >= durs[i]) { x -= durs[i]; i++; }
@@ -2590,13 +2630,15 @@ const Anim = (() => {
     const e = typeof ex === 'function' ? ex(id) : { n: id, p: '' };
     el.innerHTML = '';
     el.dataset.animId = id;
+    const mountToken = {}; el.__animMountToken = mountToken;
     delete el.dataset.media;
     const modern = modernId(id);
     const meta = modern && INHIIT40.exercises[modern.key];
     const spec = meta && meta.alias ? { combo: meta.views, labels: meta.viewLabels, reps: 2 } : modern ? null : mapOf(OLD[id] || id);
     if (spec && spec.combo) {
+      if(modern&&opts.side)spec.combo=spec.combo.map(pid=>pid+"@"+opts.side);
       const c = comboSVG(id, spec, (e.t === 'x' ? (e.p || '')[0] : ''));
-      if (opts.speed) c.speed = opts.speed;
+      if (opts.speed) { c.speed = opts.speed; c.lastAt = null; }
       el.appendChild(c.svg);
       if (vis) vis.observe(c.svg);
       c.parts.forEach(pt => live.add(pt)); combos.add(c); kick();
@@ -2612,13 +2654,13 @@ const Anim = (() => {
     if (vis) vis.observe(inst.svg);
     live.add(inst); kick();
     findMedia(id, e.n).then(url => {
-      if (!url || el.dataset.animId !== id) return;
+      if (!url || el.__animMountToken !== mountToken) return;
       let node;
       if (url.endsWith('.gif')) { node = new Image(); node.alt = e.n; }
       else { node = document.createElement('video'); node.muted = true; node.loop = true; node.autoplay = true; node.playsInline = true; node.setAttribute('playsinline', ''); }
       node.className = 'media';
       node.src = url;
-      node.onerror = () => { if (el.dataset.animId !== id) return; el.innerHTML = ''; el.appendChild(inst.svg); delete el.dataset.media; live.add(inst); kick(); };
+      node.onerror = () => { if (el.__animMountToken !== mountToken) return; el.innerHTML = ''; el.appendChild(inst.svg); delete el.dataset.media; live.add(inst); kick(); };
       el.innerHTML = ''; el.appendChild(node); live.delete(inst);
       el.dataset.media = url;
       if (node.play) node.play().catch(() => {});
@@ -2626,8 +2668,14 @@ const Anim = (() => {
     return inst;
   }
   function setPaused(el, paused) {
-    for (const inst of live) if (el.contains(inst.svg)) { if (paused && !inst.paused) { inst.paused = true; inst.pausedAt = performance.now(); } else if (!paused && inst.paused) { inst.paused = false; inst.t0 += performance.now() - inst.pausedAt; } }
+    for (const inst of live) if (el.contains(inst.svg)) { if (paused && !inst.paused) { inst.paused = true; inst.pausedAt = performance.now(); } else if (!paused && inst.paused) { inst.paused = false; inst.t0 += performance.now() - inst.pausedAt; inst.lastDrawAt = -Infinity; } }
     const v = el.querySelector('video'); if (v) paused ? v.pause() : v.play().catch(() => {});
+  }
+  function setModel(model) {
+    const next=model==='male'&&typeof INHIIT_MALE!=='undefined'?'male':'female';
+    if(next===avatarModel)return;
+    avatarModel=next;
+    for(const inst of live)if(inst.modern&&inst.svg.isConnected)modernPaint(inst,inst.paintPhase??0);
   }
   const fileNames = (id, name) => candidates(id, name).filter(f => f.endsWith('.mp4')).map(f => f.replace('.mp4', ''));
   // para pruebas: figura fija en una fase del ciclo (0–1)
@@ -2647,6 +2695,7 @@ const Anim = (() => {
   // curl martillo: el mismo gesto, con la mancuerna de canto (agarre neutro: se ve la barra y los dos discos)
   T2.db_hammer = () => { const a = T.db_curl(); a.dbGrip = 'neutral'; return a; };
   return { _dev: { get, pose, pose2, timing, fk, LEN, SEGS, HI, MAP, MAP2, keyWorlds }, still, keysOf: id => get(id).keys.length, mount, setPaused, findMedia, fileNames, has: id => !!(modernId(id) || mapOf(id) || mapOf(id.replace(/_(l|r)$/, ''))), templateOf: id => mapOf(id) || mapOf(id.replace(/_(l|r)$/, '')),
+    setModel, getModel:()=>avatarModel,
     setClassic: v => { if (CLASSIC !== !!v) { CLASSIC = !!v; cache.clear(); } }, isClassic: () => CLASSIC, slug };
 })();
 
