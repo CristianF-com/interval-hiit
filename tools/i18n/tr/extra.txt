@@ -1292,3 +1292,7 @@ Agarre supino	Underhand grip
 Agarre neutro	Neutral grip
 Agarre ancho	Wide grip
 Escuchar instrucciones	Listen to instructions
+Personaje de entrenamiento	Workout avatar
+Femenino	Female
+Masculino	Male
+Se guarda por perfil. Las animaciones clásicas y los archivos de video propios no cambian.	Saved per profile. Classic animations and your own videos are unchanged.

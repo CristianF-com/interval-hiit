@@ -306,6 +306,13 @@ nav.tabs button[aria-current=true] svg{color:var(--work-ink)}
 .ring .bg{stroke:var(--line)}
 .ring .fg{stroke:var(--c);stroke-linecap:butt;transition:stroke-dashoffset .25s linear}
 .ring.reps .fg{stroke-dashoffset:0!important;opacity:.9}
+/* Ropa de las animaciones con los colores del tema. En los temas oscuros el fondo de la figura es casi negro:
+   las calzas van en gris para que se vean, y la pierna de adelante siempre más clara que la de atrás. */
+[data-theme=oscuro]{--fig-hair:#4a4447;--fig-hair2:#5a5357;--fig-top:#ff5a36;--fig-top2:#d13f1f;--fig-trim:#ffb39c;--fig-pants:#626a7c;--fig-pants2:#474d5b}
+[data-theme=naranja]{--fig-top:#ff9500;--fig-top2:#d47800;--fig-trim:#ffd28c;--fig-pants:#4a4c54;--fig-pants2:#2f3036}
+[data-theme=lima]{--fig-hair:#4a4447;--fig-hair2:#5a5357;--fig-top:#c6f135;--fig-top2:#93b522;--fig-trim:#ecffa6;--fig-pants:#5d6a60;--fig-pants2:#434d45}
+[data-theme=sol]{--fig-hair:#4a4447;--fig-hair2:#5a5357;--fig-top:#ffd60a;--fig-top2:#cfa900;--fig-trim:#fff3a8;--fig-pants:#6a6a6a;--fig-pants2:#4a4a4a}
+[data-theme=arena]{--fig-top:#c8553d;--fig-top2:#99392a;--fig-trim:#eca592;--fig-pants:#5b4b41;--fig-pants2:#3b302a}
 .anim{position:absolute;inset:11%;border-radius:50%;overflow:hidden;background:var(--surface);display:grid;place-items:center}
 .player.rest .anim,.player.roundrest .anim,.player.prep .anim{opacity:.55}
 .mini svg.fig{width:86%;height:86%}

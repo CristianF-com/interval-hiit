@@ -1986,10 +1986,6 @@ I18N = {
 "Alto contraste (Sol)": "High contrast (Sun)",
 "Arena": "Sand",
 "Animaciones": "Animations",
-"Personaje de entrenamiento": "Workout avatar",
-"Femenino": "Female",
-"Masculino": "Male",
-"Se guarda por perfil. Las animaciones clásicas y los archivos de video propios no cambian.": "Saved per profile. Classic animations and your own videos are unchanged.",
 "Animaciones clásicas": "Classic animations",
 "Vuelve a la versión anterior de las animaciones (sin pies fijos al suelo ni vistas de frente). Úsalo solo si alguna se ve peor": "Goes back to the previous animations (no feet locked to the floor, no front views). Use it only if one looks worse",
 "Inicio": "Home",
@@ -2380,7 +2376,11 @@ I18N = {
 "Agarre supino": "Underhand grip",
 "Agarre neutro": "Neutral grip",
 "Agarre ancho": "Wide grip",
-"Escuchar instrucciones": "Listen to instructions"
+"Escuchar instrucciones": "Listen to instructions",
+"Personaje de entrenamiento": "Workout avatar",
+"Femenino": "Female",
+"Masculino": "Male",
+"Se guarda por perfil. Las animaciones clásicas y los archivos de video propios no cambian.": "Saved per profile. Classic animations and your own videos are unchanged."
 };
 I18N_PAT = [
 [

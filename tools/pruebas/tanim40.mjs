@@ -3,6 +3,13 @@ import { chromium } from 'playwright'; import { execFileSync } from 'child_proce
 const ok = (v, m) => console.log((v ? 'OK  ' : 'FALLA ') + m);
 const f = '/tmp/anim40.json';
 execFileSync('node', [new URL('../animaudit/audit40.mjs', import.meta.url).pathname, f], { env: process.env, stdio: 'ignore' });
+// el personaje masculino comparte movimiento: la misma revisión del dibujo, con su contorno
+execFileSync('node', [new URL('../animaudit/audit40.mjs', import.meta.url).pathname, '/tmp/anim40m.json'], { env: { ...process.env, AUDIT_MODEL: 'male' }, stdio: 'ignore' });
+// selector de personaje, alias, espejo, combos en pausa y límite de repintado (sin navegador)
+let avatarOk = true; try { execFileSync('node', [new URL('./avatar.cjs', import.meta.url).pathname], { stdio: 'ignore' }); } catch (e) { avatarOk = false; }
+ok(avatarOk, 'personajes: avatar.cjs pasa (selector, alias, espejo, pausa, repintado)');
+const repM = JSON.parse(fs.readFileSync('/tmp/anim40m.json', 'utf8'));
+for (const k of ['bajo-el-piso', 'flota', 'pie-colgando', 'rodilla-no-apoya']) { const v = repM.flatMap(x => x.issues.filter(i => i.k === k).map(i => x.id + ':' + i.d)); ok(!v.length, `personaje masculino: ninguna con «${k}» ${v.join(' ')}`); }
 const rep = JSON.parse(fs.readFileSync(f, 'utf8')), REV = JSON.parse(fs.readFileSync(new URL('../animaudit/revisados40.json', import.meta.url), 'utf8'));
 const list = k => rep.flatMap(x => x.issues.filter(i => i.k === k).map(i => { const part = typeof i.d === 'string' ? i.d.split('@')[0].split(' ')[0] : ''; return { key: x.id + (part ? ':' + part : ''), txt: x.id + ':' + i.d }; }));
 ok(rep.length > 200 && !rep.some(x => x.err), `todas las animaciones se dibujan (${rep.length})`);
@@ -29,5 +36,12 @@ ok(r.drop > 110 && r.backKnee < 60, `estocada de frente: la cadera baja (${r.dro
 ok(r.side.every(s => s < 45), `planchas laterales: el pie de arriba descansa sobre el de abajo (${r.side.map(s => s.toFixed(0)).join(' ')})`);
 ok(r.pullFeet < 733 && !r.cross, `dominadas: los pies no tocan el piso colgando (${r.pullFeet.toFixed(0)}) y las piernas no se cruzan`);
 ok(r.kneeDrops < 6 && r.kneeUp < 6, `rodillas al piso: apoyan de verdad (${r.kneeDrops.toFixed(0)}, ${r.kneeUp.toFixed(0)})`);
+// la ropa toma los colores del tema (remera y calzas), en los dos personajes
+const th = await p.evaluate(() => { const out = {}; for (const theme of ['lima', 'arena']) { document.documentElement.dataset.theme = theme; for (const model of ['female', 'male']) {
+  const d = document.createElement('div'); d.innerHTML = INHIIT40.render('squats__a', .5, { model }); document.body.appendChild(d);
+  const fills = [...d.querySelectorAll('path')].map(e => getComputedStyle(e).fill); d.remove();
+  const css = getComputedStyle(document.documentElement), hex = v => { const c = document.createElement('i'); c.style.color = css.getPropertyValue(v).trim(); document.body.appendChild(c); const r = getComputedStyle(c).color; c.remove(); return r; };
+  out[theme + ' ' + model] = fills.includes(hex('--fig-top')) && fills.includes(hex('--fig-pants')); } } return out; });
+ok(Object.values(th).every(Boolean), 'la ropa de la figura usa los colores del tema ' + JSON.stringify(th));
 ok(!errs.length, 'sin errores ' + errs.join(' '));
 await b.close();

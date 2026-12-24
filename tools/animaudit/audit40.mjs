@@ -7,6 +7,7 @@
 //  · salto-brusco: alguna articulación salta de golpe de un cuadro al siguiente
 //  · se-estira: muslo, pierna, brazo o antebrazo cambian de largo (vista lateral)
 // Uso: node tools/animaudit/audit40.mjs [salida.json] [ids...]   (necesita el servidor en :8776)
+// AUDIT_MODEL=male revisa el personaje masculino (por defecto, el femenino).
 import { createRequire } from 'module'; const require = createRequire(new URL('../pruebas/', import.meta.url));
 const { chromium } = require('playwright'); const fs = require('fs');
 const args = process.argv.slice(2), outFile = args.find(a => a.endsWith('.json')), only = args.filter(a => !a.endsWith('.json'));
@@ -14,7 +15,8 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undef
 const p = await (await b.newContext({ serviceWorkers: 'block' })).newPage();
 await p.addInitScript(() => { window.NO_CLOUD = 1; window.NO_READY = 1; });
 await p.goto('http://localhost:8776/'); await p.waitForTimeout(800);
-const rep = await p.evaluate(only => {
+const MODEL = process.env.AUDIT_MODEL || 'female';
+const rep = await p.evaluate(([only, MODEL]) => {
   const G = 733, X = INHIIT40.exercises, out = [];
   const ids = (only.length ? only : Object.keys(X)).filter(id => X[id] && X[id].catalog && !X[id].alias);
   const box = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); box.setAttribute('width', 400); box.setAttribute('height', 400);
@@ -22,7 +24,7 @@ const rep = await p.evaluate(only => {
   const SKIP = /#cfbca7|#e6d4be|#77818a|#586572|#a1a8ae|#d2d6d8|#92999d|#52788c|#77848e|#467cac|#71a8d1/;
   // punto más bajo del dibujo del cuerpo (sin piso, sombras ni aparatos)
   function lowest(id, t) {
-    const s = INHIIT40.render(id, t); box.innerHTML = s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    const s = INHIIT40.render(id, t, { model: MODEL }); box.innerHTML = s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
     const vb = s.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number); box.setAttribute('viewBox', vb.join(' '));
     let y = -1e9; const inv = box.getScreenCTM().inverse();
     for (const el of box.querySelectorAll('path,ellipse,rect,circle')) {
@@ -89,7 +91,7 @@ const rep = await p.evaluate(only => {
     out.push(r);
   }
   return out;
-}, only);
+}, [only, MODEL]);
 const bad = rep.filter(r => r.err || r.issues.length);
 const byKind = {}; bad.forEach(r => (r.issues || []).forEach(i => (byKind[i.k] = byKind[i.k] || []).push(r.id + (i.d != null ? ':' + i.d : ''))));
 for (const [k, v] of Object.entries(byKind)) console.log(k.padEnd(18), v.length, '·', v.join('  '));

@@ -401,6 +401,18 @@ FIGURA ILUSTRADA (motor INHIIT v40, al principio de anim.js)
   · kneesDown: si en el original la rodilla toca el piso, en el dibujo también (con el empeine apoyado).
   · hangBar: dominadas con las piernas colgando derechas y los pies arriba del piso.
   · PUSH_DEPTH: cuánto bajan las flexiones (pecho a un puño del piso).
+- Personaje masculino (v207, rama feat/animation-male-model): Perfil → App → «Personaje de entrenamiento»
+  (Femenino / Masculino), guardado por perfil en S.animModel (independiente del sexo del plan). Solo cambia el
+  arte (animations/models/male.js: torso con camiseta, cabeza de pelo corto, brazos algo más anchos); comparte
+  movimiento, piernas y apoyos. INHIIT40.render(id, fase, {model:'male'}); Anim.setModel/getModel. floorGuard usa
+  los contornos del masculino cuando dibuja ese personaje (HULL_M). El reproductor repinta a ~30 fps, no repinta
+  combos en pausa y descarta vídeos propios que lleguen tarde de un montaje anterior. Visor comparativo de los dos
+  personajes: animation-model-preview.html. Prueba sin navegador: node tools/pruebas/avatar.cjs (la corre tanim40).
+- Ropa con los colores del tema (v207): remera, calzas y pelo de los dos personajes salen de variables CSS
+  por tema en index.html (--fig-top, --fig-top2, --fig-trim, --fig-pants, --fig-pants2, --fig-hair, --fig-hair2).
+  En los temas oscuros las calzas y el pelo van más claros para que se vean sobre el fondo casi negro, y la
+  pierna de adelante siempre es más clara que la de atrás. anim.js las aplica con reglas CSS en el <style> del SVG
+  (STYLE), que le ganan al atributo fill; sin tema quedan los colores originales.
 - audit40.mjs mide el dibujo real (no el esqueleto): bajo-el-piso, flota, pie-colgando, rodilla-no-apoya,
   poco-recorrido, salto-brusco y se-estira. Los casos revisados a ojo están en revisados40.json (con el motivo).
   tools/pruebas/tanim40.mjs la corre en cada prueba y además controla flexiones, estocada de frente, planchas

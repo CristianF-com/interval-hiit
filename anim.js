@@ -6,6 +6,13 @@ const INHIIT_GEO = {"frontFeet":[{"attrs":"class=\"skin\"","parts":[{"points":[[
 const INHIIT40=(()=>{
  let male=null;
  const D=INHIIT_DATA, G=INHIIT_GEO, rad=Math.PI/180, ns='http://www.w3.org/2000/svg';
+ // Ropa con los colores del tema: la app define --fig-top/--fig-top2/--fig-trim (remera) y --fig-pants/--fig-pants2
+ // (calzas) por tema; sin variables (visores sueltos) quedan los colores originales. El CSS le gana al atributo fill.
+ const TOP=['#fa752d','#357c87'],TOP2=['#da5d24','#d95e26','#29616c','#27616c'],TRIM=['#69a4aa'],PANTS=['#262729','#222326'],PANTS2=['#343537','#38393a','#303133','#2d2e30','#393a3d'];
+ const sel=(cs,a)=>cs.map(c=>'['+a+'="'+c+'"]').join(',');
+ const STYLE=D.style.replace('.top{fill:#fa752d}','.top{fill:var(--fig-top,#fa752d)}').replace('.top-dark{fill:#da5d24}','.top-dark{fill:var(--fig-top2,#da5d24)}')
+   .replace('.hair{fill:#29292c}','.hair{fill:var(--fig-hair,#29292c)}').replace('.hair-light{fill:#36363a}','.hair-light{fill:var(--fig-hair2,#36363a)}').replace('.leggings{fill:#262729}','.leggings{fill:var(--fig-pants,#262729)}').replace('.leggings-far{fill:#343537}','.leggings-far{fill:var(--fig-pants2,#343537)}')
+   +['top','top2','trim','pants','pants2'].map((k,i)=>{const cs=[TOP,TOP2,TRIM,PANTS,PANTS2][i];return cs.map(c=>'[fill="'+c+'"]{fill:var(--fig-'+k+','+c+')}[stroke="'+c+'"]{stroke:var(--fig-'+(k==='top'?'top2':k)+','+c+')}').join('');}).join('');
  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],normal=a=>[a[1],-a[0]],clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,lerp=(a,b,t)=>add(a,mul(sub(b,a),t)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
  const rot=(a,b)=>[a[0]*Math.cos(b*rad)-a[1]*Math.sin(b*rad),a[0]*Math.sin(b*rad)+a[1]*Math.cos(b*rad)];
  const map=(p,base,to,a)=>add(to,rot(sub(p,base),a)),fmt=x=>Math.round(x*100)/100, xy=p=>p.map(fmt).join(' ');
@@ -521,8 +528,8 @@ const INHIIT40=(()=>{
  const airOff={};
  function airSettle(track,p){
    if(!track.ground||track.v==='t'||p.twist||p.topReview||track.props.length)return p;
-   let d=airOff[track.id];
-   if(d==null){airOff[track.id]=0;let low=-Infinity;for(let i=0;i<32;i++){const q=poseCatalog(track,i/32);low=Math.max(low,rigidY(q),...q.legs.map(l=>soleY(l,q.front)),...q.arms.map(a=>handY(a,q.front)));}d=airOff[track.id]=Math.max(0,ground-low);}
+   const ak=track.id+(male?'|m':'');let d=airOff[ak];
+   if(d==null){airOff[ak]=0;let low=-Infinity;for(let i=0;i<32;i++){const q=poseCatalog(track,i/32);low=Math.max(low,rigidY(q),...q.legs.map(l=>soleY(l,q.front)),...q.arms.map(a=>handY(a,q.front)));}d=airOff[ak]=Math.max(0,ground-low);}
    if(d>.5){const v=[0,d];p.h=add(p.h,v);p.legs.forEach(l=>shiftChain(l,v));p.arms.forEach(a=>shiftChain(a,v));}
    return p;
  }
@@ -748,6 +755,8 @@ const INHIIT40=(()=>{
  // contornos convexos de cabeza y tronco (coordenadas del dibujo), para medir qué tan abajo llegan
  const HULL={"sideHead":[[-41,101],[-38,86],[-31,72],[-19,63],[-5,58],[9,57],[27,62],[41,74],[45,81],[49,94],[53,131],[45,151],[35,163],[32,164],[-22,153],[-36,148],[-41,144],[-42,133]],"frontHead":[[-41,133],[-40,101],[-38,88],[-32,75],[-18,63],[-3,58],[10,58],[20,61],[31,68],[38,76],[44,92],[46,118],[44,135],[38,155],[36,158],[2,162],[-36,160],[-39,150]],"frontTorso":[[-66,198],[-64,191],[-60,186],[-13,143],[8,143],[13,144],[61,187],[65,192],[66,199],[64,206],[40,321],[33,323],[20,325],[-8,326],[-21,325],[-35,323],[-41,320],[-65,205]],"sideTorso":[[-30,216],[-29,206],[-27,199],[-10,148],[15,151],[55,235],[56,241],[36,348],[31,348],[6,345],[-19,341],[-24,339],[-30,219]]};
  const PELVIS=[[-36,372],[-27,388],[0,392],[20,386],[26,370]];
+ // contornos del personaje masculino (camiseta y pelo corto): el pecho sobresale menos que en el femenino
+ const HULL_M={"sideHead":[[-41,98],[-39,85],[-33,75],[-23,66],[-11,61],[9,61],[25,67],[37,78],[40,87],[47,133],[36,154],[29,160],[17,161],[5,159],[-7,154],[-26,142],[-31,137],[-38,125]],"frontHead":[[-37,93],[-35,80],[-27,69],[-21,66],[1,61],[25,65],[32,70],[38,81],[40,90],[38,120],[36,127],[15,155],[8,160],[0,162],[-6,161],[-15,155],[-36,127],[-38,121]],"frontTorso":[[-70,197],[-68,191],[-65,186],[-17,143],[16,143],[65,186],[69,191],[70,197],[69,210],[48,313],[46,319],[25,322],[13,323],[0,323],[-25,322],[-46,319],[-48,313],[-69,210]],"sideTorso":[[-33,215],[-33,210],[-32,204],[-29,190],[-16,148],[-7,148],[11,149],[18,149],[43,218],[44,224],[45,229],[35,347],[8,344],[-3,342],[-13,341],[-19,341],[-24,340],[-33,221]]};
  const footPts=[[-13,17],[0,17],[32,18],[48,16],[54,12],[50,6]],handPts=[[-9,-4],[23,12],[19,25],[7,31],[0,28],[-8,14]];
  function soleY(l,front){
    if(front)return l.w[1]+23;
@@ -762,8 +771,8 @@ const INHIIT40=(()=>{
  }
  function rigidY(p){
    const {h,r,legs,arms,front}=p,hr=p.headR||0,pv=front?[0,157]:[4,157];
-   const body=(front?HULL.frontTorso:HULL.sideTorso).map(q=>map(q,H,h,r)[1]);
-   const head=(front?HULL.frontHead:HULL.sideHead).map(q=>map(add(pv,rot(sub(q,pv),hr)),H,h,r)[1]);
+   const HL=male?HULL_M:HULL,body=(front?HL.frontTorso:HL.sideTorso).map(q=>map(q,H,h,r)[1]);
+   const head=(front?HL.frontHead:HL.sideHead).map(q=>map(add(pv,rot(sub(q,pv),hr)),H,h,r)[1]);
    const thighs=legs.flatMap(l=>{const u=safeUnit(sub(l.k,l.root)),n=normal(u);return [[15,front?25:31,front?25:25],[l.l1*.22,front?29:36,29],[l.l1*.5,front?25:31,26]].flatMap(([d,b,f])=>[at(l.root,u,n,d,-b)[1],at(l.root,u,n,d,f)[1]]);});
    return Math.max(...PELVIS.map(q=>map(q,H,h,r)[1]),...thighs,...body,...head,...legs.map(l=>l.k[1]+16),...arms.map(a=>a.k[1]+12));
  }
@@ -1061,7 +1070,7 @@ const INHIIT40=(()=>{
    if(track.v!=='t'&&track.ground)y1=Math.max(y1,ground+25);
    const w=Math.max(430,x1-x0+50),hh=Math.max(370,y1-y0+40);return boxCache[id]=[fmt((x0+x1-w)/2),fmt((y0+y1-hh)/2),fmt(w),fmt(hh)].join(' ');
  }
- function renderCatalog(id,t,o){let x=ex[id],a=catalogArt(id,t,o.skeleton);const vb=catalogBox(id), floor=CAT.tracks[id].ground&&CAT.tracks[id].v!=='t'&&!(twistIds.test(id)&&id.endsWith('__b'))?'<path d="M-2000 733H2000" fill="none" stroke="#e6d4be" stroke-width="2.5"/>':'';return '<svg xmlns="'+ns+'" viewBox="'+vb+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+D.style+'</style>'+floor+a.art+'</svg>';}
+ function renderCatalog(id,t,o){let x=ex[id],a=catalogArt(id,t,o.skeleton);const vb=catalogBox(id), floor=CAT.tracks[id].ground&&CAT.tracks[id].v!=='t'&&!(twistIds.test(id)&&id.endsWith('__b'))?'<path d="M-2000 733H2000" fill="none" stroke="#e6d4be" stroke-width="2.5"/>':'';return '<svg xmlns="'+ns+'" viewBox="'+vb+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+STYLE+'</style>'+floor+a.art+'</svg>';}
  function render(id,t=0,o={}){
    const previous=male; male=o.model==='male'&&typeof INHIIT_MALE!=='undefined'?INHIIT_MALE:null;
    try{return renderArt(id,t,o);}finally{male=previous;}
@@ -1069,7 +1078,7 @@ const INHIIT40=(()=>{
  function renderArt(id,t=0,o={}){
    let x=ex[id]||ex.front;t=clamp(t);if(x.alias)return render(x.views[clamp(o.viewIndex||0,0,x.views.length-1)],t,o);if(x.catalog)return renderCatalog(id,t,o);let horizontal=['push_ups','mountain_climbers','crunches'].includes(id),v=horizontal?'-420 270 900 500':'-325 -70 650 840';
    let art=x.static?(male?(x.view==='f'?front(0,false):side('squats__a',0,false)).art:(x.view==='f'?D.frontStatic:D.sideStatic)):(x.view==='f'?front(t,o.skeleton):side(id,t,o.skeleton)).art;
-   return '<svg xmlns="'+ns+'" viewBox="'+v+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+D.style+'</style><path d="M-400 733H450" fill="none" stroke="#e6d4be" stroke-width="2.5" stroke-linecap="round"/>'+art+'</svg>';
+   return '<svg xmlns="'+ns+'" viewBox="'+v+'" role="img" aria-label="'+x.name+'" preserveAspectRatio="xMidYMid meet"><style>'+STYLE+'</style><path d="M-400 733H450" fill="none" stroke="#e6d4be" stroke-width="2.5" stroke-linecap="round"/>'+art+'</svg>';
  }
  return {_guard:{rigidY,HULL,poseCatalogRaw,CAT,soleY,handY,floorGuard,lungeFront,readTrack},exercises:ex,render,pose:(id,t=0,o={})=>{const e=ex[id];if(e&&e.alias)id=e.views[clamp(Math.trunc(o.viewIndex||0),0,e.views.length-1)];t=clamp(t);return CAT.tracks[id]?poseCatalog(CAT.tracks[id],t):id==='jumping_jacks'?front(t,false).info:side(id,t,false).info;}};
 })();
